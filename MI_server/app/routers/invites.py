@@ -7,6 +7,7 @@ from ..config import get_settings
 from ..db import get_db
 from ..deps import Principal, auth, subscription_active
 from ..errors import not_found
+from ..plan_utils import enforce_invite_limit
 from ..security import keyed_hash, new_invite_code
 from ..serializers import iso, now, to_oid
 
@@ -37,6 +38,7 @@ def invite_status(inv: dict) -> str:
 @router.post("", status_code=201)
 async def create_invite(p: Principal = Depends(auth("admin", farm=True))):
     db = get_db()
+    await enforce_invite_limit(db, p.doc)
     ttl = get_settings().invite_hours
     t = now()
     for _ in range(5):  # collision-proof (unique index on code_hash)

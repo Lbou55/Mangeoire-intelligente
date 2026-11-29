@@ -1,514 +1,187 @@
-// All texts of the app. Keys are used as context.t('key').
-// Add a key in BOTH maps. {name}-style placeholders are filled by context.t('key', {...}).
-
-const Map<String, String> stringsFr = {
-  // general
-  'app_name': 'Mangeoire Intelligente',
-  'ok': 'OK',
-  'cancel': 'Annuler',
-  'save': 'Enregistrer',
-  'delete': 'Supprimer',
-  'edit': 'Modifier',
-  'send': 'Envoyer',
-  'retry': 'Réessayer',
-  'later': 'Plus tard',
-  'done': 'Terminé',
-  'choose': 'Choisir',
-  'copy': 'Copier',
-  'copied': 'Copié',
-  'language': 'Langue',
-  'theme_light': 'Thème clair',
-  'theme_dark': 'Thème sombre',
-  'fill_all': 'Remplissez tous les champs.',
-  'server_waking': 'Le serveur se réveille, patientez quelques secondes…',
-  'no_data': 'Aucune donnée pour le moment.',
-  'no_result': 'Aucun résultat.',
-
-  // tabs
-  'tab_home': 'Accueil',
-  'tab_cows': 'Vaches',
-  'tab_eleveurs': 'Éleveurs',
-  'tab_alerts': 'Alertes',
-  'tab_profile': 'Profil',
-  'tab_admins': 'Admins',
-  'tab_renewals': 'Renouvellements',
-
-  // login / password
-  'login_title': 'Connexion',
-  'login_subtitle': 'Connectez-vous avec votre e-mail et votre mot de passe.',
-  'email': 'E-mail',
-  'password': 'Mot de passe',
-  'login': 'Se connecter',
-  'logout': 'Se déconnecter',
-  'logout_confirm': 'Voulez-vous vraiment vous déconnecter ?',
-  'session_ended': 'Session terminée, reconnectez-vous.',
-  'change_password': 'Changer le mot de passe',
-  'current_password': 'Mot de passe actuel',
-  'temp_password': 'Mot de passe temporaire',
-  'new_password': 'Nouveau mot de passe',
-  'confirm_password': 'Confirmer le mot de passe',
-  'password_hint': '8 caractères minimum.',
-  'password_changed': 'Mot de passe modifié.',
-  'must_change_password':
-      'C\'est votre première connexion : choisissez un nouveau mot de passe pour continuer.',
-
-  // profile / subscription
-  'role_admin': 'Administrateur',
-  'role_superadmin': 'Super administrateur',
-  'settings': 'Paramètres',
-  'subscription': 'Abonnement',
-  'sub_active': 'Abonnement actif',
-  'sub_expired': 'Abonnement expiré',
-  'sub_expired_short': 'Expiré',
-  'sub_expired_title': 'Abonnement expiré',
-  'sub_expired_body':
-      'Votre abonnement est terminé. Renouvelez-le depuis votre profil pour retrouver toutes les fonctions.',
-  'go_profile': 'Aller au profil',
-  'days_left': 'jours restants',
-  'expires_on': 'Expire le {date}',
-  'request_renewal': 'Demander le renouvellement',
-  'renewal_sent': 'Demande envoyée au super administrateur.',
-  'renewal_pending': 'Demande de renouvellement en attente',
-
-  // superadmin
-  'add_admin': 'Ajouter un admin',
-  'add_admin_hint':
-      'Le compte sera créé et un e-mail avec le mot de passe temporaire et un lien d\'acceptation sera envoyé.',
-  'full_name': 'Nom complet',
-  'phone_optional': 'Téléphone (facultatif)',
-  'generate': 'Générer',
-  'create_and_send': 'Créer et envoyer l\'e-mail',
-  'admins_accepted': 'admins ont accepté',
-  'admins_pending': 'en attente',
-  'filter_all': 'Tous',
-  'filter_active': 'Acceptés',
-  'filter_pending': 'En attente',
-  'status_accepted': 'Accepté',
-  'status_pending': 'En attente',
-  'until': 'Jusqu\'au {date}',
-  'no_admins': 'Aucun admin pour le moment.',
-  'resend_invitation': 'Renvoyer l\'invitation',
-  'resend_hint': 'Choisissez un nouveau mot de passe temporaire à envoyer.',
-  'cancel_invitation': 'Annuler l\'invitation',
-  'cancel_invitation_msg': 'Supprimer l\'invitation envoyée à {name} ?',
-  'admin_email_sent_title': 'E-mail envoyé',
-  'admin_email_sent_body':
-      'Un e-mail a été envoyé à {email}. L\'admin apparaîtra comme « Accepté » dès qu\'il aura ouvert le lien.',
-  'admin_email_not_sent_title': 'E-mail non envoyé',
-  'admin_email_not_sent_body':
-      'Le serveur n\'a pas pu envoyer l\'e-mail à {email}. Transmettez ces informations vous-même :',
-  'accept_link': 'Lien d\'acceptation',
-  'no_renewals': 'Aucune demande de renouvellement.',
-  'approve': 'Approuver',
-  'reject': 'Refuser',
-  'renewal_approved': 'Abonnement prolongé de 30 jours.',
-  'renewal_rejected': 'Demande refusée.',
-  'renewal_status_approved': 'Approuvée',
-  'renewal_status_rejected': 'Refusée',
-
-  // home
-  'hello': 'Bonjour {name}',
-  'home_subtitle': 'Voici l\'état de votre élevage.',
-  'stat_cows': 'Vaches',
-  'stat_eleveurs': 'Éleveurs',
-  'stat_unread': 'Alertes non lues',
-  'stat_days_left': 'Jours d\'abonnement',
-  'appetite_overview': 'Appétit du troupeau',
-  'to_watch': 'À surveiller',
-  'nothing_to_watch': 'Aucune vache ne montre de baisse d\'appétit.',
-  'appetite_decreasing': 'En baisse',
-  'appetite_stable': 'Stable',
-  'appetite_increasing': 'En hausse',
-  'appetite_unknown': 'Pas encore',
-
-  // cows
-  'feeder': 'Mangeoire',
-  'feeders': 'Mangeoires',
-  'add_feeder': 'Ajouter une mangeoire',
-  'edit_feeder': 'Modifier la mangeoire',
-  'delete_feeder': 'Supprimer la mangeoire',
-  'delete_feeder_confirm': 'Supprimer {name} ? Cette action est définitive.',
-  'refill': 'Remplir',
-  'refill_full': 'Remplir à pleine capacité',
-  'refill_amount': 'Quantité à ajouter (kg)',
-  'capacity': 'Capacité',
-  'level': 'Niveau',
-  'last_refill': 'Dernier remplissage',
-  'never_refilled': 'Jamais remplie',
-  'feeder_online': 'En ligne',
-  'feeder_offline': 'Hors ligne',
-  'feeder_ok': 'Niveau suffisant',
-  'feeder_low': 'Niveau bas',
-  'feeder_critical': 'Niveau critique',
-  'no_feeders': 'Aucune mangeoire enregistrée.',
-  'only_admin_edits_feeders': 'Seul l\'administrateur peut modifier les mangeoires.',
-  'feeder_created': 'Mangeoire ajoutée.',
-  'feeder_updated': 'Mangeoire modifiée.',
-  'feeder_refilled': 'Mangeoire remplie.',
-  'feeder_deleted': 'Mangeoire supprimée.',
-  'quantity': 'Quantité',
-  'search_cow': 'Rechercher une vache…',
-  'no_cows': 'Aucune vache enregistrée.\nAjoutez la première avec le bouton +.',
-  'add_cow': 'Ajouter une vache',
-  'edit_cow': 'Modifier la vache',
-  'cow_id': 'Identifiant',
-  'rfid_tag': 'Tag RFID / NFC',
-  'rfid_tag_hint': 'Scannez ou saisissez',
-  'scan': 'Scanner',
-  'scan_title': 'Approchez le tag',
-  'scan_hint': 'Placez l\'arrière du téléphone contre le tag de la vache.',
-  'type': 'Type',
-  'type_dairy': 'Laitière',
-  'type_beef': 'Viande',
-  'type_dual': 'Mixte',
-  'breed': 'Race',
-  'choose_breed': 'Choisir une race',
-  'birth_date': 'Date de naissance',
-  'weight': 'Poids',
-  'weight_kg': 'Poids (kg)',
-  'age': 'Âge',
-  'age_months': '{m} mois',
-  'age_years': '{y} ans',
-  'age_years_months': '{y} ans {m} mois',
-  'cow_created': 'Vache ajoutée.',
-  'cow_updated': 'Vache modifiée.',
-  'delete_cow': 'Supprimer la vache',
-  'delete_cow_msg': 'Supprimer {id} ? Cette action est définitive.',
-  'nfc_disabled_title': 'NFC désactivé',
-  'nfc_disabled_body': 'Activez le NFC dans les paramètres pour scanner un tag.',
-  'open_settings': 'Paramètres',
-  'appetite': 'Appétit',
-  'appetite_model': 'Analyse de l\'IA (forêt aléatoire)',
-  'appetite_need_days': 'L\'IA a besoin d\'au moins 15 jours de données pour juger l\'appétit.',
-  'latest_day': 'Dernier jour ({date})',
-  'consumed': 'Consommé',
-  'offered': 'Distribué',
-  'eating_time': 'Temps à manger',
-  'visits': 'Visites',
-  'consumption_14d': 'Consommation sur 14 jours',
-  'predicted_intake': 'Consommation estimée',
-  'predicted_text': 'Environ {kg} kg de matière sèche par jour.',
-  'feed_dispatch': 'Aliment distribué',
-  'send_alert_cow': 'Envoyer une alerte sur cette vache',
-
-  // eleveurs / invitations
-  'invitations': 'Invitations',
-  'no_eleveurs': 'Aucun éleveur pour le moment.\nCréez une invitation pour en ajouter.',
-  'joined_on': 'Inscrit le {date}',
-  'remove_eleveur': 'Retirer l\'éleveur',
-  'remove_eleveur_msg': 'Retirer {name} de votre élevage ?',
-  'new_invitation': 'Nouvelle invitation',
-  'no_invitations': 'Aucune invitation.',
-  'invite_active': 'Valide',
-  'invite_used': 'Utilisée',
-  'invite_expired': 'Expirée',
-  'invitation_ready': 'Invitation prête',
-  'invitation_hint':
-      'L\'éleveur scanne ce QR code dans son application, ou saisit le code. Valable 24 h, utilisable une seule fois.',
-  'expires_at': 'Expire le {date}',
-  'copy_code': 'Copier le code',
-
-  // alerts
-  'no_alerts': 'Aucune alerte.',
-  'send_message': 'Envoyer un message',
-  'message_hint': 'Votre message aux éleveurs…',
-  'message_sent': 'Message envoyé.',
-  'severity': 'Gravité',
-  'severity_info': 'Info',
-  'severity_warning': 'Attention',
-  'severity_critical': 'Critique',
-  'about_cow': 'À propos d\'une vache (facultatif)',
-  'no_cow': 'Aucune vache',
-  'suggested_action': 'Action conseillée',
-  'action_none': 'Aucune',
-  'action_sell': 'Vendre',
-  'action_vet': 'Appeler le vétérinaire',
-  'action_butcher': 'Abattage',
-  'source_ai': 'IA',
-  'alert_appetite_decreasing': 'Baisse d\'appétit détectée pour {cow}.',
-  'alert_appetite_increasing': 'Hausse d\'appétit détectée pour {cow}.',
-  'alert_appetite_stable': 'Appétit normal pour {cow}.',
-
-  // errors
-  'err_generic': 'Une erreur est survenue. Réessayez.',
-  'err_network': 'Impossible de joindre le serveur. Vérifiez votre connexion.',
-  'err_timeout': 'Le serveur met trop de temps à répondre. Réessayez.',
-  'err_server_error': 'Erreur du serveur. Réessayez plus tard.',
-  'err_invalid_credentials': 'E-mail ou mot de passe incorrect.',
-  'err_account_pending': 'Ce compte n\'a pas encore été accepté. Ouvrez le lien reçu par e-mail.',
-  'err_account_suspended': 'Ce compte est suspendu.',
-  'err_token_expired': 'Session expirée, reconnectez-vous.',
-  'err_email_taken': 'Cet e-mail est déjà utilisé.',
-  'err_weak_password': 'Le mot de passe doit contenir au moins 8 caractères.',
-  'err_password_mismatch': 'Les mots de passe ne correspondent pas.',
-  'err_same_password': 'Le nouveau mot de passe doit être différent.',
-  'err_request_pending': 'Une demande est déjà en cours.',
-  'err_already_accepted': 'Ce compte est déjà accepté.',
-  'err_cow_exists': 'Cette vache ou ce tag existe déjà.',
-  'err_tag_taken': 'Ce tag est déjà utilisé par une autre vache.',
-  'err_cow_not_found': 'Vache introuvable.',
-  'err_not_found': 'Introuvable.',
-  'err_forbidden': 'Accès refusé.',
-  'err_validation_error': 'Certaines informations sont invalides.',
-  'err_invalid_admin_form': 'Saisissez un nom et un e-mail valides.',
-  'err_invalid_cow_form': 'Complétez tous les champs (identifiant, race, poids, date).',
-  'err_empty_message': 'Écrivez un message.',
-  'err_nfc_absent': 'Ce téléphone n\'a pas de NFC.',
-  'err_nfc_timeout': 'Aucun tag détecté. Réessayez.',
-  'err_nfc_generic': 'Lecture NFC impossible.',
-};
-
-const Map<String, String> stringsAr = {
-  // general
-  'app_name': 'المغذي الذكي',
-  'ok': 'حسنًا',
-  'cancel': 'إلغاء',
-  'save': 'حفظ',
-  'delete': 'حذف',
-  'edit': 'تعديل',
-  'send': 'إرسال',
-  'retry': 'إعادة المحاولة',
-  'later': 'لاحقًا',
-  'done': 'تم',
-  'choose': 'اختيار',
-  'copy': 'نسخ',
-  'copied': 'تم النسخ',
-  'language': 'اللغة',
-  'theme_light': 'الوضع الفاتح',
-  'theme_dark': 'الوضع الداكن',
-  'fill_all': 'املأ جميع الحقول.',
-  'server_waking': 'الخادم يستيقظ، انتظر بضع ثوانٍ…',
-  'no_data': 'لا توجد بيانات حاليًا.',
-  'no_result': 'لا توجد نتائج.',
-
-  // tabs
-  'tab_home': 'الرئيسية',
-  'tab_cows': 'الأبقار',
-  'tab_eleveurs': 'المربّون',
-  'tab_alerts': 'التنبيهات',
-  'tab_profile': 'الملف',
-  'tab_admins': 'المسؤولون',
-  'tab_renewals': 'التجديدات',
-
-  // login / password
-  'login_title': 'تسجيل الدخول',
-  'login_subtitle': 'سجّل الدخول ببريدك الإلكتروني وكلمة المرور.',
-  'email': 'البريد الإلكتروني',
-  'password': 'كلمة المرور',
-  'login': 'دخول',
-  'logout': 'تسجيل الخروج',
-  'logout_confirm': 'هل تريد فعلًا تسجيل الخروج؟',
-  'session_ended': 'انتهت الجلسة، سجّل الدخول من جديد.',
-  'change_password': 'تغيير كلمة المرور',
-  'current_password': 'كلمة المرور الحالية',
-  'temp_password': 'كلمة المرور المؤقتة',
-  'new_password': 'كلمة المرور الجديدة',
-  'confirm_password': 'تأكيد كلمة المرور',
-  'password_hint': '8 أحرف على الأقل.',
-  'password_changed': 'تم تغيير كلمة المرور.',
-  'must_change_password': 'هذا أول دخول لك: اختر كلمة مرور جديدة للمتابعة.',
-
-  // profile / subscription
-  'role_admin': 'مسؤول',
-  'role_superadmin': 'المسؤول الأعلى',
-  'settings': 'الإعدادات',
-  'subscription': 'الاشتراك',
-  'sub_active': 'الاشتراك فعّال',
-  'sub_expired': 'الاشتراك منتهٍ',
-  'sub_expired_short': 'منتهٍ',
-  'sub_expired_title': 'انتهى الاشتراك',
-  'sub_expired_body': 'انتهى اشتراكك. جدّده من ملفك الشخصي لاستعادة كل الميزات.',
-  'go_profile': 'الذهاب إلى الملف',
-  'days_left': 'يومًا متبقيًا',
-  'expires_on': 'ينتهي في {date}',
-  'request_renewal': 'طلب التجديد',
-  'renewal_sent': 'تم إرسال الطلب إلى المسؤول الأعلى.',
-  'renewal_pending': 'طلب التجديد قيد الانتظار',
-
-  // superadmin
-  'add_admin': 'إضافة مسؤول',
-  'add_admin_hint':
-      'سيتم إنشاء الحساب وإرسال بريد إلكتروني يحتوي على كلمة المرور المؤقتة ورابط الموافقة.',
-  'full_name': 'الاسم الكامل',
-  'phone_optional': 'الهاتف (اختياري)',
-  'generate': 'توليد',
-  'create_and_send': 'إنشاء وإرسال البريد',
-  'admins_accepted': 'مسؤولون وافقوا',
-  'admins_pending': 'قيد الانتظار',
-  'filter_all': 'الكل',
-  'filter_active': 'الموافَق عليهم',
-  'filter_pending': 'قيد الانتظار',
-  'status_accepted': 'مقبول',
-  'status_pending': 'قيد الانتظار',
-  'until': 'حتى {date}',
-  'no_admins': 'لا يوجد مسؤولون حاليًا.',
-  'resend_invitation': 'إعادة إرسال الدعوة',
-  'resend_hint': 'اختر كلمة مرور مؤقتة جديدة لإرسالها.',
-  'cancel_invitation': 'إلغاء الدعوة',
-  'cancel_invitation_msg': 'حذف الدعوة المرسلة إلى {name}؟',
-  'admin_email_sent_title': 'تم إرسال البريد',
-  'admin_email_sent_body':
-      'تم إرسال بريد إلى {email}. سيظهر المسؤول كـ «مقبول» بمجرد فتحه الرابط.',
-  'admin_email_not_sent_title': 'لم يُرسل البريد',
-  'admin_email_not_sent_body':
-      'تعذّر على الخادم إرسال البريد إلى {email}. أرسل هذه المعلومات بنفسك:',
-  'accept_link': 'رابط الموافقة',
-  'no_renewals': 'لا توجد طلبات تجديد.',
-  'approve': 'موافقة',
-  'reject': 'رفض',
-  'renewal_approved': 'تم تمديد الاشتراك 30 يومًا.',
-  'renewal_rejected': 'تم رفض الطلب.',
-  'renewal_status_approved': 'تمت الموافقة',
-  'renewal_status_rejected': 'مرفوض',
-
-  // home
-  'hello': 'مرحبًا {name}',
-  'home_subtitle': 'هذه حالة مزرعتك.',
-  'stat_cows': 'الأبقار',
-  'stat_eleveurs': 'المربّون',
-  'stat_unread': 'تنبيهات غير مقروءة',
-  'stat_days_left': 'أيام الاشتراك',
-  'appetite_overview': 'شهية القطيع',
-  'to_watch': 'للمراقبة',
-  'nothing_to_watch': 'لا توجد بقرة تُظهر انخفاضًا في الشهية.',
-  'appetite_decreasing': 'في انخفاض',
-  'appetite_stable': 'مستقرة',
-  'appetite_increasing': 'في ارتفاع',
-  'appetite_unknown': 'بعد',
-
-  // cows
-  'feeder': 'المغذي',
-  'feeders': 'المغذيات',
-  'add_feeder': 'إضافة مغذي',
-  'edit_feeder': 'تعديل المغذي',
-  'delete_feeder': 'حذف المغذي',
-  'delete_feeder_confirm': 'حذف {name}؟ هذا الإجراء نهائي.',
-  'refill': 'إعادة التعبئة',
-  'refill_full': 'الملء إلى السعة الكاملة',
-  'refill_amount': 'كمية الإضافة (كغ)',
-  'capacity': 'السعة',
-  'level': 'المستوى',
-  'last_refill': 'آخر تعبئة',
-  'never_refilled': 'لم يتم التعبئة مطلقًا',
-  'feeder_online': 'متصل',
-  'feeder_offline': 'غير متصل',
-  'feeder_ok': 'المستوى كافٍ',
-  'feeder_low': 'المستوى منخفض',
-  'feeder_critical': 'مستوى حرج',
-  'no_feeders': 'لا توجد مغذيات مسجّلة.',
-  'only_admin_edits_feeders': 'المسؤول وحده يستطيع تعديل المغذيات.',
-  'feeder_created': 'تمت إضافة المغذي.',
-  'feeder_updated': 'تم تعديل المغذي.',
-  'feeder_refilled': 'تمت تعبئة المغذي.',
-  'feeder_deleted': 'تم حذف المغذي.',
-  'quantity': 'الكمية',
-  'search_cow': 'ابحث عن بقرة…',
-  'no_cows': 'لا توجد أبقار مسجّلة.\nأضف الأولى بزر +.',
-  'add_cow': 'إضافة بقرة',
-  'edit_cow': 'تعديل البقرة',
-  'cow_id': 'المعرّف',
-  'rfid_tag': 'بطاقة RFID / NFC',
-  'rfid_tag_hint': 'امسح أو اكتب',
-  'scan': 'مسح',
-  'scan_title': 'قرّب البطاقة',
-  'scan_hint': 'ضع ظهر الهاتف على بطاقة البقرة.',
-  'type': 'النوع',
-  'type_dairy': 'حلوب',
-  'type_beef': 'لحم',
-  'type_dual': 'مزدوجة',
-  'breed': 'السلالة',
-  'choose_breed': 'اختر سلالة',
-  'birth_date': 'تاريخ الميلاد',
-  'weight': 'الوزن',
-  'weight_kg': 'الوزن (كغ)',
-  'age': 'العمر',
-  'age_months': '{m} أشهر',
-  'age_years': '{y} سنوات',
-  'age_years_months': '{y} سنوات و{m} أشهر',
-  'cow_created': 'تمت إضافة البقرة.',
-  'cow_updated': 'تم تعديل البقرة.',
-  'delete_cow': 'حذف البقرة',
-  'delete_cow_msg': 'حذف {id}؟ لا يمكن التراجع عن هذا الإجراء.',
-  'nfc_disabled_title': 'NFC معطّل',
-  'nfc_disabled_body': 'فعّل NFC من الإعدادات لمسح البطاقة.',
-  'open_settings': 'الإعدادات',
-  'appetite': 'الشهية',
-  'appetite_model': 'تحليل الذكاء الاصطناعي (الغابة العشوائية)',
-  'appetite_need_days': 'يحتاج الذكاء الاصطناعي إلى 15 يومًا من البيانات على الأقل لتقييم الشهية.',
-  'latest_day': 'آخر يوم ({date})',
-  'consumed': 'المستهلك',
-  'offered': 'الموزّع',
-  'eating_time': 'مدة الأكل',
-  'visits': 'الزيارات',
-  'consumption_14d': 'الاستهلاك خلال 14 يومًا',
-  'predicted_intake': 'الاستهلاك المتوقع',
-  'predicted_text': 'حوالي {kg} كغ من المادة الجافة يوميًا.',
-  'feed_dispatch': 'العلف الموزّع',
-  'send_alert_cow': 'إرسال تنبيه عن هذه البقرة',
-
-  // eleveurs / invitations
-  'invitations': 'الدعوات',
-  'no_eleveurs': 'لا يوجد مربّون حاليًا.\nأنشئ دعوة لإضافة مربٍّ.',
-  'joined_on': 'انضمّ في {date}',
-  'remove_eleveur': 'إزالة المربّي',
-  'remove_eleveur_msg': 'إزالة {name} من مزرعتك؟',
-  'new_invitation': 'دعوة جديدة',
-  'no_invitations': 'لا توجد دعوات.',
-  'invite_active': 'صالحة',
-  'invite_used': 'مستعملة',
-  'invite_expired': 'منتهية',
-  'invitation_ready': 'الدعوة جاهزة',
-  'invitation_hint':
-      'يمسح المربّي رمز QR هذا في تطبيقه أو يكتب الرمز. صالح 24 ساعة ويُستعمل مرة واحدة.',
-  'expires_at': 'ينتهي في {date}',
-  'copy_code': 'نسخ الرمز',
-
-  // alerts
-  'no_alerts': 'لا توجد تنبيهات.',
-  'send_message': 'إرسال رسالة',
-  'message_hint': 'رسالتك إلى المربّين…',
-  'message_sent': 'تم إرسال الرسالة.',
-  'severity': 'الخطورة',
-  'severity_info': 'معلومة',
-  'severity_warning': 'تنبيه',
-  'severity_critical': 'حرج',
-  'about_cow': 'بخصوص بقرة (اختياري)',
-  'no_cow': 'بدون بقرة',
-  'suggested_action': 'الإجراء المقترح',
-  'action_none': 'لا شيء',
-  'action_sell': 'بيع',
-  'action_vet': 'استدعاء البيطري',
-  'action_butcher': 'ذبح',
-  'source_ai': 'ذكاء اصطناعي',
-  'alert_appetite_decreasing': 'تم رصد انخفاض في شهية {cow}.',
-  'alert_appetite_increasing': 'تم رصد ارتفاع في شهية {cow}.',
-  'alert_appetite_stable': 'شهية {cow} طبيعية.',
-
-  // errors
-  'err_generic': 'حدث خطأ. أعد المحاولة.',
-  'err_network': 'تعذّر الاتصال بالخادم. تحقق من اتصالك.',
-  'err_timeout': 'الخادم بطيء في الرد. أعد المحاولة.',
-  'err_server_error': 'خطأ في الخادم. أعد المحاولة لاحقًا.',
-  'err_invalid_credentials': 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
-  'err_account_pending': 'لم تتم الموافقة على هذا الحساب بعد. افتح الرابط الذي وصلك بالبريد.',
-  'err_account_suspended': 'هذا الحساب موقوف.',
-  'err_token_expired': 'انتهت الجلسة، سجّل الدخول من جديد.',
-  'err_email_taken': 'هذا البريد الإلكتروني مستعمل بالفعل.',
-  'err_weak_password': 'يجب أن تحتوي كلمة المرور على 8 أحرف على الأقل.',
-  'err_password_mismatch': 'كلمتا المرور غير متطابقتين.',
-  'err_same_password': 'يجب أن تختلف كلمة المرور الجديدة.',
-  'err_request_pending': 'يوجد طلب قيد المعالجة بالفعل.',
-  'err_already_accepted': 'هذا الحساب مقبول بالفعل.',
-  'err_cow_exists': 'هذه البقرة أو البطاقة موجودة بالفعل.',
-  'err_tag_taken': 'هذه البطاقة مستعملة لبقرة أخرى.',
-  'err_cow_not_found': 'البقرة غير موجودة.',
-  'err_not_found': 'غير موجود.',
-  'err_forbidden': 'الوصول مرفوض.',
-  'err_validation_error': 'بعض المعلومات غير صالحة.',
-  'err_invalid_admin_form': 'أدخل اسمًا وبريدًا إلكترونيًا صالحين.',
-  'err_invalid_cow_form': 'أكمل كل الحقول (المعرّف، السلالة، الوزن، التاريخ).',
-  'err_empty_message': 'اكتب رسالة.',
-  'err_nfc_absent': 'هذا الهاتف لا يدعم NFC.',
-  'err_nfc_timeout': 'لم يتم رصد أي بطاقة. أعد المحاولة.',
-  'err_nfc_generic': 'تعذّرت قراءة NFC.',
-};
+abstract final class AppStrings {
+  static const serverWakingUp = 'Server is waking up, please wait';
+  static const serverWakingUpHint = 'This can take up to a minute.';
+  static const networkError =
+      'Unable to connect to the server. Check your connection and try again.';
+  static const requestFailed = 'The request could not be completed.';
+  static const invalidResponse = 'The server returned an invalid response.';
+  static const loginTitle = 'Smart Élevage';
+  static const emailLabel = 'Email';
+  static const passwordLabel = 'Password';
+  static const emailRequired = 'Enter your email.';
+  static const passwordRequired = 'Enter your password.';
+  static const signIn = 'Sign in';
+  static const signingIn = 'Signing in...';
+  static const showPassword = 'Show password';
+  static const hidePassword = 'Hide password';
+  static const requestAccess = 'Request access';
+  static const requestAccessDescription =
+      'Submit your information and the administrator will contact you.';
+  static const requestNameLabel = 'Name';
+  static const requestNameRequired = 'Enter your name.';
+  static const requestEmailRequired = 'Enter your email.';
+  static const invalidEmail = 'Enter a valid email address.';
+  static const requestPhoneLabel = 'Phone (optional)';
+  static const requestMessageLabel = 'Message';
+  static const sendRequest = 'Send request';
+  static const requestSending = 'Sending...';
+  static const requestSentConfirmation =
+      'Request sent. The administrator will contact you.';
+  static const backToLogin = 'Back to login';
+  static const requestAlreadyExists =
+      'A request or an account already exists for this email';
+  static const requestValidationFailed =
+      'Please check the information and try again.';
+  static const invalidEmailOrPassword = 'Invalid email or password';
+  static const tooManyAttempts = 'Too many attempts, try again in a minute';
+  static const sessionStorageError =
+      'Unable to securely save your session. Please try again.';
+  static const sessionExpired = 'Session expired, please sign in again';
+  static const passwordChangeRequired =
+      'You must change your password before continuing.';
+  static const subscriptionExpired = 'Your subscription has expired.';
+  static const logout = 'Log out';
+  static const retry = 'Try again';
+  static const startupError =
+      'Unable to load your session. Check your connection and try again.';
+  static const logoutError = 'Unable to log out. Please try again.';
+  static const currentPasswordRequired = 'Enter your current password.';
+  static const newPasswordRequired = 'Enter a new password.';
+  static const passwordTooShort = 'Password must be at least 8 characters.';
+  static const passwordConfirmationRequired = 'Confirm your new password.';
+  static const currentPasswordLabel = 'Current password';
+  static const newPasswordLabel = 'New password';
+  static const passwordConfirmationLabel = 'Confirm new password';
+  static const passwordConfirmationMismatch = 'The passwords do not match.';
+  static const changePassword = 'Change password';
+  static const renewalExpiryLabel = 'Subscription expires';
+  static const subscriptionStatusLabel = 'Status';
+  static const daysLeftLabel = 'Days remaining';
+  static const renewalMessageLabel = 'Message';
+  static const requestRenewal = 'Request renewal';
+  static const renewalPending = 'A renewal request is already pending';
+  static const renewalRequested = 'Renewal request submitted.';
+  static const subscriptionLoadError = 'Unable to load subscription details.';
+  static const checkAgain = 'Check again';
+  static const expirationUnavailable = 'Expiration date unavailable.';
+  static const loading = 'Loading...';
+  static const alertsTitle = 'Alerts';
+  static const alertMessageLabel = 'Message';
+  static const alertMessageRequired = 'Enter a message.';
+  static const alertSeverityLabel = 'Severity';
+  static const alertSeverityInfo = 'Info';
+  static const alertSeverityWarning = 'Warning';
+  static const alertSeverityCritical = 'Critical';
+  static const alertAppetiteLow = 'Low';
+  static const alertAppetiteNormal = 'Normal';
+  static const alertAppetiteHigh = 'High';
+  static const alertActionLabel = 'Action';
+  static const alertActionNone = 'None';
+  static const alertActionSell = 'Sell';
+  static const alertActionVet = 'Vet';
+  static const alertActionButcher = 'Butcher';
+  static const alertSend = 'Send alert';
+  static const alertSent = 'Alert sent to all farmers.';
+  static const sending = 'Sending...';
+  static const done = 'Done';
+  static const alertCowLabel = 'Cow';
+  static const alertFilterAll = 'All';
+  static const alertFilterUnread = 'Unread';
+  static const alertFilterRead = 'Read';
+  static const alertStatusUnread = 'Unread';
+  static const alertStatusRead = 'Read';
+  static const alertTypeLabel = 'Type';
+  static const alertAppetiteClassLabel = 'Appetite class';
+  static const alertAppetitePercentagesLabel = 'Appetite percentages';
+  static const alertCreatedAtLabel = 'Created';
+  static const alertReadAtLabel = 'Read';
+  static const alertEmpty = 'No alerts.';
+  static const alertLoadError = 'Unable to load alerts.';
+  static const cowsTitle = 'Cows';
+  static const addCow = 'Add cow';
+  static const editCow = 'Edit cow';
+  static const deleteCow = 'Delete cow';
+  static const deleteCowConfirmation =
+      'Delete this cow profile? This action cannot be undone.';
+  static const cowIdLabel = 'Cow ID';
+  static const cowIdRequired = 'Enter a cow ID.';
+  static const cowBirthDateLabel = 'Birth date';
+  static const cowBirthDateRequired = 'Select a birth date.';
+  static const cowFutureBirthDate = 'Birth date cannot be in the future.';
+  static const cowWeightLabel = 'Weight (kg)';
+  static const cowWeightInvalid = 'Enter a valid weight greater than 0.';
+  static const cowWeightRange = 'Weight must be no more than 1500 kg.';
+  static const cowTypeLabel = 'Type';
+  static const cowTypeDairy = 'Dairy';
+  static const cowTypeBeef = 'Beef';
+  static const cowTypeDual = 'Dual purpose';
+  static const cowBreedLabel = 'Breed';
+  static const cowNfcLabel = 'NFC UID (optional)';
+  static const cowNfcInvalid =
+      'Enter 8 to 32 hexadecimal characters (separators are optional).';
+  static const cowClearNfc = 'Clear NFC UID';
+  static const cowSave = 'Save cow';
+  static const cowSaving = 'Saving...';
+  static const cowConflict =
+      'Cow ID or NFC tag already exists. Check the values and try again.';
+  static const cowLoadError = 'Unable to load cows.';
+  static const cowDetailLoadError = 'Unable to load this cow.';
+  static const cowDeleteError = 'Unable to delete this cow.';
+  static const cowDeleteFailed = 'Cow could not be deleted.';
+  static const cowEmpty = 'No cows yet.';
+  static const cowNoResults = 'No cows match your search.';
+  static const cowSearchHint = 'Search by cow ID, breed, or type';
+  static const cowCreateSuccess = 'Cow profile created.';
+  static const cowUpdateSuccess = 'Cow profile updated.';
+  static const cowTypeFilterAll = 'All types';
+  static const appetiteLow = 'Low';
+  static const appetiteNormal = 'Normal';
+  static const appetiteHigh = 'High';
+  static const appetiteDataUnavailable = 'Appetite data unavailable.';
+  static const appetiteSummaryTitle = 'Herd appetite';
+  static const trendIncreasing = 'Increasing';
+  static const trendStable = 'Stable';
+  static const trendDecreasing = 'Decreasing';
+  static const appetiteVerdictTitle = 'AI appetite verdict';
+  static const appetiteConfidenceTitle = 'Model confidence';
+  static const appetiteTrendTitle = '14-day appetite trend';
+  static const appetiteAdviceIncreasing =
+      'Appetite is increasing. Continue monitoring daily intake.';
+  static const appetiteAdviceStable =
+      'Appetite is stable. Continue the regular feeding routine.';
+  static const appetiteAdviceDecreasing =
+      'Appetite is decreasing. Check the cow and consider contacting a vet.';
+  static const pickDay = 'Search by day';
+  static const daySearchDataError = 'Unable to read this day data.';
+  static const daySearchNoData = 'No data is available for this day.';
+  static const cowAgeLabel = 'Age';
+  static const liveBadge = 'LIVE';
+  static const cowLatestReadingTitle = 'Latest realtime reading';
+  static const foodConsumedLabel = 'Food consumed';
+  static const feedOfferedLabel = 'Feed offered';
+  static const eatingTimeLabel = 'Eating time';
+  static const visitsLabel = 'Visits';
+  static const noFoodVisitsLabel = 'Visits without food';
+  static const averageMealLabel = 'Average meal';
+  static const firstVisitLabel = 'First visit';
+  static const lastVisitLabel = 'Last visit';
+  static const liveUpdatesUnavailable =
+      'Live updates are temporarily unavailable.';
+  static const cowsToWatchTitle = 'Cows to watch';
+  static const noCowsToWatch = 'No low-appetite cows in the latest data.';
+  static const dashboardAlerts = 'Unread alerts';
+  static const dashboardEleveurs = 'Farmers';
+  static const dashboardCowCount = 'Cows';
+  static const profileTitle = 'Cow profile';
+  static const cowHistoryTitle = 'Daily summaries';
+  static const cowLatestTitle = 'Latest data';
+  static const noLatestCowData = 'No latest daily data.';
+  static const cowRealtimeTitle = 'Recent readings';
+  static const cowDispatchTitle = 'Dispatch history';
+  static const cowPredictionTitle = 'Prediction';
+  static const predictionUnavailable = 'Prediction unavailable.';
+  static const emptyCowHistory = 'No daily summaries.';
+  static const emptyCowRealtime = 'No realtime readings.';
+  static const emptyCowDispatch = 'No dispatch records.';
+  static const cowCreateError = 'Unable to save this cow.';
+}

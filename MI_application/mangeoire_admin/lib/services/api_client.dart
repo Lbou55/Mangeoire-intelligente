@@ -1,124 +1,352 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../core/config.dart';
+import '../core/strings.dart';
 import 'session.dart';
 
-/// Error from the server or the network. [code] is a stable key the UI
-/// translates (French / Arabic), e.g. `invalid_credentials`.
 class ApiException implements Exception {
-  ApiException(this.statusCode, this.code, [this.detail]);
-  final int? statusCode; // null = network problem
-  final String code;
+  const ApiException({
+    required this.statusCode,
+    required this.message,
+    this.error,
+    this.detail,
+  });
+
+  final int? statusCode;
+  final String message;
+  final String? error;
   final String? detail;
 
+  bool get isNetworkError => statusCode == null;
+
   @override
-  String toString() => 'ApiException($statusCode, $code, $detail)';
+  String toString() =>
+      'ApiException(statusCode: $statusCode, message: $message)';
 }
 
 class ApiClient {
-  ApiClient._();
-  static final ApiClient instance = ApiClient._();
+  ApiClient({
+    http.Client? client,
+    Future<String?> Function()? tokenProvider,
+    Duration timeout = const Duration(seconds: 60),
+    Duration longWaitThreshold = const Duration(seconds: 5),
+  })  : _client = client ?? http.Client(),
+        _tokenProvider = tokenProvider ?? Session.instance.readToken,
+        _timeout = timeout,
+        _longWaitThreshold = longWaitThreshold;
 
-  final http.Client _http = http.Client();
+  static final ApiClient instance = ApiClient();
 
-  /// True while a request has been waiting for more than a few seconds:
-  /// the free Render instance is probably waking up.
-  final ValueNotifier<bool> serverIsWakingUp = ValueNotifier<bool>(false);
-  int _pending = 0;
+  Future<void> Function(ApiException error)? onAuthError;
 
-  Future<dynamic> get(String path, {Map<String, dynamic>? query}) =>
-      _send('GET', path, query: query);
-  Future<dynamic> post(String path, {Object? body, Map<String, dynamic>? query}) =>
-      _send('POST', path, body: body, query: query);
-  Future<dynamic> put(String path, {Object? body}) => _send('PUT', path, body: body);
-  Future<dynamic> patch(String path, {Object? body}) => _send('PATCH', path, body: body);
-  Future<dynamic> delete(String path) => _send('DELETE', path);
+  final http.Client _client;
+  final Future<String?> Function() _tokenProvider;
+  final Duration _timeout;
+  final Duration _longWaitThreshold;
+  final Set<Object> _longWaitRequests = {};
+  final ValueNotifier<bool> _serverIsWakingUp = ValueNotifier(false);
 
-  Future<dynamic> _send(
+  ValueListenable<bool> get serverIsWakingUp => _serverIsWakingUp;
+
+    Future<T> get<T>(
+    String path, {
+    bool authenticated = true,
+    bool handleAuthErrors = true,
+  }) async {
+    final result = await _request<T>(
+      'GET',
+      path,
+      authenticated: authenticated,
+      handleAuthErrors: handleAuthErrors,
+    );
+    // Notre serveur renvoie {"user": {...}} pour /auth/me.
+    if (path == '/auth/me' && result is Map && result['user'] is Map) {
+      return Map<String, dynamic>.from(result['user'] as Map) as T;
+    }
+    return result;
+  }
+
+  Future<T> post<T>(
+    String path, {
+    Object? body = const <String, dynamic>{},
+    bool authenticated = true,
+    bool handleAuthErrors = true,
+    int? expectedStatusCode,
+  }) =>
+      _request<T>(
+        'POST',
+        path,
+        body: body,
+        authenticated: authenticated,
+        handleAuthErrors: handleAuthErrors,
+        expectedStatusCode: expectedStatusCode,
+      );
+
+  Future<T> put<T>(
+    String path, {
+    Object? body = const <String, dynamic>{},
+    bool authenticated = true,
+    bool handleAuthErrors = true,
+  }) =>
+      _request<T>(
+        'PUT',
+        path,
+        body: body,
+        authenticated: authenticated,
+        handleAuthErrors: handleAuthErrors,
+      );
+
+  Future<T> patch<T>(
+    String path, {
+    Object? body = const <String, dynamic>{},
+    bool authenticated = true,
+    bool handleAuthErrors = true,
+  }) =>
+      _request<T>(
+        'PATCH',
+        path,
+        body: body,
+        authenticated: authenticated,
+        handleAuthErrors: handleAuthErrors,
+      );
+
+  Future<T> delete<T>(
+    String path, {
+    Object? body,
+    bool authenticated = true,
+    bool handleAuthErrors = true,
+  }) =>
+      _request<T>(
+        'DELETE',
+        path,
+        body: body,
+        authenticated: authenticated,
+        handleAuthErrors: handleAuthErrors,
+      );
+
+  Future<T> _request<T>(
     String method,
     String path, {
     Object? body,
-    Map<String, dynamic>? query,
-    bool authenticated = true,
+    required bool authenticated,
+    required bool handleAuthErrors,
+    int? expectedStatusCode,
   }) async {
-    final token = authenticated ? await Session.instance.readToken() : null;
+    final headers = await _headers(authenticated: authenticated);
+    final uri = _buildUri(path);
+
+    try {
+      return await _sendWithRetry<T>(() async {
+        final stopwatch = Stopwatch()..start();
+        if (kDebugMode) debugPrint('[api] $method $path start');
+        final http.Response response;
+        try {
+          response = switch (method) {
+            'GET' => await _client.get(uri, headers: headers),
+            'POST' => await _client.post(
+                uri,
+                headers: headers,
+                body: jsonEncode(body),
+              ),
+            'PUT' => await _client.put(
+                uri,
+                headers: headers,
+                body: jsonEncode(body),
+              ),
+            'PATCH' => await _client.patch(
+                uri,
+                headers: headers,
+                body: jsonEncode(body),
+              ),
+            'DELETE' => await _client.delete(
+                uri,
+                headers: headers,
+                body: body == null ? null : jsonEncode(body),
+              ),
+            _ => throw ArgumentError.value(
+                method,
+                'method',
+                'Unsupported method',
+              ),
+          };
+        } catch (error) {
+          if (kDebugMode) {
+            debugPrint(
+              '[api] $method $path failed '
+              '(${stopwatch.elapsedMilliseconds}ms): $error',
+            );
+          }
+          rethrow;
+        }
+        if (kDebugMode) {
+          debugPrint(
+            '[api] $method $path complete '
+            '(${stopwatch.elapsedMilliseconds}ms) status=${response.statusCode}',
+          );
+          if (response.statusCode < 200 || response.statusCode >= 300) {
+            final body = response.body;
+            debugPrint(
+              '[api] $method $path error body '
+              '(length=${body.length}): '
+              '${body.length > 2000 ? body.substring(0, 2000) : body}',
+            );
+          }
+        }
+        if (expectedStatusCode != null &&
+            response.statusCode >= 200 &&
+            response.statusCode < 300 &&
+            response.statusCode != expectedStatusCode) {
+          throw ApiException(
+            statusCode: response.statusCode,
+            message: AppStrings.invalidResponse,
+          );
+        }
+        return _decodeResponse<T>(response);
+      });
+    } on ApiException catch (error) {
+      if (authenticated && handleAuthErrors && _requiresAuthRouting(error)) {
+        await onAuthError?.call(error);
+      }
+      rethrow;
+    }
+  }
+
+  bool _requiresAuthRouting(ApiException error) =>
+      error.statusCode == 401 ||
+      error.statusCode == 402 ||
+      (error.statusCode == 403 &&
+          (error.error == 'password_change_required' ||
+              error.detail?.trim().toLowerCase() == 'password change required'));
+
+  Future<Map<String, String>> _headers({required bool authenticated}) async {
     final headers = <String, String>{
       'Accept': 'application/json',
-      if (body != null) 'Content-Type': 'application/json',
-      if (token != null) 'Authorization': 'Bearer $token',
+      'Content-Type': 'application/json',
     };
-    final uri = AppConfig.uri(path, query);
+    if (authenticated) {
+      final token = await _tokenProvider();
+      if (token != null && token.isNotEmpty) {
+        headers['Authorization'] = 'Bearer $token';
+      }
+      if (kDebugMode) {
+        final payload = token == null ? null : _jwtPayload(token);
+        debugPrint(
+          '[api] auth token present=${token != null && token.isNotEmpty} '
+          'length=${token?.length ?? 0} '
+          'jwtRole=${payload?['role']} jwtExp=${payload?['exp']}',
+        );
+      }
+    }
+    return headers;
+  }
 
-    _pending++;
-    final hint = Timer(AppConfig.wakingHintAfter, () {
-      if (_pending > 0) serverIsWakingUp.value = true;
-    });
+  Map<String, dynamic>? _jwtPayload(String token) {
+    final parts = token.split('.');
+    if (parts.length != 3) return null;
     try {
-      http.Response? response;
-      Object? lastError;
-      for (var attempt = 0; attempt < 2 && response == null; attempt++) {
+      final payload = jsonDecode(
+        utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))),
+      );
+      return payload is Map<String, dynamic> ? payload : null;
+    } on FormatException {
+      return null;
+    }
+  }
+
+  Uri _buildUri(String path) {
+    final baseUri = Uri.parse(API_BASE_URL);
+    final relativePath = path.startsWith('/') ? path.substring(1) : path;
+    return baseUri.resolve(relativePath);
+  }
+
+  Future<T> _sendWithRetry<T>(
+    Future<T> Function() send,
+  ) async {
+    final requestId = Object();
+    final wakingTimer = Timer(_longWaitThreshold, () {
+      _longWaitRequests.add(requestId);
+      _serverIsWakingUp.value = _longWaitRequests.isNotEmpty;
+    });
+
+    try {
+      for (var attempt = 0; attempt < 2; attempt++) {
         try {
-          final request = http.Request(method, uri)..headers.addAll(headers);
-          if (body != null) request.body = jsonEncode(body);
-          final streamed = await _http.send(request).timeout(AppConfig.requestTimeout);
-          response = await http.Response.fromStream(streamed);
-        } on TimeoutException catch (e) {
-          lastError = e;
-        } on SocketException catch (e) {
-          lastError = e;
-          await Future<void>.delayed(const Duration(seconds: 2));
-        } on http.ClientException catch (e) {
-          lastError = e;
-          await Future<void>.delayed(const Duration(seconds: 2));
+          return await send().timeout(_timeout);
+        } on TimeoutException {
+          if (attempt == 1) {
+            throw const ApiException(
+              statusCode: null,
+              message: AppStrings.networkError,
+            );
+          }
         }
       }
-      if (response == null) {
-        throw ApiException(null, lastError is TimeoutException ? 'timeout' : 'network');
-      }
-      return _handle(response);
+      throw const ApiException(
+        statusCode: null,
+        message: AppStrings.networkError,
+      );
+    } on ApiException {
+      rethrow;
+    } on Exception {
+      throw const ApiException(
+        statusCode: null,
+        message: AppStrings.networkError,
+      );
     } finally {
-      hint.cancel();
-      _pending--;
-      if (_pending == 0) serverIsWakingUp.value = false;
+      wakingTimer.cancel();
+      _longWaitRequests.remove(requestId);
+      _serverIsWakingUp.value = _longWaitRequests.isNotEmpty;
     }
   }
 
-  dynamic _handle(http.Response r) {
-    dynamic data;
-    if (r.body.isNotEmpty) {
-      try {
-        data = jsonDecode(utf8.decode(r.bodyBytes));
-      } catch (_) {
-        data = null;
-      }
+  T _decodeResponse<T>(http.Response response) {
+    if (response.statusCode == 204 && response.body.isEmpty && null is T) {
+      return null as T;
     }
-    if (r.statusCode >= 200 && r.statusCode < 300) return data;
 
-    var code = 'server_error';
-    String? detail;
-    if (data is Map) {
-      code = '${data['error'] ?? code}';
-      detail = data['detail'] is String ? data['detail'] as String : null;
+    Object? decodedBody;
+    try {
+      decodedBody = jsonDecode(response.body);
+    } on FormatException {
+      decodedBody = null;
     }
-    final error = ApiException(r.statusCode, code, detail);
 
-    final session = Session.instance;
-    if (r.statusCode == 401 && code != 'invalid_credentials') {
-      session.emit(AuthEvent.loggedOut);
-    } else if (r.statusCode == 402) {
-      session.emit(AuthEvent.subscriptionExpired);
-    } else if (r.statusCode == 403 && code == 'password_change_required') {
-      session.emit(AuthEvent.passwordChangeRequired);
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      final errorBody = decodedBody is Map
+          ? Map<String, dynamic>.from(decodedBody)
+          : const <String, dynamic>{};
+      final error = _nonEmptyString(errorBody['error']);
+      final detail = _nonEmptyString(errorBody['detail']);
+      throw ApiException(
+        statusCode: response.statusCode,
+        message: detail ?? error ?? AppStrings.requestFailed,
+        error: error,
+        detail: detail,
+      );
     }
-    throw error;
+
+    if ((decodedBody is Map || decodedBody is List) && decodedBody is T) {
+      return decodedBody;
+    }
+    throw ApiException(
+      statusCode: response.statusCode,
+      message: AppStrings.invalidResponse,
+    );
   }
 
-  /// Login does not carry a token and must not trigger the 401 logout flow.
-  Future<dynamic> postPublic(String path, {Object? body}) =>
-      _send('POST', path, body: body, authenticated: false);
+  String? _nonEmptyString(Object? value) {
+    if (value is String && value.trim().isNotEmpty) {
+      return value.trim();
+    }
+    return null;
+  }
+
+  void dispose() {
+    _client.close();
+    _serverIsWakingUp.dispose();
+  }
 }

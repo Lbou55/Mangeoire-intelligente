@@ -1,7 +1,8 @@
 # Mangeoire Intelligente – Serveur (FastAPI + MongoDB Atlas)
 
 Base `farm` (collections : `superadmin`, `admins`, `eleveurs`, `invites`, `cow_profiles`,
-`alerts`, `feeders`, `subscription_requests`, `feed_dispatch`, `daily_summaries`, `realtime_readings`).
+`alerts`, `feeders`, `plans`, `subscription_payments`, `subscription_requests`, `feed_dispatch`,
+`daily_summaries`, `realtime_readings`).
 
 ## Rôles
 | Rôle | Ce qu'il peut faire |
@@ -17,7 +18,10 @@ Base `farm` (collections : `superadmin`, `admins`, `eleveurs`, `invites`, `cow_p
 4. **UptimeRobot** (gratuit) : monitor HTTP(s) sur `https://<url>/health`, toutes les 5 min.
    Cela évite l'endormissement de Render (≈ 744 h/mois, sous la limite gratuite de 750 h).
 5. Une fois : `python -m scripts.seed_superadmin` (en local, avec `.env`), puis
+   `python -m scripts.seed_plans` pour initialiser les formules, puis
    `python -m scripts.seed_cows <email_admin>` pour rattacher les 7 vaches.
+   Pour initialiser aussi les paiements des abonnements déjà actifs :
+   `python -m scripts.seed_plans --backfill-payments`.
 
 ## Lancer en local
 ```

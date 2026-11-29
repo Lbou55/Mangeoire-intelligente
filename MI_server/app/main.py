@@ -23,6 +23,7 @@ from .routers import (
     invites,
     profiles,
     subscription,
+    superuser,
 )
 
 log = logging.getLogger("mangeoire")
@@ -53,7 +54,7 @@ install_handlers(app)
 for r in (
     auth.router, admins.router, admins.public_router, invites.router, eleveurs.router,
     profiles.router, alerts.router, data.router, subscription.router, ai.router,
-    ingest_router, feeders.router,
+    ingest_router, feeders.router, superuser.router, superuser.public_router,
 ):
     app.include_router(r)
 app.include_router(feeders.ingest_router)

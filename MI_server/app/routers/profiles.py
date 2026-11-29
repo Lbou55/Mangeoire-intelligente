@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 from ..db import get_db
 from ..deps import Principal, auth
 from ..errors import conflict, not_found
+from ..plan_utils import enforce_plan_limit
 from ..serializers import iso, months_between, now
 
 router = APIRouter(prefix="/profiles", tags=["profiles"])
@@ -106,6 +107,7 @@ async def create_profile(body: CowIn, p: Principal = Depends(auth("admin", farm=
     tag = norm(body.nfc_uid) if body.nfc_uid else cow_id
     if await db.cow_profiles.find_one({"$or": [{"cow_id": cow_id}, {"_id": tag}]}):
         raise conflict("cow_exists", "Cette vache ou ce tag existe déjà")
+    await enforce_plan_limit(db, p.doc, "cows")
     birth = _birth_dt(body.birth_date)
     doc = {
         "_id": tag,

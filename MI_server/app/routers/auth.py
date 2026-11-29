@@ -4,6 +4,7 @@ from pydantic import BaseModel, Field
 from ..db import get_db
 from ..deps import Principal, auth, subscription_active
 from ..errors import ApiError, bad_request, forbidden, subscription_expired, unauthorized
+from ..plan_utils import enforce_plan_limit
 from ..security import (
     hash_password,
     keyed_hash,
@@ -70,6 +71,11 @@ async def login(body: LoginIn):
         if doc.get("status") != "active":
             raise forbidden("account_suspended", "Compte suspendu")
 
+    doc["last_login_at"] = now()
+    collection = "superadmin" if role == "superadmin" else "admins"
+    await db[collection].update_one(
+        {"_id": doc["_id"]}, {"$set": {"last_login_at": doc["last_login_at"]}}
+    )
     token = make_token(str(doc["_id"]), role)
     return {"token": token, "user": user_json(role, doc)}
 
@@ -124,6 +130,11 @@ async def eleveur_register(body: RegisterIn):
     if not subscription_active(admin):
         await db.invites.update_one({"_id": invite["_id"]}, {"$set": {"used_at": None}})
         raise subscription_expired()
+    try:
+        await enforce_plan_limit(db, admin, "eleveurs")
+    except ApiError:
+        await db.invites.update_one({"_id": invite["_id"]}, {"$set": {"used_at": None}})
+        raise
 
     eleveur = {
         "name": body.name.strip(),

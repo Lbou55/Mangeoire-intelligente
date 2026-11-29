@@ -1,40 +1,31 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-import '../models/models.dart';
-
-/// Things the whole app must react to, whichever screen triggered them.
-enum AuthEvent { loggedOut, subscriptionExpired, passwordChangeRequired }
-
 class Session {
-  Session._();
-  static final Session instance = Session._();
+  Session({FlutterSecureStorage? storage})
+      : _storage = storage ?? const FlutterSecureStorage();
 
+  static final Session instance = Session();
   static const _tokenKey = 'admin_auth_token';
-  static const _storage = FlutterSecureStorage();
 
-  final ValueNotifier<AppUser?> currentUser = ValueNotifier<AppUser?>(null);
-  final StreamController<AuthEvent> _events = StreamController<AuthEvent>.broadcast();
-  Stream<AuthEvent> get events => _events.stream;
+  final FlutterSecureStorage _storage;
+  final ValueNotifier<Map<String, dynamic>?> currentUser =
+      ValueNotifier<Map<String, dynamic>?>(null);
 
-  void emit(AuthEvent e) => _events.add(e);
+  Future<String?> readToken() => _storage.read(key: _tokenKey);
 
-  Future<String?> readToken() async {
-    try {
-      return await _storage.read(key: _tokenKey);
-    } catch (_) {
-      return null;
-    }
+  Future<void> saveToken(String token) =>
+      _storage.write(key: _tokenKey, value: token);
+
+  Future<void> deleteToken() => _storage.delete(key: _tokenKey);
+
+  void setCurrentUser(Map<String, dynamic>? user) {
+    currentUser.value =
+        user == null ? null : Map<String, dynamic>.unmodifiable(user);
   }
 
-  Future<void> saveToken(String token) => _storage.write(key: _tokenKey, value: token);
-
   Future<void> clear() async {
+    await deleteToken();
     currentUser.value = null;
-    try {
-      await _storage.delete(key: _tokenKey);
-    } catch (_) {}
   }
 }

@@ -1,4 +1,4 @@
-# mangeoire_admin
+# admin_app
 
 A new Flutter project.
 

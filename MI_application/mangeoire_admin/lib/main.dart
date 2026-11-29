@@ -1,114 +1,286 @@
-import 'dart:async';
-
-import 'package:animated_theme_switcher/animated_theme_switcher.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 
-import 'core/l10n.dart';
-import 'core/nav.dart';
+import 'core/sa_strings.dart';
+import 'core/strings.dart';
 import 'core/theme.dart';
-import 'screens/login_page.dart';
-import 'screens/change_password_page.dart';
-import 'screens/startup_page.dart';
-import 'services/api.dart';
+import 'core/theme_reveal.dart';
+import 'screens/auth/change_password_screen.dart';
+import 'screens/auth/login_screen.dart';
+import 'screens/auth/subscription_expired_screen.dart';
+import 'screens/shell.dart';
+import 'screens/superadmin/sa_shell.dart';
 import 'services/api_client.dart';
 import 'services/session.dart';
-import 'widgets/bouton_theme.dart';
-import 'widgets/common.dart';
+import 'widgets/loading.dart';
+
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await LangController.instance.load();
-  final dark = await loadThemeChoice();
-  runApp(MangeoireAdminApp(startDark: dark));
+  await ThemeController.instance.load();
+  await SaLang.instance.load();
+  runApp(const AdminApp());
 }
 
-class MangeoireAdminApp extends StatefulWidget {
-  const MangeoireAdminApp({super.key, required this.startDark});
-  final bool startDark;
+class MyApp extends AdminApp {
+  const MyApp({super.key}) : super();
+}
+
+class AdminApp extends StatefulWidget {
+  const AdminApp({super.key});
 
   @override
-  State<MangeoireAdminApp> createState() => _MangeoireAdminAppState();
+  State<AdminApp> createState() => _AdminAppState();
 }
 
-class _MangeoireAdminAppState extends State<MangeoireAdminApp> {
-  StreamSubscription<AuthEvent>? _sub;
-  bool _passwordScreenOpen = false;
+class _AdminAppState extends State<AdminApp> {
+  /// Écran affiché ; `null` = chargement initial (loader de marque).
+  Widget? _screen;
 
   @override
   void initState() {
     super.initState();
-    _sub = Session.instance.events.listen(_onAuthEvent);
+    ApiClient.instance.onAuthError = _handleApiError;
+    _refreshScreen();
+  }
+
+  Widget _loginScreen({String? message}) => LoginScreen(
+        key: ValueKey(message),
+        initialMessage: message,
+        onAuthenticated: _refreshScreen,
+      );
+
+  Widget _changePasswordScreen() => ChangePasswordScreen(
+        onLogout: _logout,
+        onPasswordChanged: _routeForUser,
+      );
+
+  Widget _subscriptionExpiredScreen() => SubscriptionExpiredScreen(
+        onLogout: _logout,
+        onAuthError: _handleApiError,
+        onUserRefreshed: _routeForUser,
+      );
+
+  Future<Widget> _resolveScreen() async {
+    final token = await Session.instance.readToken();
+    if (token == null || token.isEmpty) return _loginScreen();
+
+    try {
+      final user = await ApiClient.instance.get<Map<String, dynamic>>(
+        '/auth/me',
+        handleAuthErrors: false,
+      );
+      Session.instance.setCurrentUser(user);
+      return _screenForUser(user);
+    } on ApiException catch (error) {
+      return _screenForStartupError(error);
+    }
+  }
+
+  Future<Widget> _screenForUser(Map<String, dynamic> user) async {
+    final role = user['role'];
+    if (role != 'admin' && role != 'superadmin') {
+      await Session.instance.clear();
+      return _loginScreen(message: AppStrings.invalidEmailOrPassword);
+    }
+
+    if (user['must_change_password'] == true) {
+      return _changePasswordScreen();
+    }
+
+    // Le super administrateur n'a pas d'abonnement : espace dédié.
+    if (role == 'superadmin') {
+      return SuperShell(onLogout: _logout);
+    }
+
+    final subscription = await ApiClient.instance.get<Map<String, dynamic>>(
+      '/subscription/me',
+      handleAuthErrors: false,
+    );
+    // Le serveur renvoie `active` (bool) ; `status` est gardé par compatibilité.
+    if (subscription['status'] == 'expired' || subscription['active'] == false) {
+      return _subscriptionExpiredScreen();
+    }
+
+    return Shell(onLogout: _logout);
+  }
+
+  Future<Widget> _screenForStartupError(ApiException error) async {
+    if (error.statusCode == 401) {
+      await Session.instance.clear();
+      return _loginScreen(message: AppStrings.sessionExpired);
+    }
+    if (error.statusCode == 402) return _subscriptionExpiredScreen();
+    if (_isPasswordChangeRequired(error)) return _changePasswordScreen();
+    return _StartupErrorScreen(
+      key: const ValueKey('startup-error'),
+      message: error.message,
+      onRetry: _retry,
+    );
+  }
+
+  bool _isPasswordChangeRequired(ApiException error) =>
+      error.statusCode == 403 &&
+      (error.error == 'password_change_required' ||
+          error.detail?.trim().toLowerCase() == 'password change required');
+
+  Future<void> _handleApiError(ApiException error) async {
+    if (error.statusCode == 401) {
+      await Session.instance.clear();
+      _redirectToRoot();
+      _showScreen(_loginScreen(message: AppStrings.sessionExpired));
+      return;
+    }
+    if (error.statusCode == 402 &&
+        Session.instance.currentUser.value?['role'] == 'admin') {
+      _redirectToRoot();
+      _showScreen(_subscriptionExpiredScreen());
+      return;
+    }
+    if (_isPasswordChangeRequired(error)) {
+      _redirectToRoot();
+      _showScreen(_changePasswordScreen());
+    }
+  }
+
+  void _redirectToRoot() {
+    navigatorKey.currentState?.popUntil((route) => route.isFirst);
+  }
+
+  Future<void> _routeForUser(Map<String, dynamic> user) async {
+    try {
+      final screen = await _screenForUser(user);
+      if (!mounted) return;
+      _showScreen(screen);
+    } on ApiException catch (error) {
+      await _handleApiError(error);
+      if (error.statusCode != 401 &&
+          error.statusCode != 402 &&
+          !_isPasswordChangeRequired(error)) {
+        _showScreen(
+          _StartupErrorScreen(
+            key: const ValueKey('startup-error'),
+            message: error.message,
+            onRetry: _retry,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _logout() async {
+    await Session.instance.clear();
+    _refreshScreen();
+  }
+
+  void _showScreen(Widget screen) {
+    if (!mounted) return;
+    setState(() => _screen = screen);
+  }
+
+  /// « Réessayer » : on repasse par le loader pour voir que ça recharge.
+  void _retry() {
+    setState(() => _screen = null);
+    _refreshScreen();
+  }
+
+  Future<void> _refreshScreen() async {
+    final Widget screen;
+    try {
+      screen = await _resolveScreen();
+    } catch (_) {
+      _showScreen(
+        _StartupErrorScreen(
+          key: const ValueKey('startup-error'),
+          message: AppStrings.startupError,
+          onRetry: _retry,
+        ),
+      );
+      return;
+    }
+    _showScreen(screen);
   }
 
   @override
   void dispose() {
-    _sub?.cancel();
+    ApiClient.instance.onAuthError = null;
     super.dispose();
   }
 
-  Future<void> _onAuthEvent(AuthEvent e) async {
-    final ctx = navigatorKey.currentContext;
-    switch (e) {
-      case AuthEvent.loggedOut:
-        await Session.instance.clear();
-        resetTo(const LoginPage(sessionEnded: true));
-      case AuthEvent.passwordChangeRequired:
-        if (_passwordScreenOpen || ctx == null) return;
-        _passwordScreenOpen = true;
-        resetTo(const ChangePasswordPage(forced: true));
-        _passwordScreenOpen = false;
-      case AuthEvent.subscriptionExpired:
-        try {
-          await AuthApi.instance.me(); // refresh the expiry shown in the app
-        } catch (_) {}
-        final c = navigatorKey.currentContext;
-        if (c != null && c.mounted) showSubscriptionDialog(c);
-    }
-  }
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: ThemeController.instance,
+        builder: (context, _) => MaterialApp(
+          navigatorKey: navigatorKey,
+          title: 'Smart Élevage',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: ThemeController.instance.mode,
+          themeAnimationDuration: Duration.zero,
+          builder: (context, child) => ThemeReveal(
+            key: ThemeReveal.revealKey,
+            // Arabe (RTL) : seulement pour l'espace super administrateur.
+            child: ListenableBuilder(
+              listenable: Listenable.merge(
+                [SaLang.instance, Session.instance.currentUser],
+              ),
+              builder: (context, _) => Directionality(
+                textDirection:
+                    Session.instance.currentUser.value?['role'] == 'superadmin'
+                        ? SaLang.instance.direction
+                        : TextDirection.ltr,
+                child: child ?? const SizedBox.shrink(),
+              ),
+            ),
+          ),
+          // Fondu doux entre le loader, la connexion et l'app (plus de
+          // coupure brutale ni de spinner qui clignote).
+          home: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 220),
+            child: _screen ??
+                const Scaffold(
+                  key: ValueKey('startup-loader'),
+                  body: AppLoader(),
+                ),
+          ),
+        ),
+      );
+}
+
+class _StartupErrorScreen extends StatelessWidget {
+  const _StartupErrorScreen({
+    super.key,
+    required this.message,
+    required this.onRetry,
+  });
+
+  final String message;
+  final VoidCallback onRetry;
 
   @override
-  Widget build(BuildContext context) {
-    return ThemeProvider(
-      initTheme: widget.startDark ? themeSombre : themeClair,
-      builder: (context, theme) {
-        return ValueListenableBuilder<Locale>(
-          valueListenable: LangController.instance.locale,
-          builder: (context, locale, _) {
-            return MaterialApp(
-              title: 'Mangeoire Admin',
-              debugShowCheckedModeBanner: false,
-              navigatorKey: navigatorKey,
-              theme: theme,
-              themeAnimationDuration: Duration.zero,
-              locale: locale,
-              supportedLocales: AppL10n.supported,
-              localizationsDelegates: const [
-                AppL10nDelegate(),
-                GlobalMaterialLocalizations.delegate,
-                GlobalWidgetsLocalizations.delegate,
-                GlobalCupertinoLocalizations.delegate,
-              ],
-              builder: (context, child) => Stack(children: [
-                child ?? const SizedBox.shrink(),
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  child: Material(
-                    color: Colors.transparent,
-                    child: SafeArea(
-                      bottom: false,
-                      child: WakeBanner(listenable: ApiClient.instance.serverIsWakingUp),
-                    ),
+  Widget build(BuildContext context) => Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    message,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: context.pal.textDark),
                   ),
-                ),
-              ]),
-              home: const StartupPage(),
-            );
-          },
-        );
-      },
-    );
-  }
+                  const SizedBox(height: 18),
+                  FilledButton(
+                    onPressed: onRetry,
+                    child: const Text(AppStrings.retry),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
 }

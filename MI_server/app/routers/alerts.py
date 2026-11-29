@@ -37,7 +37,7 @@ class AlertIn(BaseModel):
     message: str = Field(min_length=1, max_length=500)
     severity: Literal["info", "warning", "critical"] = "info"
     cow_id: str | None = Field(default=None, max_length=20)
-    action: Literal["sell", "vet", "butcher"] | None = None
+    action: Literal["sell", "vet", "butcher", "weigh"] | None = None
 
 
 @router.post("", status_code=201)
@@ -92,5 +92,15 @@ async def mark_read(alert_id: str, p: Principal = Depends(auth("admin", "eleveur
         {"$set": {"status": "read", "read_at": now()}},
     )
     if res.matched_count == 0:
+        raise not_found()
+    return {"ok": True}
+
+
+@router.delete("/{alert_id}")
+async def delete_alert(alert_id: str, p: Principal = Depends(auth("admin", "eleveur", farm=True))):
+    res = await get_db().alerts.delete_one(
+        {"_id": to_oid(alert_id), "admin_id": p.farm_admin["_id"]}
+    )
+    if res.deleted_count == 0:
         raise not_found()
     return {"ok": True}

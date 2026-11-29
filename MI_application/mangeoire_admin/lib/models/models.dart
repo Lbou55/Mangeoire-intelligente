@@ -1,208 +1,53 @@
-library;
+import 'package:flutter/material.dart';
 
-/// Data models (JSON from the server). Parsing is tolerant: a missing optional
-/// field never crashes a screen.
-
-DateTime? _date(Object? v) {
-  if (v is String && v.isNotEmpty) return DateTime.tryParse(v)?.toLocal();
-  return null;
-}
-
-double _num(Object? v, [double d = 0]) => v is num ? v.toDouble() : d;
-
-String? _str(Object? v) => v is String && v.isNotEmpty ? v : null;
-
-// ---------------------------------------------------------------- users
-
-class AppUser {
-  const AppUser({
-    required this.id,
-    required this.role,
-    required this.name,
-    this.email,
-    this.phone,
-    this.mustChangePassword = false,
-    this.subscriptionExpiresAt,
-    this.subscriptionActive = true,
-  });
-
-  final String id;
-  final String role; // superadmin | admin
-  final String name;
-  final String? email;
-  final String? phone;
-  final bool mustChangePassword;
-  final DateTime? subscriptionExpiresAt;
-  final bool subscriptionActive;
-
-  bool get isSuperAdmin => role == 'superadmin';
-
-  int get daysLeft {
-    final e = subscriptionExpiresAt;
-    if (e == null) return 0;
-    final diff = e.difference(DateTime.now());
-    if (diff.isNegative) return 0;
-    return diff.inDays + (diff.inHours % 24 > 0 ? 1 : 0);
-  }
-
-  factory AppUser.fromJson(Map<String, dynamic> j) => AppUser(
-        id: '${j['id']}',
-        role: _str(j['role']) ?? 'admin',
-        name: _str(j['name']) ?? '',
-        email: _str(j['email']),
-        phone: _str(j['phone']),
-        mustChangePassword: j['must_change_password'] == true,
-        subscriptionExpiresAt: _date(j['subscription_expires_at']),
-        subscriptionActive: j['subscription_active'] != false,
-      );
-}
-
-class AdminAccount {
-  const AdminAccount({
-    required this.id,
-    required this.name,
-    required this.email,
-    required this.status,
-    this.phone,
-    this.createdAt,
-    this.acceptedAt,
-    this.subscriptionExpiresAt,
-  });
-
-  final String id;
-  final String name;
-  final String email;
-  final String status; // pending | active | suspended
-  final String? phone;
-  final DateTime? createdAt;
-  final DateTime? acceptedAt;
-  final DateTime? subscriptionExpiresAt;
-
-  bool get accepted => status == 'active';
-
-  factory AdminAccount.fromJson(Map<String, dynamic> j) => AdminAccount(
-        id: '${j['id']}',
-        name: _str(j['name']) ?? '',
-        email: _str(j['email']) ?? '',
-        status: _str(j['status']) ?? 'pending',
-        phone: _str(j['phone']),
-        createdAt: _date(j['created_at']),
-        acceptedAt: _date(j['accepted_at']),
-        subscriptionExpiresAt: _date(j['subscription_expires_at']),
-      );
-}
-
-class CreateAdminResult {
-  const CreateAdminResult({
-    required this.admin,
-    required this.emailSent,
-    this.acceptUrl,
-  });
-  final AdminAccount admin;
-  final bool emailSent;
-  final String? acceptUrl;
-}
-
-class Eleveur {
-  const Eleveur({required this.id, required this.name, this.createdAt});
-  final String id;
-  final String name;
-  final DateTime? createdAt;
-
-  factory Eleveur.fromJson(Map<String, dynamic> j) => Eleveur(
-        id: '${j['id']}',
-        name: _str(j['name']) ?? '',
-        createdAt: _date(j['created_at']),
-      );
-}
-
-class Invite {
-  const Invite({
-    required this.id,
-    required this.status,
-    this.createdAt,
-    this.expiresAt,
-    this.usedByName,
-  });
-  final String id;
-  final String status; // active | used | expired
-  final DateTime? createdAt;
-  final DateTime? expiresAt;
-  final String? usedByName;
-
-  factory Invite.fromJson(Map<String, dynamic> j) => Invite(
-        id: '${j['id']}',
-        status: _str(j['status']) ?? 'expired',
-        createdAt: _date(j['created_at']),
-        expiresAt: _date(j['expires_at']),
-        usedByName: _str(j['used_by_name']),
-      );
-}
-
-class NewInvite {
-  const NewInvite({
-    required this.id,
-    required this.code,
-    required this.qrPayload,
-    required this.expiresAt,
-  });
-  final String id;
-  final String code;
-  final String qrPayload;
-  final DateTime? expiresAt;
-
-  factory NewInvite.fromJson(Map<String, dynamic> j) => NewInvite(
-        id: '${j['id']}',
-        code: _str(j['code']) ?? '',
-        qrPayload: _str(j['qr_payload']) ?? _str(j['code']) ?? '',
-        expiresAt: _date(j['expires_at']),
-      );
-}
-
-// ---------------------------------------------------------------- feeders
-
-class Feeder {
-  const Feeder({
-    required this.id,
-    required this.name,
-    required this.capacityG,
-    required this.currentG,
-    required this.levelPct,
-    required this.online,
-    required this.status,
-    this.lastRefillAt,
-  });
-
-  final String id;
-  final String name;
-  final double capacityG;
-  final double currentG;
-  final double levelPct;
-  final DateTime? lastRefillAt;
-  final bool online;
-  final String status;
-
-  factory Feeder.fromJson(Map<String, dynamic> j) => Feeder(
-        id: _str(j['id']) ?? '',
-        name: _str(j['name']) ?? '',
-        capacityG: _num(j['capacity_g']),
-        currentG: _num(j['current_quantity_g']),
-        levelPct: _num(j['level_pct']).clamp(0, 100).toDouble(),
-        lastRefillAt: DateTime.tryParse(_str(j['last_refill_at']) ?? '')?.toLocal(),
-        online: j['online'] == true,
-        status: _str(j['status']) ?? 'critical',
-      );
-}
-
-// ------------------------------------------------------------------ cows
+import '../core/appetite_analysis.dart';
+import '../core/strings.dart';
 
 enum CowType { dairy, beef, dual }
 
-CowType parseCowType(String? v) => switch (v) {
-      'dairy' => CowType.dairy,
-      'beef' => CowType.beef,
-      _ => CowType.dual,
-    };
+extension CowTypeX on CowType {
+  String get label => switch (this) {
+        CowType.dairy => AppStrings.cowTypeDairy,
+        CowType.beef => AppStrings.cowTypeBeef,
+        CowType.dual => AppStrings.cowTypeDual,
+      };
+
+  static CowType parse(String value) => switch (value.trim().toLowerCase()) {
+        'dairy' => CowType.dairy,
+        'beef' => CowType.beef,
+        'dual' => CowType.dual,
+        _ => throw FormatException('Unknown cow type: $value'),
+      };
+}
+
+enum Appetite { low, normal, high }
+
+extension AppetiteX on Appetite {
+  String get label => switch (this) {
+        Appetite.low => AppStrings.appetiteLow,
+        Appetite.normal => AppStrings.appetiteNormal,
+        Appetite.high => AppStrings.appetiteHigh,
+      };
+
+  Color get color => switch (this) {
+        Appetite.low => const Color(0xFFE07B28),
+        Appetite.normal => const Color(0xFF2E9E5B),
+        Appetite.high => const Color(0xFF4A90C2),
+      };
+
+  static Appetite? parse(String? value) => switch (value?.trim().toLowerCase()) {
+        'low' || 'decreasing' || 'decreased' || 'decrease' => Appetite.low,
+        'normal' || 'stable' => Appetite.normal,
+        'high' || 'increasing' || 'increased' || 'increase' => Appetite.high,
+        _ => null,
+      };
+
+  String get trendLabel => switch (this) {
+        Appetite.low => AppStrings.trendDecreasing,
+        Appetite.normal => AppStrings.trendStable,
+        Appetite.high => AppStrings.trendIncreasing,
+      };
+}
 
 const breedsByType = <CowType, List<String>>{
   CowType.dairy: ['Holstein', 'Jersey'],
@@ -210,191 +55,308 @@ const breedsByType = <CowType, List<String>>{
   CowType.dual: ['Simmental'],
 };
 
-enum Appetite { decreasing, stable, increasing }
-
-Appetite? parseAppetite(Object? v) => switch (v is String ? v.toLowerCase() : null) {
-      'decreasing' || 'decreased' || 'low' => Appetite.decreasing,
-      'stable' || 'normal' => Appetite.stable,
-      'increasing' || 'increased' || 'high' => Appetite.increasing,
-      _ => null,
-    };
-
 class Cow {
   const Cow({
-    required this.cowId,
-    required this.nfcUid,
+    required this.id,
+    required this.internalId,
     required this.breed,
     required this.type,
     required this.weightKg,
     required this.birthDate,
     required this.ageMonths,
+    required this.adminId,
+    required this.nfcUid,
   });
 
-  final String cowId;
-  final String nfcUid;
+  final String id;
+  final String internalId;
+  final String? adminId;
   final String breed;
   final CowType type;
   final double weightKg;
-  final DateTime? birthDate;
+  final DateTime birthDate;
   final int ageMonths;
+  final String? nfcUid;
 
-  factory Cow.fromJson(Map<String, dynamic> j) => Cow(
-        cowId: _str(j['cow_id']) ?? '?',
-        nfcUid: _str(j['nfc_uid']) ?? '',
-        breed: _str(j['breed']) ?? '',
-        type: parseCowType(_str(j['type'])),
-        weightKg: _num(j['weight_kg']),
-        birthDate: DateTime.tryParse(_str(j['birth_date']) ?? ''),
-        ageMonths: (j['age_months'] is num) ? (j['age_months'] as num).round() : 0,
-      );
-}
-
-class DailySummary {
-  const DailySummary({
-    required this.date,
-    required this.consumedG,
-    required this.offeredG,
-    required this.eatingMinutes,
-    required this.visits,
-    required this.noFoodVisits,
-    required this.avgMealMin,
-    this.appetite,
-    this.appetitePct,
-  });
-
-  final String date;
-  final double consumedG;
-  final double offeredG;
-  final double eatingMinutes;
-  final double visits;
-  final double noFoodVisits;
-  final double avgMealMin;
-  final Appetite? appetite;
-  final Map<String, double>? appetitePct;
-
-  factory DailySummary.fromJson(Map<String, dynamic> j) {
-    Map<String, double>? pct;
-    final raw = j['appetite_pct'];
-    if (raw is Map) {
-      pct = {
-        for (final e in raw.entries)
-          if (e.value is num) '${e.key}': (e.value as num).toDouble()
-      };
+  factory Cow.fromJson(Map<String, dynamic> json) {
+    final weight = _coerceDouble(json['weight_kg']);
+    final ageValue = json['age_months'];
+    final ageMonths = _coerceInt(ageValue);
+    if (weight == null || ageMonths == null) {
+      throw const FormatException('Invalid cow profile response.');
     }
-    return DailySummary(
-      date: _str(j['date']) ?? '',
-      consumedG: _num(j['total_food_consumed_g'] ?? j['food_consumed_g']),
-      offeredG: _num(j['total_feed_offered_g'] ?? j['feed_offered_g']),
-      eatingMinutes: _num(j['total_eating_minutes'] ?? j['eating_minutes']),
-      visits: _num(j['visits']),
-      noFoodVisits: _num(j['no_food_visits']),
-      avgMealMin: _num(j['avg_meal_duration_min']),
-      appetite: parseAppetite(j['appetite_class']),
-      appetitePct: pct,
+
+    return Cow(
+      id: _requiredString(json, 'cow_id'),
+      internalId: _optionalString(json, 'internal_id') ??
+          _requiredString(json, 'cow_id'),
+      adminId: _optionalString(json, 'admin_id'),
+      breed: _requiredString(json, 'breed'),
+      type: CowTypeX.parse(_requiredString(json, 'type')),
+      weightKg: weight,
+      birthDate: DateTime.parse(_requiredString(json, 'birth_date').trim()),
+      ageMonths: ageMonths,
+      nfcUid: _optionalString(json, 'nfc_uid'),
     );
   }
 }
 
-class Dispatch {
-  const Dispatch({required this.date, required this.foodG, this.servedAt});
+class DailySummary {
+  const DailySummary({
+    required this.cowId,
+    required this.date,
+    required this.firstReadingAt,
+    required this.lastUpdated,
+    required this.totalFoodConsumedG,
+    required this.totalFeedOfferedG,
+    required this.totalEatingMinutes,
+    required this.visits,
+    required this.noFoodVisits,
+    required this.averageMealDurationMin,
+    required this.firstVisitHour,
+    required this.lastVisitHour,
+    required this.appetiteClass,
+    required this.appetitePct,
+    required this.appetiteSource,
+    required this.appetiteComputedAt,
+  });
+
+  final String cowId;
+  final DateTime date;
+  final DateTime firstReadingAt;
+  final DateTime lastUpdated;
+  final double totalFoodConsumedG;
+  final double totalFeedOfferedG;
+  final double totalEatingMinutes;
+  final double visits;
+  final double noFoodVisits;
+  final double averageMealDurationMin;
+  final Object? firstVisitHour;
+  final Object? lastVisitHour;
+  final String? appetiteClass;
+  final Map<String, double>? appetitePct;
+  final String? appetiteSource;
+  final DateTime? appetiteComputedAt;
+
+  Appetite? get appetite => AppetiteX.parse(appetiteClass);
+
+  factory DailySummary.fromJson(Map<String, dynamic> json) => DailySummary(
+        cowId: _requiredString(json, 'cow_id'),
+        date: DateTime.parse(_requiredString(json, 'date')),
+        firstReadingAt:
+            DateTime.parse(_requiredString(json, 'first_reading_at')),
+        lastUpdated: DateTime.parse(_requiredString(json, 'last_updated')),
+        totalFoodConsumedG: _requiredNumber(
+          json,
+          'total_food_consumed_g',
+          fallbackKey: 'food_consumed_g',
+        ),
+        totalFeedOfferedG: _requiredNumber(
+          json,
+          'total_feed_offered_g',
+          fallbackKey: 'feed_offered_g',
+        ),
+        totalEatingMinutes: _requiredNumber(
+          json,
+          'total_eating_minutes',
+          fallbackKey: 'eating_minutes',
+        ),
+        visits: _requiredNumber(json, 'visits'),
+        noFoodVisits: _requiredNumber(json, 'no_food_visits'),
+        averageMealDurationMin: _requiredNumber(json, 'avg_meal_duration_min'),
+        firstVisitHour: json['first_visit_hour'],
+        lastVisitHour: json['last_visit_hour'],
+        appetiteClass: _optionalString(json, 'appetite_class'),
+        appetitePct: _optionalNumberMap(json, 'appetite_pct'),
+        appetiteSource: _optionalString(json, 'appetite_source'),
+        appetiteComputedAt: _optionalDateTime(json, 'appetite_computed_at'),
+      );
+}
+
+class HomeAppetiteResponse {
+  const HomeAppetiteResponse(this.appetiteByInternalId);
+
+  final Map<String, Appetite?> appetiteByInternalId;
+
+  factory HomeAppetiteResponse.fromJson(Map<String, dynamic> json) {
+    final appetite = json['appetite'];
+    if (appetite is! Map) {
+      throw const FormatException('Invalid home appetite response.');
+    }
+
+    final result = <String, Appetite?>{};
+    for (final entry in appetite.entries) {
+      final internalId = entry.key;
+      if (internalId is! String || internalId.trim().isEmpty) {
+        throw const FormatException('Invalid cow appetite in API response.');
+      }
+
+      final rawValue = entry.value;
+      final record = rawValue is Map ? Map<String, dynamic>.from(rawValue) : null;
+      final fallbackValue = record == null ? null : (record['appetite'] ?? record['appetite_class']);
+      final directValue = rawValue is String ? rawValue : fallbackValue;
+
+      if (record != null) {
+        final appetiteKind = AppetiteAnalysis.appetiteOf(record);
+        if (appetiteKind != null) {
+          result[internalId] = switch (appetiteKind) {
+            CowAppetiteClass.decreasing => Appetite.low,
+            CowAppetiteClass.stable => Appetite.normal,
+            CowAppetiteClass.increasing => Appetite.high,
+          };
+          continue;
+        }
+      }
+
+      if (directValue == null) {
+        result[internalId] = null;
+        continue;
+      }
+
+      if (directValue is! String) {
+        throw const FormatException('Invalid appetite class in API response.');
+      }
+
+      result[internalId] = AppetiteX.parse(directValue.trim().toLowerCase());
+    }
+    return HomeAppetiteResponse(Map.unmodifiable(result));
+  }
+}
+
+class RealtimeReading {
+  const RealtimeReading({
+    required this.cowId,
+    required this.timestamp,
+    required this.visits,
+    required this.foodConsumedG,
+    required this.feedOfferedG,
+    required this.eatingMinutes,
+    required this.noFoodVisits,
+  });
+
+  final String cowId;
+  final DateTime timestamp;
+  final Object? visits;
+  final Object? foodConsumedG;
+  final Object? feedOfferedG;
+  final Object? eatingMinutes;
+  final Object? noFoodVisits;
+
+  factory RealtimeReading.fromJson(Map<String, dynamic> json) =>
+      RealtimeReading(
+        cowId: _requiredString(json, 'cow_id'),
+        timestamp: DateTime.parse(_requiredString(json, 'timestamp')),
+        visits: json['visits'],
+        foodConsumedG: json['food_consumed_g'],
+        feedOfferedG: json['feed_offered_g'],
+        eatingMinutes: json['eating_minutes'],
+        noFoodVisits: json['no_food_visits'],
+      );
+}
+
+class DispatchRecord {
+  const DispatchRecord({
+    required this.cowId,
+    required this.date,
+    required this.foodG,
+    required this.servedAt,
+  });
+
+  final String cowId;
   final String date;
   final double foodG;
-  final DateTime? servedAt;
+  final String servedAt;
 
-  factory Dispatch.fromJson(Map<String, dynamic> j) => Dispatch(
-        date: _str(j['date']) ?? '',
-        foodG: _num(j['food_g']),
-        servedAt: _date(j['served_at']),
-      );
+  factory DispatchRecord.fromJson(Map<String, dynamic> json) {
+    final foodG = json['food_g'];
+    if (foodG is! num) {
+      throw const FormatException('Invalid dispatch response.');
+    }
+    return DispatchRecord(
+      cowId: _requiredString(json, 'cow_id'),
+      date: _requiredString(json, 'date'),
+      foodG: foodG.toDouble(),
+      servedAt: _requiredString(json, 'served_at'),
+    );
+  }
 }
 
-// ---------------------------------------------------------------- alerts
-
-enum Severity { info, warning, critical }
-
-Severity parseSeverity(Object? v) => switch (v) {
-      'critical' => Severity.critical,
-      'warning' => Severity.warning,
-      _ => Severity.info,
-    };
-
-class AlertItem {
-  const AlertItem({
-    required this.id,
-    required this.type,
-    required this.message,
-    required this.severity,
-    required this.read,
-    this.cowId,
-    this.action,
-    this.appetite,
-    this.createdAt,
-  });
-
-  final String id;
-  final String type; // custom_message | appetite
-  final String message;
-  final Severity severity;
-  final bool read;
-  final String? cowId;
-  final String? action; // sell | vet | butcher
-  final Appetite? appetite;
-  final DateTime? createdAt;
-
-  factory AlertItem.fromJson(Map<String, dynamic> j) => AlertItem(
-        id: '${j['id']}',
-        type: _str(j['type']) ?? 'custom_message',
-        message: _str(j['message']) ?? '',
-        severity: parseSeverity(j['severity']),
-        read: j['status'] == 'read',
-        cowId: _str(j['cow_id']),
-        action: _str(j['action']),
-        appetite: parseAppetite(j['appetite_class']),
-        createdAt: _date(j['created_at']),
-      );
+String _requiredString(Map<String, dynamic> json, String key) {
+  final value = json[key];
+  if (value is String && value.isNotEmpty) return value;
+  throw FormatException('Missing or invalid "$key" in API response.');
 }
 
-// ---------------------------------------------------------- subscription
-
-class SubscriptionInfo {
-  const SubscriptionInfo({
-    required this.active,
-    required this.daysLeft,
-    required this.pendingRequest,
-    this.expiresAt,
-  });
-  final bool active;
-  final int daysLeft;
-  final bool pendingRequest;
-  final DateTime? expiresAt;
-
-  factory SubscriptionInfo.fromJson(Map<String, dynamic> j) => SubscriptionInfo(
-        active: j['active'] == true,
-        daysLeft: (j['days_left'] is num) ? (j['days_left'] as num).toInt() : 0,
-        pendingRequest: j['pending_request'] == true,
-        expiresAt: _date(j['expires_at']),
-      );
+String? _optionalString(Map<String, dynamic> json, String key) {
+  final value = json[key];
+  if (value == null || value is String) return value;
+  throw FormatException('Invalid "$key" in API response.');
 }
 
-class RenewalRequest {
-  const RenewalRequest({
-    required this.id,
-    required this.adminName,
-    required this.adminEmail,
-    required this.status,
-    this.createdAt,
-  });
-  final String id;
-  final String adminName;
-  final String adminEmail;
-  final String status; // pending | approved | rejected
-  final DateTime? createdAt;
+double? _coerceDouble(Object? value) {
+  if (value is num) return value.toDouble();
+  if (value is String) {
+    final trimmed = value.trim();
+    if (trimmed.isEmpty) return null;
+    final parsed = double.tryParse(trimmed);
+    if (parsed != null) return parsed;
+  }
+  return null;
+}
 
-  factory RenewalRequest.fromJson(Map<String, dynamic> j) => RenewalRequest(
-        id: '${j['id']}',
-        adminName: _str(j['admin_name']) ?? '',
-        adminEmail: _str(j['admin_email']) ?? '',
-        status: _str(j['status']) ?? 'pending',
-        createdAt: _date(j['created_at']),
-      );
+int? _coerceInt(Object? value) {
+  if (value is int) return value;
+  if (value is num) return value.toInt();
+  if (value is String) {
+    final trimmed = value.trim();
+    if (trimmed.isEmpty) return null;
+    final parsed = int.tryParse(trimmed);
+    if (parsed != null) return parsed;
+    final decimal = double.tryParse(trimmed);
+    if (decimal != null && decimal.isFinite && decimal == decimal.roundToDouble()) {
+      return decimal.round();
+    }
+  }
+  return null;
+}
+
+double _requiredNumber(
+  Map<String, dynamic> json,
+  String key, {
+  String? fallbackKey,
+}) {
+  final value = _coerceDouble(json[key]);
+  if (value != null) return value;
+  final fallback = fallbackKey == null ? null : _coerceDouble(json[fallbackKey]);
+  if (fallback != null) return fallback;
+  final keys = fallbackKey == null ? '"$key"' : '"$key" or "$fallbackKey"';
+  throw FormatException('Missing or invalid $keys in API response.');
+}
+
+Map<String, double>? _optionalNumberMap(
+  Map<String, dynamic> json,
+  String key,
+) {
+  final value = json[key];
+  if (value == null) return null;
+  if (value is! Map) {
+    throw FormatException('Invalid "$key" in API response.');
+  }
+
+  final result = <String, double>{};
+  for (final entry in value.entries) {
+    final parsed = _coerceDouble(entry.value);
+    if (entry.key is! String || parsed == null) {
+      throw FormatException('Invalid "$key" in API response.');
+    }
+    result[entry.key as String] = parsed;
+  }
+  return Map.unmodifiable(result);
+}
+
+DateTime? _optionalDateTime(Map<String, dynamic> json, String key) {
+  final value = json[key];
+  if (value == null) return null;
+  if (value is String && value.trim().isNotEmpty) return DateTime.parse(value.trim());
+  throw FormatException('Invalid "$key" in API response.');
 }

@@ -29,6 +29,8 @@ async def ensure_indexes() -> None:
     await db.superadmin.create_index("email", unique=True)
     await db.admins.create_index("email", unique=True)
     await db.admins.create_index("accept_token_hash", sparse=True)
+    await db.subscription_payments.create_index("paid_at")
+    await db.subscription_payments.create_index("admin_id")
     await db.eleveurs.create_index("admin_id")
     await db.invites.create_index("code_hash", unique=True)
     await db.invites.create_index("admin_id")

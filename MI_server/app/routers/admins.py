@@ -1,6 +1,7 @@
 """Superadmin: create admins (e-mail + password sent by mail), see who accepted."""
 from datetime import timedelta
 from html import escape
+from typing import Literal
 
 from fastapi import APIRouter, Depends
 from fastapi.responses import HTMLResponse
@@ -11,8 +12,9 @@ from ..db import get_db
 from ..deps import Principal, auth
 from ..errors import bad_request, conflict, not_found
 from ..mailer import send_mail
+from ..plan_utils import add_months, require_plan, renewal_start
 from ..security import hash_password, new_accept_token, token_hash
-from ..serializers import SECRET_FIELDS, now, to_oid, with_id
+from ..serializers import SECRET_FIELDS, iso, now, to_oid, with_id
 
 router = APIRouter(prefix="/admins", tags=["admins"])
 public_router = APIRouter(tags=["admins"])
@@ -23,6 +25,13 @@ class AdminIn(BaseModel):
     email: str = Field(min_length=5, max_length=120, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
     phone: str | None = Field(default=None, max_length=30)
     password: str = Field(min_length=8, max_length=128)
+    plan_code: str = Field(default="basic", min_length=1, max_length=32)
+
+
+class RenewalIn(BaseModel):
+    months: int = Field(ge=1, le=24)
+    plan_code: str | None = Field(default=None, min_length=1, max_length=32)
+    method: Literal["cash", "transfer", "other"] = "cash"
 
 
 def accept_url(token: str) -> str:
@@ -65,6 +74,7 @@ def _mail_body(name: str, email: str, password: str, url: str) -> tuple[str, str
 @router.post("", status_code=201)
 async def create_admin(body: AdminIn, _: Principal = Depends(auth("superadmin"))):
     db = get_db()
+    await require_plan(db, body.plan_code)
     email = body.email.strip().lower()
     if await db.admins.find_one({"email": email}) or await db.superadmin.find_one({"email": email}):
         raise conflict("email_taken", "Cet e-mail est déjà utilisé")
@@ -77,6 +87,9 @@ async def create_admin(body: AdminIn, _: Principal = Depends(auth("superadmin"))
         "phone": body.phone,
         "must_change_password": True,
         "subscription_expires_at": None,  # starts when the admin accepts
+        "plan_code": body.plan_code,
+        "subscription_started_at": None,
+        "last_login_at": None,
         "status": "pending",
         "accept_token_hash": token_hash(token),
         "created_at": now(),
@@ -97,8 +110,76 @@ async def create_admin(body: AdminIn, _: Principal = Depends(auth("superadmin"))
 @router.get("")
 async def list_admins(status: str | None = None, _: Principal = Depends(auth("superadmin"))):
     query = {"status": status} if status in ("pending", "active", "suspended") else {}
-    cursor = get_db().admins.find(query).sort("created_at", -1).limit(500)
-    return [with_id(a, SECRET_FIELDS) for a in await cursor.to_list()]
+    cursor = await get_db().admins.aggregate([
+        {"$match": query},
+        {"$sort": {"created_at": -1}},
+        {"$limit": 500},
+        {"$lookup": {
+            "from": "eleveurs",
+            "localField": "_id",
+            "foreignField": "admin_id",
+            "pipeline": [{"$count": "count"}],
+            "as": "_eleveurs_count",
+        }},
+        {"$lookup": {
+            "from": "cow_profiles",
+            "localField": "_id",
+            "foreignField": "admin_id",
+            "pipeline": [{"$count": "count"}],
+            "as": "_cows_count",
+        }},
+    ])
+    result = []
+    for admin in await cursor.to_list():
+        eleveurs_count = admin.pop("_eleveurs_count", [])
+        cows_count = admin.pop("_cows_count", [])
+        item = with_id(admin, SECRET_FIELDS)
+        item.update({
+            "plan_code": admin.get("plan_code") or "basic",
+            "last_login_at": iso(admin.get("last_login_at")),
+            "eleveurs_count": eleveurs_count[0]["count"] if eleveurs_count else 0,
+            "cows_count": cows_count[0]["count"] if cows_count else 0,
+        })
+        result.append(item)
+    return result
+
+
+@router.post("/{admin_id}/renew")
+async def renew_admin(
+    admin_id: str,
+    body: RenewalIn,
+    p: Principal = Depends(auth("superadmin")),
+):
+    db = get_db()
+    admin = await db.admins.find_one({"_id": to_oid(admin_id)})
+    if admin is None:
+        raise not_found()
+    plan_code = body.plan_code or admin.get("plan_code") or "basic"
+    plan = await require_plan(db, plan_code)
+    paid_at = now()
+    start = renewal_start(admin.get("subscription_expires_at"))
+    expires_at = add_months(start, body.months)
+    await db.admins.update_one(
+        {"_id": admin["_id"]},
+        {"$set": {
+            "plan_code": plan_code,
+            "subscription_started_at": admin.get("subscription_started_at") or paid_at,
+            "subscription_expires_at": expires_at,
+        }},
+    )
+    await db.subscription_payments.insert_one({
+        "admin_id": admin["_id"],
+        "plan_code": plan_code,
+        "months": body.months,
+        "amount": float(plan["price_monthly"]) * body.months,
+        "currency": plan.get("currency", "TND"),
+        "paid_at": paid_at,
+        "method": body.method,
+        "recorded_by": to_oid(p.id),
+        "request_id": None,
+    })
+    updated = await db.admins.find_one({"_id": admin["_id"]})
+    return with_id(updated, SECRET_FIELDS)
 
 
 @router.post("/{admin_id}/resend")
@@ -166,6 +247,7 @@ async def accept(token: str):
             "$set": {
                 "status": "active",
                 "accepted_at": t,
+                "subscription_started_at": t,
                 "subscription_expires_at": t + timedelta(days=get_settings().subscription_days),
             },
             "$unset": {"accept_token_hash": ""},
