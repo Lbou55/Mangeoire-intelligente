@@ -1,3 +1,4 @@
+import '../core/sa_strings.dart';
 import 'package:flutter/material.dart';
 
 import '../core/cow_icons.dart';
@@ -8,7 +9,7 @@ import 'widgets.dart';
 /// d'aliment restant, voyant en ligne / hors ligne, quantité sur la façade et,
 /// si une vache est présente, son identifiant dans un cadre.
 class FeederVisual extends StatelessWidget {
-  const FeederVisual({
+  FeederVisual({
     super.key,
     required this.ratio,
     required this.online,
@@ -73,7 +74,7 @@ class FeederVisual extends StatelessWidget {
                           children: [
                             TextSpan(
                               text: '${quantityKg.toStringAsFixed(1)} kg',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontWeight: FontWeight.w700,
                                 fontSize: 14,
                               ),
@@ -81,7 +82,7 @@ class FeederVisual extends StatelessWidget {
                             TextSpan(
                               text:
                                   '  /  ${capacityKg.toStringAsFixed(1)} kg  ·  $percent%',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontWeight: FontWeight.w500,
                                 fontSize: 11,
                               ),
@@ -89,7 +90,7 @@ class FeederVisual extends StatelessWidget {
                           ],
                         ),
                         maxLines: 1,
-                        style: const TextStyle(color: Colors.white),
+                        style: TextStyle(color: Colors.white),
                       ),
                     ),
                   ),
@@ -101,8 +102,8 @@ class FeederVisual extends StatelessWidget {
                     children: [
                       _StatusChip(online: online),
                       if (low) ...[
-                        const SizedBox(width: 6),
-                        Pill('Low feed', p.warn,
+                        SizedBox(width: 6),
+                        Pill(tr('Low feed'), p.warn,
                             icon: Icons.warning_amber_rounded),
                       ],
                     ],
@@ -124,15 +125,15 @@ class FeederVisual extends StatelessWidget {
 }
 
 class _StatusChip extends StatelessWidget {
-  const _StatusChip({required this.online});
+  _StatusChip({required this.online});
   final bool online;
 
   @override
   Widget build(BuildContext context) {
     final p = context.pal;
-    final color = online ? const Color(0xFF2E9E5B) : kNotifRed;
+    final color = online ? Color(0xFF2E9E5B) : kNotifRed;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: p.surface.withAlpha(220),
         borderRadius: BorderRadius.circular(20),
@@ -146,9 +147,9 @@ class _StatusChip extends StatelessWidget {
             height: 8,
             decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           ),
-          const SizedBox(width: 6),
+          SizedBox(width: 6),
           Text(
-            online ? 'Online' : 'Offline',
+            online ? tr('Online') : tr('Offline'),
             style: TextStyle(
               fontSize: 11.5,
               fontWeight: FontWeight.w600,
@@ -162,15 +163,15 @@ class _StatusChip extends StatelessWidget {
 }
 
 class _CowFrame extends StatelessWidget {
-  const _CowFrame({required this.cowId});
+  _CowFrame({required this.cowId});
   final String cowId;
 
   @override
   Widget build(BuildContext context) {
     final p = context.pal;
     return Container(
-      constraints: const BoxConstraints(minWidth: 62, maxWidth: 96),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      constraints: BoxConstraints(minWidth: 62, maxWidth: 96),
+      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
         color: p.surface,
         borderRadius: BorderRadius.circular(16),
@@ -183,7 +184,7 @@ class _CowFrame extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           CowHeadIcon(size: 26, color: p.primary),
-          const SizedBox(height: 3),
+          SizedBox(height: 3),
           Text(
             cowId,
             maxLines: 1,
@@ -228,7 +229,7 @@ class _TroughPainter extends CustomPainter {
           center: Offset(w * 0.5, floorTop + 3), width: w * 0.72, height: h * 0.07),
       Paint()
         ..color = Colors.black.withAlpha(46)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, 6),
     );
 
     // Pieds.
@@ -236,13 +237,13 @@ class _TroughPainter extends CustomPainter {
     canvas.drawRRect(
       RRect.fromRectAndRadius(
           Rect.fromLTRB(w * 0.2, h * 0.7, w * 0.26, floorTop + 2),
-          const Radius.circular(3)),
+          Radius.circular(3)),
       leg,
     );
     canvas.drawRRect(
       RRect.fromRectAndRadius(
           Rect.fromLTRB(w * 0.74, h * 0.7, w * 0.8, floorTop + 2),
-          const Radius.circular(3)),
+          Radius.circular(3)),
       leg,
     );
 
@@ -281,7 +282,7 @@ class _TroughPainter extends CustomPainter {
     );
     canvas.save();
     canvas.clipRRect(win);
-    canvas.drawRect(win.outerRect, Paint()..color = const Color(0xFF16221A));
+    canvas.drawRect(win.outerRect, Paint()..color = Color(0xFF16221A));
     final r = win.outerRect;
     final fillTop = r.bottom - r.height * level;
     if (level > 0.005) {
@@ -295,14 +296,14 @@ class _TroughPainter extends CustomPainter {
       canvas.drawPath(
         path,
         Paint()
-          ..shader = const LinearGradient(
+          ..shader = LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [Color(0xFFE8B84E), Color(0xFFC98E2B)],
           ).createShader(Rect.fromLTRB(r.left, fillTop, r.right, r.bottom)),
       );
       // Grains.
-      final grain = Paint()..color = const Color(0xFF9C6B16).withAlpha(150);
+      final grain = Paint()..color = Color(0xFF9C6B16).withAlpha(150);
       for (var i = 0; i < 46; i++) {
         final gx = r.left + ((i * 37) % 100) / 100 * r.width;
         final gy = fillTop + 5 + ((i * 53) % 100) / 100 * (r.bottom - fillTop);
@@ -313,7 +314,7 @@ class _TroughPainter extends CustomPainter {
     final tick = Paint()
       ..color = Colors.white.withAlpha(120)
       ..strokeWidth = 1.4;
-    for (final q in const [0.25, 0.5, 0.75]) {
+    for (final q in [0.25, 0.5, 0.75]) {
       final y = r.bottom - r.height * q;
       canvas.drawLine(Offset(r.right - 11, y), Offset(r.right - 3, y), tick);
     }
@@ -327,14 +328,14 @@ class _TroughPainter extends CustomPainter {
     );
 
     // Voyant sur le bord.
-    final led = online ? const Color(0xFF3DDC84) : kNotifRed;
+    final led = online ? Color(0xFF3DDC84) : kNotifRed;
     final ledCenter = Offset(w * 0.5, top - h * 0.002);
     canvas.drawCircle(
       ledCenter,
       h * 0.03,
       Paint()
         ..color = led.withAlpha(120)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, 5),
     );
     canvas.drawCircle(ledCenter, h * 0.016, Paint()..color = led);
   }

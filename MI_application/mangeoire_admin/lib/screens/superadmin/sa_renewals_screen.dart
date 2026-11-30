@@ -12,7 +12,7 @@ import 'sa_common.dart';
 /// Demandes des admins : renouvellements d'abonnement (et inscriptions
 /// envoyées depuis « Request access »).
 class SaRenewalsScreen extends StatefulWidget {
-  const SaRenewalsScreen({super.key});
+  SaRenewalsScreen({super.key});
 
   @override
   State<SaRenewalsScreen> createState() => _SaRenewalsScreenState();
@@ -136,8 +136,8 @@ class _SaRenewalsScreenState extends State<SaRenewalsScreen> {
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 110),
+          physics: AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.fromLTRB(20, 4, 20, 110),
           children: [
             Wrap(
               spacing: 10,
@@ -151,9 +151,9 @@ class _SaRenewalsScreenState extends State<SaRenewalsScreen> {
                   ),
               ],
             ),
-            const SizedBox(height: 14),
+            SizedBox(height: 14),
             if (_loading && requests == null)
-              const SkeletonList(count: 4, itemHeight: 130)
+              SkeletonList(count: 4, itemHeight: 130)
             else if (_error != null && requests == null)
               SaEmptyState(
                 icon: Icons.cloud_off_rounded,
@@ -169,7 +169,7 @@ class _SaRenewalsScreenState extends State<SaRenewalsScreen> {
             else
               for (var i = 0; i < requests.length; i++)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
+                  padding: EdgeInsets.only(bottom: 12),
                   child: _RequestCard(
                     request: requests[i],
                     delayMs: (i < 8 ? i : 8) * 45,
@@ -186,7 +186,7 @@ class _SaRenewalsScreenState extends State<SaRenewalsScreen> {
 }
 
 class _RequestCard extends StatelessWidget {
-  const _RequestCard({
+  _RequestCard({
     required this.request,
     required this.busy,
     required this.onApprove,
@@ -215,14 +215,14 @@ class _RequestCard extends StatelessWidget {
     };
     return AppCard(
       delayMs: delayMs,
-      padding: const EdgeInsets.all(14),
+      padding: EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               PersonAvatar(request.name, size: 46),
-              const SizedBox(width: 12),
+              SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -249,7 +249,7 @@ class _RequestCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          SizedBox(height: 10),
           Wrap(
             spacing: 8,
             runSpacing: 6,
@@ -268,11 +268,11 @@ class _RequestCard extends StatelessWidget {
             ],
           ),
           if (request.phone != null) ...[
-            const SizedBox(height: 10),
+            SizedBox(height: 10),
             Row(
               children: [
                 Icon(Icons.phone_outlined, size: 15, color: p.textGrey),
-                const SizedBox(width: 6),
+                SizedBox(width: 6),
                 Text(
                   request.phone!,
                   textDirection: TextDirection.ltr,
@@ -282,10 +282,10 @@ class _RequestCard extends StatelessWidget {
             ),
           ],
           if (request.message != null) ...[
-            const SizedBox(height: 10),
+            SizedBox(height: 10),
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(10),
+              padding: EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: p.primarySoft,
                 borderRadius: BorderRadius.circular(AppRadius.chip),
@@ -297,9 +297,9 @@ class _RequestCard extends StatelessWidget {
             ),
           ],
           if (request.isPending) ...[
-            const SizedBox(height: 14),
+            SizedBox(height: 14),
             if (busy)
-              const Center(
+              Center(
                 child: SizedBox(
                   width: 24,
                   height: 24,
@@ -313,17 +313,17 @@ class _RequestCard extends StatelessWidget {
                     child: OutlinedButton(
                       style: OutlinedButton.styleFrom(
                         foregroundColor: p.danger,
-                        minimumSize: const Size.fromHeight(46),
+                        minimumSize: Size.fromHeight(46),
                       ),
                       onPressed: onReject,
                       child: Text(saT('reject')),
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  SizedBox(width: 10),
                   Expanded(
                     child: FilledButton(
                       style: FilledButton.styleFrom(
-                        minimumSize: const Size.fromHeight(46),
+                        minimumSize: Size.fromHeight(46),
                       ),
                       onPressed: onApprove,
                       child: Text(saT('approve')),

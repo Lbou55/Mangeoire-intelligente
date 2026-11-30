@@ -1,3 +1,4 @@
+import '../../core/sa_strings.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -20,7 +21,7 @@ import '../cows/cows_screen.dart';
 import '../../widgets/loading.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.onOpenCows, this.onLogout});
+  HomeScreen({super.key, required this.onOpenCows, this.onLogout});
 
   final void Function(Appetite? appetite) onOpenCows;
   final Future<void> Function()? onLogout;
@@ -30,14 +31,14 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _DashboardCow {
-  const _DashboardCow(this.cow, this.appetite);
+  _DashboardCow(this.cow, this.appetite);
 
   final Cow cow;
   final Appetite? appetite;
 }
 
 class _DashboardData {
-  const _DashboardData({
+  _DashboardData({
     required this.cows,
     required this.unreadAlerts,
     required this.eleveurCount,
@@ -112,7 +113,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void _openAlerts() {
     Navigator.push<void>(
       context,
-      MaterialPageRoute(builder: (_) => const AlertsScreen()),
+      MaterialPageRoute(builder: (_) => AlertsScreen()),
     ).then((_) {
       if (mounted) _refresh(showLoading: false);
     });
@@ -124,10 +125,10 @@ class _HomeScreenState extends State<HomeScreen> {
     final ok = await showConfirmDialog(
       context,
       kind: ConfirmKind.logout,
-      title: 'Log out?',
+      title: tr('Log out?'),
       message:
-          'You will be signed out on this device and will need to sign in again.',
-      confirmLabel: 'Log out',
+          tr('You will be signed out on this device and will need to sign in again.'),
+      confirmLabel: tr('Log out'),
     );
     if (ok) await logout();
   }
@@ -141,7 +142,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final watch = data?.cows
             .where((entry) => entry.appetite == Appetite.low)
             .toList(growable: false) ??
-        const <_DashboardCow>[];
+        <_DashboardCow>[];
     final counts = [
       for (final appetite in Appetite.values)
         data?.cows.where((entry) => entry.appetite == appetite).length ?? 0,
@@ -153,24 +154,24 @@ class _HomeScreenState extends State<HomeScreen> {
       body: RefreshIndicator(
         onRefresh: _refresh,
         child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
+          physics: AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.zero,
           children: [
             _header(adminName, watch.length, data?.unreadAlerts.length ?? 0),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 6, 20, 28),
+              padding: EdgeInsets.fromLTRB(20, 6, 20, 28),
               child: FadeSwitch(
                 child: _loading && data == null
-                  ? const HomeSkeleton(key: ValueKey('home-skeleton'))
+                  ? HomeSkeleton(key: ValueKey('home-skeleton'))
                   : data == null
                       ? _dashboardError(_error ?? AppStrings.requestFailed)
                       : Column(
-                          key: const ValueKey('home-content'),
+                          key: ValueKey('home-content'),
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            if (_loading) const LinearProgressIndicator(),
+                            if (_loading) LinearProgressIndicator(),
                             if (_error != null) ...[
-                              const SizedBox(height: 10),
+                              SizedBox(height: 10),
                               _errorBanner(_error!),
                             ],
                             KpiTile(
@@ -178,12 +179,12 @@ class _HomeScreenState extends State<HomeScreen> {
                               '${data.cows.length}',
                               AppStrings.dashboardCowCount,
                               filled: true,
-                              iconWidget: const CowHeadIcon(
+                              iconWidget: CowHeadIcon(
                                 size: 30,
                                 color: Colors.white,
                               ),
                             ),
-                            const SizedBox(height: 10),
+                            SizedBox(height: 10),
                             Row(
                               children: [
                                 Expanded(
@@ -201,7 +202,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     ),
                                   ),
                                 ),
-                                const SizedBox(width: 10),
+                                SizedBox(width: 10),
                                 Expanded(
                                   child: SizedBox(
                                     height: 76,
@@ -221,7 +222,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               AppStrings.appetiteSummaryTitle,
                               trailing: TextButton(
                                 onPressed: () => _goCows(null),
-                                child: const Text(AppStrings.cowsTitle),
+                                child: Text(AppStrings.cowsTitle),
                               ),
                             ),
                             if (hasAppetiteData)
@@ -230,7 +231,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 onTap: _goCows,
                               )
                             else
-                              const AppCard(
+                              AppCard(
                                 delayMs: 230,
                                 child: Text(AppStrings.appetiteDataUnavailable),
                               ),
@@ -238,7 +239,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               AppStrings.cowsToWatchTitle,
                               trailing: TextButton(
                                 onPressed: () => _goCows(Appetite.low),
-                                child: const Text(AppStrings.cowsTitle),
+                                child: Text(AppStrings.cowsTitle),
                               ),
                             ),
                             if (watch.isEmpty)
@@ -258,7 +259,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                         color: context.pal.primary,
                                       ),
                                     ),
-                                    const SizedBox(width: 12),
+                                    SizedBox(width: 12),
                                     Expanded(
                                       child: Text(
                                         AppStrings.noCowsToWatch,
@@ -278,7 +279,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   clipBehavior: Clip.none,
                                   itemCount: math.min(watch.length, 6),
                                   separatorBuilder: (_, __) =>
-                                      const SizedBox(width: 12),
+                                      SizedBox(width: 12),
                                   itemBuilder: (context, index) => _WatchCard(
                                     entry: watch[index],
                                     delayMs: 300 + index * 70,
@@ -300,7 +301,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _header(String adminName, int watchCount, int alertCount) =>
       TweenAnimationBuilder<double>(
         tween: Tween(begin: 0, end: 1),
-        duration: const Duration(milliseconds: 700),
+        duration: Duration(milliseconds: 700),
         curve: Curves.easeOutCubic,
         builder: (context, v, child) => Opacity(
           opacity: v,
@@ -310,12 +311,12 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
         child: ClipPath(
-          clipper: const _WaveClipper(),
+          clipper: _WaveClipper(),
           child: Container(
             decoration: BoxDecoration(gradient: context.pal.header),
             child: Stack(
               children: [
-                const Positioned.fill(child: _AnimatedBubbles()),
+                Positioned.fill(child: _AnimatedBubbles()),
                 _headerContent(adminName, watchCount, alertCount),
               ],
             ),
@@ -327,7 +328,7 @@ class _HomeScreenState extends State<HomeScreen> {
       SafeArea(
         bottom: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 14, 44),
+          padding: EdgeInsets.fromLTRB(20, 12, 14, 44),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -344,20 +345,20 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     child: Text(
                       adminName.isEmpty ? 'A' : adminName[0].toUpperCase(),
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w700,
                         fontSize: 14,
                       ),
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  SizedBox(width: 10),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Smart Élevage',
+                        Text(
+                          tr('Smart Élevage'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -368,7 +369,9 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ),
                         Text(
-                          adminName.isEmpty ? 'Admin' : 'Admin · $adminName',
+                          adminName.isEmpty
+                              ? tr('Admin')
+                              : tr('Admin · {name}', {'name': adminName}),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -380,19 +383,19 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                   _BellButton(count: alertCount, onTap: _openAlerts),
-                  const SizedBox(width: 6),
+                  SizedBox(width: 6),
                   _GlassIconButton(
-                    tooltip: 'Log out',
+                    tooltip: tr('Log out'),
                     icon: Icons.logout_rounded,
                     onTap: widget.onLogout == null ? null : _confirmLogout,
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
               Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                margin: const EdgeInsets.only(right: 6),
+                    EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                margin: EdgeInsets.only(right: 6),
                 decoration: BoxDecoration(
                   color: Colors.white.withAlpha(26),
                   borderRadius: BorderRadius.circular(AppRadius.button),
@@ -406,16 +409,21 @@ class _HomeScreenState extends State<HomeScreen> {
                           : Icons.warning_amber_rounded,
                       color: watchCount == 0
                           ? Colors.white
-                          : const Color(0xFFFFC38A),
+                          : Color(0xFFFFC38A),
                       size: 19,
                     ),
-                    const SizedBox(width: 10),
+                    SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         watchCount == 0
                             ? AppStrings.noCowsToWatch
-                            : '$watchCount low-appetite cow${watchCount == 1 ? '' : 's'}',
-                        style: const TextStyle(
+                            : tr(
+                                watchCount == 1
+                                    ? '{n} low-appetite cow'
+                                    : '{n} low-appetite cows',
+                                {'n': '$watchCount'},
+                              ),
+                        style: TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.w500,
                           fontSize: 13,
@@ -436,7 +444,7 @@ class _HomeScreenState extends State<HomeScreen> {
             Text(message, textAlign: TextAlign.center),
             TextButton(
               onPressed: () => _refresh(),
-              child: const Text(AppStrings.retry),
+              child: Text(AppStrings.retry),
             ),
           ],
         ),
@@ -449,7 +457,7 @@ class _HomeScreenState extends State<HomeScreen> {
             Text(message, style: TextStyle(color: context.pal.warn)),
             TextButton(
               onPressed: () => _refresh(),
-              child: const Text(AppStrings.retry),
+              child: Text(AppStrings.retry),
             ),
           ],
         ),
@@ -458,7 +466,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
 /// Bas de l'en-tête en vague.
 class _WaveClipper extends CustomClipper<Path> {
-  const _WaveClipper();
+  _WaveClipper();
 
   @override
   Path getClip(Size size) {
@@ -478,7 +486,7 @@ class _WaveClipper extends CustomClipper<Path> {
 
 /// Bulles translucides qui flottent lentement derrière l'en-tête.
 class _AnimatedBubbles extends StatefulWidget {
-  const _AnimatedBubbles();
+  _AnimatedBubbles();
 
   @override
   State<_AnimatedBubbles> createState() => _AnimatedBubblesState();
@@ -488,7 +496,7 @@ class _AnimatedBubblesState extends State<_AnimatedBubbles>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
     vsync: this,
-    duration: const Duration(seconds: 9),
+    duration: Duration(seconds: 9),
   )..repeat();
 
   @override
@@ -535,7 +543,7 @@ class _BubblesPainter extends CustomPainter {
 }
 
 class _GlassIconButton extends StatelessWidget {
-  const _GlassIconButton({
+  _GlassIconButton({
     required this.icon,
     required this.onTap,
     required this.tooltip,
@@ -567,7 +575,7 @@ class _GlassIconButton extends StatelessWidget {
 /// Cloche qui sonne quand il y a des alertes, avec un badge rouge
 /// (même rouge en mode clair et en mode sombre).
 class _BellButton extends StatefulWidget {
-  const _BellButton({required this.count, required this.onTap});
+  _BellButton({required this.count, required this.onTap});
 
   final int count;
   final VoidCallback onTap;
@@ -580,7 +588,7 @@ class _BellButtonState extends State<_BellButton>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 3200),
+    duration: Duration(milliseconds: 3200),
   );
 
   @override
@@ -639,7 +647,7 @@ class _BellButtonState extends State<_BellButton>
                   isLabelVisible: widget.count > 0,
                   label: Text(
                     label,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Colors.white,
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
@@ -647,7 +655,7 @@ class _BellButtonState extends State<_BellButton>
                   ),
                   backgroundColor: kNotifRed,
                   textColor: Colors.white,
-                  child: const Icon(
+                  child: Icon(
                     Icons.notifications_none_rounded,
                     color: Colors.white,
                     size: 25,
@@ -664,7 +672,7 @@ class _BellButtonState extends State<_BellButton>
 
 /// Herd appetite : barre segmentée animée + trois tuiles cliquables.
 class _AppetiteOverview extends StatelessWidget {
-  const _AppetiteOverview({required this.counts, required this.onTap});
+  _AppetiteOverview({required this.counts, required this.onTap});
 
   final List<int> counts;
   final void Function(Appetite appetite) onTap;
@@ -675,7 +683,7 @@ class _AppetiteOverview extends StatelessWidget {
     final p = context.pal;
     return AppCard(
       delayMs: 230,
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+      padding: EdgeInsets.fromLTRB(16, 16, 16, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -691,9 +699,9 @@ class _AppetiteOverview extends StatelessWidget {
                   color: p.textDark,
                 ),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               Padding(
-                padding: const EdgeInsets.only(bottom: 3),
+                padding: EdgeInsets.only(bottom: 3),
                 child: Text(
                   AppStrings.dashboardCowCount,
                   style: TextStyle(fontSize: 13, color: p.textGrey),
@@ -701,10 +709,10 @@ class _AppetiteOverview extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
           TweenAnimationBuilder<double>(
             tween: Tween(begin: 0, end: 1),
-            duration: const Duration(milliseconds: 900),
+            duration: Duration(milliseconds: 900),
             curve: Curves.easeOutCubic,
             builder: (context, v, _) => ClipRRect(
               borderRadius: BorderRadius.circular(10),
@@ -733,11 +741,11 @@ class _AppetiteOverview extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
           Row(
             children: [
               for (var i = 0; i < Appetite.values.length; i++) ...[
-                if (i > 0) const SizedBox(width: 8),
+                if (i > 0) SizedBox(width: 8),
                 Expanded(
                   child: _AppetiteTile(
                     appetite: Appetite.values[i],
@@ -756,7 +764,7 @@ class _AppetiteOverview extends StatelessWidget {
 }
 
 class _AppetiteTile extends StatelessWidget {
-  const _AppetiteTile({
+  _AppetiteTile({
     required this.appetite,
     required this.count,
     required this.total,
@@ -785,15 +793,15 @@ class _AppetiteTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.button),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(10, 12, 10, 12),
+          padding: EdgeInsets.fromLTRB(10, 12, 10, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Icon(_icon, color: c, size: 22),
-              const SizedBox(height: 8),
+              SizedBox(height: 8),
               TweenAnimationBuilder<double>(
                 tween: Tween(begin: 0, end: count.toDouble()),
-                duration: const Duration(milliseconds: 800),
+                duration: Duration(milliseconds: 800),
                 curve: Curves.easeOutCubic,
                 builder: (context, v, _) => Text(
                   '${v.round()}',
@@ -805,7 +813,7 @@ class _AppetiteTile extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 4),
+              SizedBox(height: 4),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
@@ -833,7 +841,7 @@ class _AppetiteTile extends StatelessWidget {
 
 /// Carte d'une vache à surveiller (défilement horizontal).
 class _WatchCard extends StatelessWidget {
-  const _WatchCard({
+  _WatchCard({
     required this.entry,
     required this.delayMs,
     required this.onChanged,
@@ -852,7 +860,7 @@ class _WatchCard extends StatelessWidget {
       width: 200,
       child: AppCard(
         delayMs: delayMs,
-        padding: const EdgeInsets.all(14),
+        padding: EdgeInsets.all(14),
         onTap: () async {
           await Navigator.push<bool>(
             context,
@@ -867,7 +875,7 @@ class _WatchCard extends StatelessWidget {
             Row(
               children: [
                 CowAvatar(cow, size: 42),
-                const Spacer(),
+                Spacer(),
                 if (appetite != null) Pill(appetite.label, appetite.color),
               ],
             ),
@@ -884,7 +892,7 @@ class _WatchCard extends StatelessWidget {
                     color: p.textDark,
                   ),
                 ),
-                const SizedBox(height: 2),
+                SizedBox(height: 2),
                 Text(
                   '${cow.breed} · ${cow.weightKg.toStringAsFixed(0)} kg',
                   maxLines: 1,

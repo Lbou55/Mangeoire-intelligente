@@ -240,9 +240,17 @@ text-align:center;box-shadow:0 6px 24px rgba(30,91,216,.15)">
 @public_router.get("/accept/{token}", response_class=HTMLResponse)
 async def accept(token: str):
     db = get_db()
+    token_digest = token_hash(token)
+    pending_admin = await db.admins.find_one(
+        {"accept_token_hash": token_digest, "status": "pending"}
+    )
+    if pending_admin is None:
+        return _page("Lien invalide ou déjà utilisé", "الرابط غير صالح أو مستعمل", False)
+    plan_code = pending_admin.get("plan_code") or "basic"
+    plan = await require_plan(db, plan_code)
     t = now()
     admin = await db.admins.find_one_and_update(
-        {"accept_token_hash": token_hash(token), "status": "pending"},
+        {"accept_token_hash": token_digest, "status": "pending"},
         {
             "$set": {
                 "status": "active",
@@ -255,6 +263,17 @@ async def accept(token: str):
     )
     if admin is None:
         return _page("Lien invalide ou déjà utilisé", "الرابط غير صالح أو مستعمل", False)
+    await db.subscription_payments.insert_one({
+        "admin_id": admin["_id"],
+        "plan_code": plan_code,
+        "months": 1,
+        "amount": float(plan["price_monthly"]),
+        "currency": plan.get("currency", "TND"),
+        "paid_at": t,
+        "method": "cash",
+        "recorded_by": None,
+        "request_id": None,
+    })
     return _page(
         "Compte accepté ! Vous pouvez vous connecter à l'application.",
         "تمت الموافقة على الحساب! يمكنك الآن تسجيل الدخول إلى التطبيق.",

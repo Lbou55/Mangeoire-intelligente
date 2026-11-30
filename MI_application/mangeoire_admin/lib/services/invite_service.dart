@@ -1,7 +1,7 @@
 import 'api_client.dart';
 
 class Invite {
-  const Invite({
+  Invite({
     required this.id,
     required this.code,
     required this.qrPayload,
@@ -22,11 +22,11 @@ class Invite {
         code is! String ||
         qrPayload is! String ||
         expiresAt is! String) {
-      throw const FormatException('Invalid invite response.');
+      throw FormatException('Invalid invite response.');
     }
     final parsedExpiry = DateTime.tryParse(expiresAt);
     if (parsedExpiry == null) {
-      throw const FormatException('Invalid invite expiry.');
+      throw FormatException('Invalid invite expiry.');
     }
     return Invite(
       id: id,
@@ -38,7 +38,7 @@ class Invite {
 }
 
 class InviteRecord {
-  const InviteRecord({
+  InviteRecord({
     required this.id,
     required this.status,
     required this.createdAt,
@@ -63,12 +63,12 @@ class InviteRecord {
         createdAt is! String ||
         expiresAt is! String ||
         (usedByName != null && usedByName is! String)) {
-      throw const FormatException('Invalid invite list response.');
+      throw FormatException('Invalid invite list response.');
     }
     final parsedCreatedAt = DateTime.tryParse(createdAt);
     final parsedExpiresAt = DateTime.tryParse(expiresAt);
     if (parsedCreatedAt == null || parsedExpiresAt == null) {
-      throw const FormatException('Invalid invite dates.');
+      throw FormatException('Invalid invite dates.');
     }
     return InviteRecord(
       id: id,
@@ -95,7 +95,7 @@ class InviteService {
     final response = await ApiClient.instance.get<List<dynamic>>('/invites');
     return response.map((item) {
       if (item is! Map) {
-        throw const FormatException('Invalid invite list response.');
+        throw FormatException('Invalid invite list response.');
       }
       return InviteRecord.fromJson(Map<String, dynamic>.from(item));
     }).toList(growable: false);

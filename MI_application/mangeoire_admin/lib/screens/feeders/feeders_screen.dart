@@ -1,3 +1,4 @@
+import '../../core/sa_strings.dart';
 import 'package:flutter/material.dart';
 import '../../core/theme.dart';
 import '../../services/api_client.dart';
@@ -7,7 +8,7 @@ import '../../widgets/widgets.dart';
 import '../../widgets/loading.dart';
 
 class Feeder {
-  const Feeder({
+  Feeder({
     required this.id,
     required this.name,
     required this.capacity,
@@ -58,7 +59,7 @@ class Feeder {
 }
 
 class FeedersScreen extends StatefulWidget {
-  const FeedersScreen({super.key});
+  FeedersScreen({super.key});
 
   @override
   State<FeedersScreen> createState() => _FeedersScreenState();
@@ -131,11 +132,16 @@ class _FeedersScreenState extends State<FeedersScreen> {
     final ok = await showConfirmDialog(
       context,
       kind: ConfirmKind.add,
-      title: 'Add available food?',
-      message:
-          '${(grams / 1000).toStringAsFixed(1)} kg of feed will be added to this feeder. The new level will be ${newTotal.toStringAsFixed(1)} kg.',
+      title: tr('Add available food?'),
+      message: tr(
+        '{amount} kg of feed will be added to this feeder. The new level will be {level} kg.',
+        {
+          'amount': (grams / 1000).toStringAsFixed(1),
+          'level': newTotal.toStringAsFixed(1),
+        },
+      ),
       detail: f.name,
-      confirmLabel: 'Add food',
+      confirmLabel: tr('Add food'),
     );
     if (!ok || !mounted) return;
     try {
@@ -143,10 +149,10 @@ class _FeedersScreenState extends State<FeedersScreen> {
         '/feeders/${Uri.encodeComponent(f.id)}/refill',
         body: {'quantity_g': grams},
       );
-      _toast('Food added to ${f.name}.');
+      _toast(tr('Food added to {name}.', {'name': f.name}));
       await _load();
     } on ApiException catch (e) {
-      _toast(e.isNetworkError ? 'Unable to connect to the server.' : e.message);
+      _toast(e.isNetworkError ? tr('Unable to connect to the server.') : e.message);
     }
   }
 
@@ -163,34 +169,34 @@ class _FeedersScreenState extends State<FeedersScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Feeders')),
+        appBar: AppBar(title: Text(tr('Feeders'))),
         body: RefreshIndicator(
           onRefresh: _load,
           child: _loading
               ? ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-                  children: const [SkeletonList(count: 4, itemHeight: 120)],
+                  physics: AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(20, 4, 20, 24),
+                  children: [SkeletonList(count: 4, itemHeight: 120)],
                 )
               : _error != null
                   ? ListView(children: [
-                      const SizedBox(height: 120),
+                      SizedBox(height: 120),
                       Center(child: Text(_error!)),
                       Center(
                         child: TextButton(
                           onPressed: _load,
-                          child: const Text('Retry'),
+                          child: Text(tr('Retry')),
                         ),
                       ),
                     ])
                   : _feeders.isEmpty
-                      ? ListView(children: const [
+                      ? ListView(children: [
                           SizedBox(height: 120),
-                          Center(child: Text('No feeders yet.')),
+                          Center(child: Text(tr('No feeders yet.'))),
                         ])
                       : ListView.builder(
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+                          physics: AlwaysScrollableScrollPhysics(),
+                          padding: EdgeInsets.fromLTRB(20, 4, 20, 24),
                           itemCount: _feeders.length,
                           itemBuilder: (context, index) {
                             final f = _feeders[index];
@@ -198,10 +204,10 @@ class _FeedersScreenState extends State<FeedersScreen> {
                                 ? 0.0
                                 : (f.quantity / f.capacity).clamp(0.0, 1.0);
                             return Padding(
-                              padding: const EdgeInsets.only(bottom: 14),
+                              padding: EdgeInsets.only(bottom: 14),
                               child: AppCard(
                                 delayMs: (index < 6 ? index : 6) * 60,
-                                padding: const EdgeInsets.all(12),
+                                padding: EdgeInsets.all(12),
                                 child: Column(
                                   children: [
                                     FeederVisual(
@@ -211,7 +217,7 @@ class _FeedersScreenState extends State<FeedersScreen> {
                                       capacityKg: f.capacity / 1000,
                                       cowId: f.cowId,
                                     ),
-                                    const SizedBox(height: 12),
+                                    SizedBox(height: 12),
                                     Row(
                                       children: [
                                         Expanded(
@@ -226,21 +232,21 @@ class _FeedersScreenState extends State<FeedersScreen> {
                                             ),
                                           ),
                                         ),
-                                        const SizedBox(width: 10),
+                                        SizedBox(width: 10),
                                         FilledButton.tonalIcon(
                                           style: FilledButton.styleFrom(
-                                            minimumSize: const Size(0, 42),
-                                            padding: const EdgeInsets.symmetric(
+                                            minimumSize: Size(0, 42),
+                                            padding: EdgeInsets.symmetric(
                                                 horizontal: 16),
                                             backgroundColor:
                                                 context.pal.primarySoft,
                                             foregroundColor: context.pal.primary,
                                           ),
                                           onPressed: () => _showDetails(f),
-                                          icon: const Icon(
+                                          icon: Icon(
                                               Icons.info_outline_rounded,
                                               size: 19),
-                                          label: const Text('Details'),
+                                          label: Text(tr('Details')),
                                         ),
                                       ],
                                     ),
@@ -256,7 +262,7 @@ class _FeedersScreenState extends State<FeedersScreen> {
 
 /// Popup avec tous les détails d'une mangeoire.
 class _FeederDetailsDialog extends StatelessWidget {
-  const _FeederDetailsDialog({required this.feeder, required this.lastRefill});
+  _FeederDetailsDialog({required this.feeder, required this.lastRefill});
 
   final Feeder feeder;
   final String lastRefill;
@@ -267,14 +273,14 @@ class _FeederDetailsDialog extends StatelessWidget {
     final f = feeder;
     final ratio =
         f.capacity <= 0 ? 0.0 : (f.quantity / f.capacity).clamp(0.0, 1.0);
-    final statusColor = f.online ? const Color(0xFF2E9E5B) : kNotifRed;
+    final statusColor = f.online ? Color(0xFF2E9E5B) : kNotifRed;
     return Center(
       child: Material(
         color: Colors.transparent,
         child: Container(
-          constraints: const BoxConstraints(maxWidth: 380),
-          margin: const EdgeInsets.symmetric(horizontal: 24),
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+          constraints: BoxConstraints(maxWidth: 380),
+          margin: EdgeInsets.symmetric(horizontal: 24),
+          padding: EdgeInsets.fromLTRB(20, 20, 20, 16),
           decoration: BoxDecoration(
             color: p.surface,
             borderRadius: BorderRadius.circular(AppRadius.dialog),
@@ -283,7 +289,7 @@ class _FeederDetailsDialog extends StatelessWidget {
               BoxShadow(
                 color: p.primary.withAlpha(36),
                 blurRadius: 30,
-                offset: const Offset(0, 12),
+                offset: Offset(0, 12),
               ),
             ],
           ),
@@ -303,7 +309,7 @@ class _FeederDetailsDialog extends StatelessWidget {
                       ),
                       child: Icon(Icons.sensors_rounded, color: p.primary),
                     ),
-                    const SizedBox(width: 12),
+                    SizedBox(width: 12),
                     Expanded(
                       child: Text(
                         f.name,
@@ -316,15 +322,15 @@ class _FeederDetailsDialog extends StatelessWidget {
                         ),
                       ),
                     ),
-                    Pill(f.online ? 'Online' : 'Offline', statusColor),
+                    Pill(f.online ? tr('Online') : tr('Offline'), statusColor),
                   ],
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: 16),
                 Row(
                   children: [
                     Expanded(
                       child: Text(
-                        'Feed level',
+                        tr('Feed level'),
                         style: TextStyle(fontSize: 13, color: p.textGrey),
                       ),
                     ),
@@ -337,10 +343,10 @@ class _FeederDetailsDialog extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 TweenAnimationBuilder<double>(
                   tween: Tween(begin: 0, end: ratio),
-                  duration: const Duration(milliseconds: 800),
+                  duration: Duration(milliseconds: 800),
                   curve: Curves.easeOutCubic,
                   builder: (context, v, _) => LinearProgressIndicator(
                     value: v,
@@ -350,44 +356,44 @@ class _FeederDetailsDialog extends StatelessWidget {
                     backgroundColor: p.line,
                   ),
                 ),
-                const SizedBox(height: 14),
+                SizedBox(height: 14),
                 Divider(height: 1, color: p.line),
-                _row(context, Icons.scale_outlined, 'Feed available',
+                _row(context, Icons.scale_outlined, tr('Feed available'),
                     '${(f.quantity / 1000).toStringAsFixed(1)} kg'),
-                _row(context, Icons.inventory_2_outlined, 'Capacity',
+                _row(context, Icons.inventory_2_outlined, tr('Capacity'),
                     '${(f.capacity / 1000).toStringAsFixed(1)} kg'),
-                _row(context, Icons.repeat_rounded, 'Visits today', '${f.visits}'),
-                _row(context, Icons.pets_outlined, 'Cows today', '${f.cows}'),
+                _row(context, Icons.repeat_rounded, tr('Visits today'), '${f.visits}'),
+                _row(context, Icons.pets_outlined, tr('Cows today'), '${f.cows}'),
                 if (f.cowId != null)
-                  _row(context, Icons.place_outlined, 'Cow at feeder', f.cowId!),
-                _row(context, Icons.event_available_outlined, 'Last refill',
+                  _row(context, Icons.place_outlined, tr('Cow at feeder'), f.cowId!),
+                _row(context, Icons.event_available_outlined, tr('Last refill'),
                     lastRefill),
-                _row(context, Icons.tag_rounded, 'Feeder ID', f.id,
+                _row(context, Icons.tag_rounded, tr('Feeder ID'), f.id,
                     last: true),
-                const SizedBox(height: 14),
+                SizedBox(height: 14),
                 Row(
                   children: [
                     Expanded(
                       child: OutlinedButton(
                         style: OutlinedButton.styleFrom(
-                          minimumSize: const Size.fromHeight(48),
+                          minimumSize: Size.fromHeight(48),
                         ),
                         onPressed: () => Navigator.pop(context),
-                        child: const Text('Close'),
+                        child: Text(tr('Close')),
                       ),
                     ),
                     if (f.capacity > f.quantity) ...[
-                      const SizedBox(width: 10),
+                      SizedBox(width: 10),
                       Expanded(
                         child: FilledButton.icon(
                           style: FilledButton.styleFrom(
-                            minimumSize: const Size.fromHeight(48),
+                            minimumSize: Size.fromHeight(48),
                           ),
                           onPressed: () => Navigator.pop(context, 'add'),
-                          icon: const Icon(Icons.add_rounded, size: 20),
-                          label: const FittedBox(
+                          icon: Icon(Icons.add_rounded, size: 20),
+                          label: FittedBox(
                             fit: BoxFit.scaleDown,
-                            child: Text('Add food', maxLines: 1),
+                            child: Text(tr('Add food'), maxLines: 1),
                           ),
                         ),
                       ),
@@ -406,14 +412,14 @@ class _FeederDetailsDialog extends StatelessWidget {
       {bool last = false}) {
     final p = context.pal;
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 11),
+      padding: EdgeInsets.symmetric(vertical: 11),
       decoration: BoxDecoration(
         border: last ? null : Border(bottom: BorderSide(color: p.line)),
       ),
       child: Row(
         children: [
           Icon(icon, size: 18, color: p.textGrey),
-          const SizedBox(width: 10),
+          SizedBox(width: 10),
           Expanded(
             flex: 5,
             child: Text(label, style: TextStyle(fontSize: 13.5, color: p.textGrey)),
@@ -438,7 +444,7 @@ class _FeederDetailsDialog extends StatelessWidget {
 
 /// Saisie de la quantité d'aliment à ajouter (en kg).
 class _AddFoodDialog extends StatefulWidget {
-  const _AddFoodDialog({required this.feeder});
+  _AddFoodDialog({required this.feeder});
 
   final Feeder feeder;
 
@@ -463,12 +469,14 @@ class _AddFoodDialogState extends State<_AddFoodDialog> {
   void _submit() {
     final kg = double.tryParse(_controller.text.trim().replaceAll(',', '.'));
     if (kg == null || kg <= 0) {
-      setState(() => _error = 'Enter a quantity greater than 0.');
+      setState(() => _error = tr('Enter a quantity greater than 0.'));
       return;
     }
     if (kg > _freeKg + 0.0001) {
       setState(() => _error =
-          'Only ${_freeKg.toStringAsFixed(1)} kg of space is left in this feeder.');
+          tr('Only {amount} kg of space is left in this feeder.', {
+        'amount': _freeKg.toStringAsFixed(1),
+      }));
       return;
     }
     Navigator.pop(context, (kg * 1000).round());
@@ -485,9 +493,9 @@ class _AddFoodDialogState extends State<_AddFoodDialog> {
             bottom: MediaQuery.of(context).viewInsets.bottom,
           ),
           child: Container(
-            constraints: const BoxConstraints(maxWidth: 360),
-            margin: const EdgeInsets.symmetric(horizontal: 24),
-            padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
+            constraints: BoxConstraints(maxWidth: 360),
+            margin: EdgeInsets.symmetric(horizontal: 24),
+            padding: EdgeInsets.fromLTRB(20, 22, 20, 18),
             decoration: BoxDecoration(
               color: p.surface,
               borderRadius: BorderRadius.circular(AppRadius.dialog),
@@ -508,10 +516,10 @@ class _AddFoodDialogState extends State<_AddFoodDialog> {
                       ),
                       child: Icon(Icons.add_rounded, color: p.primary),
                     ),
-                    const SizedBox(width: 12),
+                    SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        'Add available food',
+                        tr('Add available food'),
                         style: TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.w700,
@@ -521,44 +529,44 @@ class _AddFoodDialogState extends State<_AddFoodDialog> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
+                SizedBox(height: 10),
                 Text(
                   '${widget.feeder.name} · space left: ${_freeKg.toStringAsFixed(1)} kg',
                   style: TextStyle(fontSize: 12.5, color: p.textGrey),
                 ),
-                const SizedBox(height: 14),
+                SizedBox(height: 14),
                 TextField(
                   controller: _controller,
                   autofocus: true,
                   keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
+                      TextInputType.numberWithOptions(decimal: true),
                   onSubmitted: (_) => _submit(),
                   decoration: InputDecoration(
-                    labelText: 'Quantity (kg)',
+                    labelText: tr('Quantity (kg)'),
                     errorText: _error,
-                    prefixIcon: const Icon(Icons.scale_outlined),
+                    prefixIcon: Icon(Icons.scale_outlined),
                   ),
                 ),
-                const SizedBox(height: 18),
+                SizedBox(height: 18),
                 Row(
                   children: [
                     Expanded(
                       child: OutlinedButton(
                         style: OutlinedButton.styleFrom(
-                          minimumSize: const Size.fromHeight(48),
+                          minimumSize: Size.fromHeight(48),
                         ),
                         onPressed: () => Navigator.pop(context),
-                        child: const Text('Cancel'),
+                        child: Text(tr('Cancel')),
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    SizedBox(width: 10),
                     Expanded(
                       child: FilledButton(
                         style: FilledButton.styleFrom(
-                          minimumSize: const Size.fromHeight(48),
+                          minimumSize: Size.fromHeight(48),
                         ),
                         onPressed: _submit,
-                        child: const Text('Add'),
+                        child: Text(tr('Add')),
                       ),
                     ),
                   ],

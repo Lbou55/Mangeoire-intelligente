@@ -1,3 +1,4 @@
+import '../../core/sa_strings.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -11,7 +12,7 @@ import '../../widgets/widgets.dart';
 import '../../widgets/loading.dart';
 
 class InviteScreen extends StatefulWidget {
-  const InviteScreen({super.key});
+  InviteScreen({super.key});
 
   @override
   State<InviteScreen> createState() => _InviteScreenState();
@@ -34,7 +35,7 @@ class _InviteScreenState extends State<InviteScreen> {
   void initState() {
     super.initState();
     _countdownTimer = Timer.periodic(
-      const Duration(seconds: 1),
+      Duration(seconds: 1),
       (_) {
         if (mounted) setState(() {});
       },
@@ -62,7 +63,13 @@ class _InviteScreenState extends State<InviteScreen> {
       final invite = await _service.createInvite();
       if (mounted) setState(() => _currentInvite = invite);
     } on ApiException catch (error) {
-      if (mounted) setState(() => _currentInviteError = error.message);
+      if (mounted) {
+        setState(
+          () => _currentInviteError = error.error == 'plan_limit_reached'
+              ? error.detail ?? error.message
+              : error.message,
+        );
+      }
     } on FormatException catch (error) {
       if (mounted) setState(() => _currentInviteError = error.message);
     } finally {
@@ -91,10 +98,10 @@ class _InviteScreenState extends State<InviteScreen> {
     final ok = await showConfirmDialog(
       context,
       kind: ConfirmKind.add,
-      title: 'Create a new invitation?',
+      title: tr('Create a new invitation?'),
       message:
-          'A new invitation code will be generated so a farmer can join your farm.',
-      confirmLabel: 'Create',
+          tr('A new invitation code will be generated so a farmer can join your farm.'),
+      confirmLabel: tr('Create'),
     );
     if (!ok || !mounted) return;
     await _createInvite();
@@ -105,11 +112,11 @@ class _InviteScreenState extends State<InviteScreen> {
     final ok = await showConfirmDialog(
       context,
       kind: ConfirmKind.delete,
-      title: 'Revoke this invitation?',
+      title: tr('Revoke this invitation?'),
       message:
-          'This invitation will stop working and nobody will be able to join with it.',
-      detail: 'Created ${_formatDate(invite.createdAt)}',
-      confirmLabel: 'Revoke',
+          tr('This invitation will stop working and nobody will be able to join with it.'),
+      detail: tr('Created {date}', {'date': _formatDate(invite.createdAt)}),
+      confirmLabel: tr('Revoke'),
     );
     if (!ok || !mounted) return;
     setState(() {
@@ -141,7 +148,7 @@ class _InviteScreenState extends State<InviteScreen> {
 
   String _countdown(DateTime expiresAt) {
     final remaining = expiresAt.difference(DateTime.now());
-    if (remaining <= Duration.zero) return 'Expired';
+    if (remaining <= Duration.zero) return tr('Expired');
     final hours = remaining.inHours;
     final minutes = remaining.inMinutes.remainder(60);
     final seconds = remaining.inSeconds.remainder(60);
@@ -162,25 +169,25 @@ class _InviteScreenState extends State<InviteScreen> {
   Widget build(BuildContext context) {
     final currentInvite = _currentInvite;
     return Scaffold(
-      appBar: AppBar(title: const Text('Invite farmer')),
+      appBar: AppBar(title: Text(tr('Invite farmer'))),
       body: RefreshIndicator(
         onRefresh: _loadInvites,
         child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+          physics: AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.fromLTRB(20, 4, 20, 32),
           children: [
             if (_isInitialLoading && currentInvite == null)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(top: 40),
                 child: AppLoader(compact: true),
               )
             else if (currentInvite != null) ...[
               AppCard(
-                padding: const EdgeInsets.all(20),
+                padding: EdgeInsets.all(20),
                 child: Column(
                   children: [
                     Text(
-                      'Invitation',
+                      tr('Invitation'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 19,
@@ -188,9 +195,9 @@ class _InviteScreenState extends State<InviteScreen> {
                         color: context.pal.textDark,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8),
                     Text(
-                      'Single use. Share it only in person.',
+                      tr('Single use. Share it only in person.'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 13.5,
@@ -198,7 +205,7 @@ class _InviteScreenState extends State<InviteScreen> {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    SizedBox(height: 20),
                     QrImageView(
                       data: currentInvite.qrPayload,
                       version: QrVersions.auto,
@@ -213,11 +220,13 @@ class _InviteScreenState extends State<InviteScreen> {
                         color: AppPalette.light.primary,
                       ),
                     ),
-                    const SizedBox(height: 14),
+                    SizedBox(height: 14),
                     Text(
                       currentInvite.expiresAt.isBefore(DateTime.now())
-                          ? 'Expired'
-                          : 'Expires in ${_countdown(currentInvite.expiresAt)}',
+                          ? tr('Expired')
+                          : tr('Expires in {duration}', {
+                              'duration': _countdown(currentInvite.expiresAt),
+                            }),
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
@@ -227,7 +236,7 @@ class _InviteScreenState extends State<InviteScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 14),
+              SizedBox(height: 14),
               if (_currentInviteError != null)
                 Text(
                   _currentInviteError!,
@@ -236,7 +245,7 @@ class _InviteScreenState extends State<InviteScreen> {
               FilledButton(
                 onPressed: _isCreating ? null : _newInvitation,
                 child: _isCreating
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 20,
                         height: 20,
                         child: CircularProgressIndicator(
@@ -244,12 +253,12 @@ class _InviteScreenState extends State<InviteScreen> {
                           color: Colors.white,
                         ),
                       )
-                    : const Text('New invitation'),
+                    : Text(tr('New invitation')),
               ),
             ] else ...[
               if (_currentInviteError != null)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
+                  padding: EdgeInsets.only(bottom: 12),
                   child: Text(
                     _currentInviteError!,
                     style: TextStyle(color: context.pal.warn),
@@ -258,7 +267,7 @@ class _InviteScreenState extends State<InviteScreen> {
               FilledButton(
                 onPressed: _isCreating ? null : _newInvitation,
                 child: _isCreating
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 20,
                         height: 20,
                         child: CircularProgressIndicator(
@@ -266,39 +275,39 @@ class _InviteScreenState extends State<InviteScreen> {
                           color: Colors.white,
                         ),
                       )
-                    : const Text('New invitation'),
+                    : Text(tr('New invitation')),
               ),
             ],
-            const SizedBox(height: 24),
+            SizedBox(height: 24),
             Text(
-              'Invitations',
+              tr('Invitations'),
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
                 color: context.pal.textDark,
               ),
             ),
-            const SizedBox(height: 10),
+            SizedBox(height: 10),
             if (_inviteListError != null)
               Padding(
-                padding: const EdgeInsets.only(bottom: 12),
+                padding: EdgeInsets.only(bottom: 12),
                 child: Text(
                   _inviteListError!,
                   style: TextStyle(color: context.pal.warn),
                 ),
               ),
             if (_isLoadingInvites && _invites.isEmpty)
-              const SkeletonList(count: 3, itemHeight: 64)
+              SkeletonList(count: 3, itemHeight: 64)
             else if (_invites.isEmpty && _inviteListError == null)
               AppCard(
                 child: Text(
-                  'No invitations yet.',
+                  tr('No invitations yet.'),
                   style: TextStyle(color: context.pal.textGrey),
                 ),
               ),
             if (_revokeError != null)
               Padding(
-                padding: const EdgeInsets.only(bottom: 10),
+                padding: EdgeInsets.only(bottom: 10),
                 child: Text(
                   _revokeError!,
                   style: TextStyle(color: context.pal.warn),
@@ -306,7 +315,7 @@ class _InviteScreenState extends State<InviteScreen> {
               ),
             for (final invite in _invites) ...[
               AppCard(
-                padding: const EdgeInsets.all(14),
+                padding: EdgeInsets.all(14),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -314,7 +323,9 @@ class _InviteScreenState extends State<InviteScreen> {
                       children: [
                         Expanded(
                           child: Text(
-                            'Created ${_formatDate(invite.createdAt)}',
+                            tr('Created {date}', {
+                              'date': _formatDate(invite.createdAt),
+                            }),
                             style: TextStyle(
                               fontWeight: FontWeight.w700,
                               color: context.pal.textDark,
@@ -324,20 +335,24 @@ class _InviteScreenState extends State<InviteScreen> {
                         Pill(invite.status, _statusColor(invite.status)),
                       ],
                     ),
-                    const SizedBox(height: 6),
+                    SizedBox(height: 6),
                     Text(
-                      'Expires ${_formatDate(invite.expiresAt)}',
+                      tr('Expires {date}', {
+                        'date': _formatDate(invite.expiresAt),
+                      }),
                       style: TextStyle(color: context.pal.textGrey),
                     ),
                     if (invite.usedByName != null) ...[
-                      const SizedBox(height: 4),
+                      SizedBox(height: 4),
                       Text(
-                        'Used by ${invite.usedByName}',
+                        tr('Used by {name}', {
+                          'name': invite.usedByName!,
+                        }),
                         style: TextStyle(color: context.pal.textGrey),
                       ),
                     ],
                     if (invite.status == 'active') ...[
-                      const SizedBox(height: 8),
+                      SizedBox(height: 8),
                       Align(
                         alignment: Alignment.centerRight,
                         child: TextButton(
@@ -345,21 +360,21 @@ class _InviteScreenState extends State<InviteScreen> {
                               ? null
                               : () => _revokeInvite(invite),
                           child: _revokingIds.contains(invite.id)
-                              ? const SizedBox(
+                              ? SizedBox(
                                   width: 18,
                                   height: 18,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
                                   ),
                                 )
-                              : Text('Revoke', style: TextStyle(color: context.pal.danger)),
+                              : Text(tr('Revoke'), style: TextStyle(color: context.pal.danger)),
                         ),
                       ),
                     ],
                   ],
                 ),
               ),
-              const SizedBox(height: 10),
+              SizedBox(height: 10),
             ],
           ],
         ),

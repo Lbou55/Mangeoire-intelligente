@@ -4,12 +4,13 @@ import '../../core/sa_strings.dart';
 import '../../core/theme.dart';
 import '../../core/theme_reveal.dart';
 import '../../services/session.dart';
+import '../../widgets/language_switch.dart';
 import '../../widgets/widgets.dart';
 import 'sa_change_password_screen.dart';
 import 'sa_common.dart';
 
 class SaProfileScreen extends StatelessWidget {
-  const SaProfileScreen({super.key});
+  SaProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context) => SaLocalized(builder: _build);
@@ -19,19 +20,20 @@ class SaProfileScreen extends StatelessWidget {
     final user = Session.instance.currentUser.value;
     final name = user?['name'];
     final email = user?['email'];
-    final displayName = name is String && name.isNotEmpty ? name : 'Super Admin';
+    final displayName =
+        name is String && name.isNotEmpty ? name : tr('Super Admin');
 
     return Scaffold(
       appBar: saAppBar(context, saT('profile_title')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 110),
+        padding: EdgeInsets.fromLTRB(20, 4, 20, 110),
         children: [
           AppCard(
-            padding: const EdgeInsets.all(18),
+            padding: EdgeInsets.all(18),
             child: Row(
               children: [
                 PersonAvatar(displayName, size: 68),
-                const SizedBox(width: 16),
+                SizedBox(width: 16),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -54,7 +56,7 @@ class SaProfileScreen extends StatelessWidget {
                           textDirection: TextDirection.ltr,
                           style: TextStyle(fontSize: 13, color: p.textGrey),
                         ),
-                      const SizedBox(height: 8),
+                      SizedBox(height: 8),
                       Pill(saT('role_super'), p.primary,
                           icon: Icons.verified_user_rounded),
                     ],
@@ -65,22 +67,55 @@ class SaProfileScreen extends StatelessWidget {
           ),
           SectionTitle(saT('settings')),
           AppCard(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _SettingRow(
                   icon: Icons.dark_mode_outlined,
                   label: saT('dark_mode'),
-                  trailing: Builder(
-                    builder: (switchContext) => Switch(
-                      value: ThemeController.instance.isDark,
-                      onChanged: (_) => ThemeReveal.toggle(switchContext),
-                    ),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Builder(
+                        builder: (switchContext) => Switch(
+                          value: ThemeController.instance.isDark,
+                          onChanged: (_) => ThemeReveal.toggle(switchContext),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  padding: EdgeInsets.symmetric(vertical: 14),
+                  child: Divider(height: 1, color: p.line),
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.language_rounded, color: p.textGrey),
+                        const SizedBox(width: 12),
+                        Text(
+                          saT('language'),
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: p.textDark,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: const LanguageSwitch(),
+                    ),
+                  ],
+                ),
+                Padding(
+                  padding: EdgeInsets.symmetric(vertical: 14),
                   child: Divider(height: 1, color: p.line),
                 ),
                 _SettingRow(
@@ -95,7 +130,7 @@ class SaProfileScreen extends StatelessWidget {
                   onTap: () => Navigator.push<void>(
                     context,
                     MaterialPageRoute<void>(
-                      builder: (_) => const SaChangePasswordScreen(),
+                      builder: (_) => SaChangePasswordScreen(),
                     ),
                   ),
                 ),
@@ -109,7 +144,7 @@ class SaProfileScreen extends StatelessWidget {
 }
 
 class _SettingRow extends StatelessWidget {
-  const _SettingRow({
+  _SettingRow({
     required this.icon,
     required this.label,
     required this.trailing,
@@ -130,7 +165,7 @@ class _SettingRow extends StatelessWidget {
       child: Row(
         children: [
           Icon(icon, size: 22, color: p.primary),
-          const SizedBox(width: 10),
+          SizedBox(width: 10),
           Expanded(
             child: Text(
               label,
@@ -147,4 +182,3 @@ class _SettingRow extends StatelessWidget {
     );
   }
 }
-

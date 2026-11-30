@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 /// Icône tête de vache (liste des vaches, tuiles, etc.).
 class CowHeadIcon extends StatelessWidget {
-  const CowHeadIcon({super.key, this.size = 24, required this.color});
+  CowHeadIcon({super.key, this.size = 24, required this.color});
 
   final double size;
   final Color color;
@@ -26,7 +26,7 @@ class _CowHeadPainter extends CustomPainter {
     final s = size.width / 24;
     canvas.save();
     canvas.scale(s);
-    canvas.saveLayer(const Rect.fromLTWH(0, 0, 24, 24), Paint());
+    canvas.saveLayer(Rect.fromLTWH(0, 0, 24, 24), Paint());
 
     final fill = Paint()..color = color;
     final stroke = Paint()
@@ -72,19 +72,19 @@ class _CowHeadPainter extends CustomPainter {
 
     // Détails découpés (yeux, museau, narines).
     final clear = Paint()..blendMode = BlendMode.clear;
-    canvas.drawCircle(const Offset(9.6, 10.6), 1.05, clear);
-    canvas.drawCircle(const Offset(14.4, 10.6), 1.05, clear);
+    canvas.drawCircle(Offset(9.6, 10.6), 1.05, clear);
+    canvas.drawCircle(Offset(14.4, 10.6), 1.05, clear);
     final muzzle = Paint()
       ..blendMode = BlendMode.clear
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.9;
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-          const Rect.fromLTRB(8.4, 14.2, 15.6, 19.6), const Radius.circular(3)),
+          Rect.fromLTRB(8.4, 14.2, 15.6, 19.6), Radius.circular(3)),
       muzzle,
     );
-    canvas.drawCircle(const Offset(10.4, 16.9), 0.75, clear);
-    canvas.drawCircle(const Offset(13.6, 16.9), 0.75, clear);
+    canvas.drawCircle(Offset(10.4, 16.9), 0.75, clear);
+    canvas.drawCircle(Offset(13.6, 16.9), 0.75, clear);
 
     canvas.restore();
     canvas.restore();
@@ -96,7 +96,7 @@ class _CowHeadPainter extends CustomPainter {
 
 /// Icône patte de vache avec sabot fendu (barre du bas).
 class HoofIcon extends StatelessWidget {
-  const HoofIcon({super.key, this.size = 24, required this.color});
+  HoofIcon({super.key, this.size = 24, required this.color});
 
   final double size;
   final Color color;
@@ -123,13 +123,13 @@ class _HoofPainter extends CustomPainter {
     // Jambe.
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-          const Rect.fromLTRB(9.2, 1.8, 14.8, 12.6), const Radius.circular(2.4)),
+          Rect.fromLTRB(9.2, 1.8, 14.8, 12.6), Radius.circular(2.4)),
       fill,
     );
     // Boulet.
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-          const Rect.fromLTRB(7.9, 11.6, 16.1, 15.2), const Radius.circular(1.8)),
+          Rect.fromLTRB(7.9, 11.6, 16.1, 15.2), Radius.circular(1.8)),
       fill,
     );
     // Sabot fendu : deux onglons séparés par une fente.

@@ -7,7 +7,7 @@ import '../core/theme.dart';
 
 /// Loader de marque : tête de vache qui « respire » + ondes qui se propagent.
 class AppLoader extends StatefulWidget {
-  const AppLoader({super.key, this.compact = false});
+  AppLoader({super.key, this.compact = false});
 
   /// Version réduite pour l'intérieur d'une page (sans message).
   final bool compact;
@@ -20,7 +20,7 @@ class _AppLoaderState extends State<AppLoader>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1900),
+    duration: Duration(milliseconds: 1900),
   )..repeat();
 
   @override
@@ -64,7 +64,7 @@ class _AppLoaderState extends State<AppLoader>
                         BoxShadow(
                           color: p.primary.withAlpha(50),
                           blurRadius: 18,
-                          offset: const Offset(0, 6),
+                          offset: Offset(0, 6),
                         ),
                       ],
                     ),
@@ -113,7 +113,7 @@ class _RipplePainter extends CustomPainter {
 
 /// Fait balayer une lueur sur tous les [SkeletonBox] descendants.
 class Shimmer extends StatefulWidget {
-  const Shimmer({super.key, required this.child});
+  Shimmer({super.key, required this.child});
   final Widget child;
 
   @override
@@ -124,7 +124,7 @@ class _ShimmerState extends State<Shimmer>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1500),
+    duration: Duration(milliseconds: 1500),
   )..repeat();
 
   @override
@@ -136,8 +136,8 @@ class _ShimmerState extends State<Shimmer>
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final base = dark ? const Color(0xFF1A2A20) : const Color(0xFFE2EBE3);
-    final glow = dark ? const Color(0xFF2A4132) : const Color(0xFFF7FBF7);
+    final base = dark ? Color(0xFF1A2A20) : Color(0xFFE2EBE3);
+    final glow = dark ? Color(0xFF2A4132) : Color(0xFFF7FBF7);
     return RepaintBoundary(
       child: AnimatedBuilder(
         animation: _c,
@@ -146,7 +146,7 @@ class _ShimmerState extends State<Shimmer>
           blendMode: BlendMode.srcATop,
           shaderCallback: (rect) => LinearGradient(
             colors: [base, glow, base],
-            stops: const [0.25, 0.5, 0.75],
+            stops: [0.25, 0.5, 0.75],
             transform: _SlideTransform(-1 + 2 * _c.value),
           ).createShader(rect),
           child: child,
@@ -157,7 +157,7 @@ class _ShimmerState extends State<Shimmer>
 }
 
 class _SlideTransform extends GradientTransform {
-  const _SlideTransform(this.percent);
+  _SlideTransform(this.percent);
   final double percent;
 
   @override
@@ -167,7 +167,7 @@ class _SlideTransform extends GradientTransform {
 
 /// Bloc gris (à placer dans un [Shimmer]).
 class SkeletonBox extends StatelessWidget {
-  const SkeletonBox({
+  SkeletonBox({
     super.key,
     this.width,
     this.height = 14,
@@ -194,19 +194,19 @@ class SkeletonBox extends StatelessWidget {
 
 /// Carte « fantôme » : avatar + deux lignes de texte.
 class SkeletonCard extends StatelessWidget {
-  const SkeletonCard({super.key, this.height = 78});
+  SkeletonCard({super.key, this.height = 78});
   final double height;
 
   @override
   Widget build(BuildContext context) => Container(
         height: height,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(
           color: context.pal.surface,
           borderRadius: BorderRadius.circular(AppRadius.card),
           border: Border.all(color: context.pal.line),
         ),
-        child: const Row(
+        child: Row(
           children: [
             SkeletonBox(width: 46, height: 46, radius: 16),
             SizedBox(width: 14),
@@ -229,7 +229,7 @@ class SkeletonCard extends StatelessWidget {
 
 /// Liste de cartes fantômes (vaches, éleveurs, alertes, mangeoires).
 class SkeletonList extends StatelessWidget {
-  const SkeletonList({super.key, this.count = 6, this.itemHeight = 78});
+  SkeletonList({super.key, this.count = 6, this.itemHeight = 78});
   final int count;
   final double itemHeight;
 
@@ -239,7 +239,7 @@ class SkeletonList extends StatelessWidget {
           children: [
             for (var i = 0; i < count; i++) ...[
               SkeletonCard(height: itemHeight),
-              const SizedBox(height: 12),
+              SizedBox(height: 12),
             ],
           ],
         ),
@@ -248,19 +248,19 @@ class SkeletonList extends StatelessWidget {
 
 /// Squelette de l'accueil : grande tuile + 2 petites + liste.
 class HomeSkeleton extends StatelessWidget {
-  const HomeSkeleton({super.key});
+  HomeSkeleton({super.key});
 
   @override
   Widget build(BuildContext context) {
     Widget tile(double h) => Container(
           height: h,
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: context.pal.surface,
             borderRadius: BorderRadius.circular(AppRadius.card),
             border: Border.all(color: context.pal.line),
           ),
-          child: const Row(
+          child: Row(
             children: [
               SkeletonBox(width: 44, height: 44, radius: 14),
               SizedBox(width: 14),
@@ -279,25 +279,25 @@ class HomeSkeleton extends StatelessWidget {
     return Shimmer(
       child: Column(
         children: [
-          const SizedBox(height: 4),
+          SizedBox(height: 4),
           tile(110),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           Row(
             children: [
               Expanded(child: tile(76)),
-              const SizedBox(width: 12),
+              SizedBox(width: 12),
               Expanded(child: tile(76)),
             ],
           ),
-          const SizedBox(height: 26),
-          const Align(
+          SizedBox(height: 26),
+          Align(
             alignment: Alignment.centerLeft,
             child: SkeletonBox(width: 140, height: 18),
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
           for (var i = 0; i < 3; i++) ...[
-            const SkeletonCard(),
-            const SizedBox(height: 12),
+            SkeletonCard(),
+            SizedBox(height: 12),
           ],
         ],
       ),
@@ -308,12 +308,12 @@ class HomeSkeleton extends StatelessWidget {
 /// Fondu entre deux états (chargement → contenu). Donner une `key` à chaque
 /// état pour que la transition se déclenche.
 class FadeSwitch extends StatelessWidget {
-  const FadeSwitch({super.key, required this.child});
+  FadeSwitch({super.key, required this.child});
   final Widget child;
 
   @override
   Widget build(BuildContext context) => AnimatedSwitcher(
-        duration: const Duration(milliseconds: 150),
+        duration: Duration(milliseconds: 150),
         layoutBuilder: (current, previous) => Stack(
           alignment: Alignment.topCenter,
           children: [...previous, if (current != null) current],

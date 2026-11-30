@@ -1,24 +1,63 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-/// Superadmin interface is English-only and always uses left-to-right layout.
+import 'ar_strings.dart';
+import 'fr_strings.dart';
+
+/// App language: 'en', 'ar' or 'fr'. Persisted; Arabic switches the whole app to RTL.
 class SaLang extends ChangeNotifier {
   SaLang._();
   static final SaLang instance = SaLang._();
 
-  bool get isAr => false;
-  TextDirection get direction => TextDirection.ltr;
-  Future<void> load() async {}
-  Future<void> setArabic(bool value) async {}
+  String _code = 'en';
+  String get code => _code;
+  bool get isAr => _code == 'ar';
+  bool get isFr => _code == 'fr';
+  TextDirection get direction => isAr ? TextDirection.rtl : TextDirection.ltr;
+  Locale get locale => Locale(_code);
+
+  Future<void> load() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString('lang_code');
+      if (saved == 'ar' || saved == 'fr' || saved == 'en') {
+        _code = saved!;
+      } else if (prefs.getBool('lang_ar') == true) {
+        _code = 'ar';
+      }
+    } catch (_) {}
+  }
+
+  Future<void> setLang(String code) async {
+    if (_code == code) return;
+    _code = code;
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('lang_code', code);
+    } catch (_) {}
+  }
+
+  Future<void> setArabic(bool value) => setLang(value ? 'ar' : 'en');
 }
 
-String saT(String key, [Map<String, String>? params]) {
-  var text = _tr[key] ?? key;
+/// Translate an English text. Placeholders: tr('Hi {n}', {'n': 'Ali'}).
+String tr(String en, [Map<String, String>? params]) {
+  final lang = SaLang.instance;
+  var text = lang.isAr
+      ? (arStrings[en] ?? en)
+      : lang.isFr
+          ? (frStrings[en] ?? en)
+          : en;
   params?.forEach((k, v) => text = text.replaceAll('{$k}', v));
   return text;
 }
 
+String saT(String key, [Map<String, String>? params]) =>
+    tr(_tr[key] ?? key, params);
+
 const Map<String, String> _tr = {
-  'nav_admins': 'Admins', 'nav_renewals': 'Requests', 'nav_profile': 'Profile',
+  'nav_stats': 'Stats', 'nav_admins': 'Admins', 'nav_renewals': 'Requests', 'nav_profile': 'Profile',
   'retry': 'Try again', 'cancel': 'Cancel', 'close': 'Close', 'copy': 'Copy',
   'copied': 'Copied', 'network_error': 'Unable to connect. Check your network.',
   'unknown_error': 'Something went wrong.', 'language': 'Language', 'dark_mode': 'Dark mode',

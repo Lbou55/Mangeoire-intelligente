@@ -1,3 +1,4 @@
+import '../../core/sa_strings.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/strings.dart';
@@ -7,7 +8,7 @@ import '../../services/session.dart';
 import '../../widgets/app_dialog.dart';
 
 class ChangePasswordScreen extends StatefulWidget {
-  const ChangePasswordScreen({
+  ChangePasswordScreen({
     super.key,
     required this.onLogout,
     required this.onPasswordChanged,
@@ -44,10 +45,10 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     final ok = await showConfirmDialog(
       context,
       kind: ConfirmKind.edit,
-      title: 'Change your password?',
+      title: tr('Change your password?'),
       message:
-          'Your current password will be replaced by the new one. You will use it the next time you sign in.',
-      confirmLabel: 'Change password',
+          tr('Your current password will be replaced by the new one. You will use it the next time you sign in.'),
+      confirmLabel: tr('Change password'),
     );
     if (!ok || !mounted) return;
 
@@ -105,7 +106,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
   InputDecoration _passwordDecoration(String label) => InputDecoration(
         labelText: label,
-        prefixIcon: const Icon(Icons.lock_outline),
+        prefixIcon: Icon(Icons.lock_outline),
         suffixIcon: IconButton(
           tooltip: _obscurePasswords
               ? AppStrings.showPassword
@@ -124,10 +125,10 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   Widget build(BuildContext context) => PopScope<void>(
         canPop: false,
         child: Scaffold(
-          appBar: AppBar(title: const Text(AppStrings.changePassword)),
+          appBar: AppBar(title: Text(AppStrings.changePassword)),
           body: SafeArea(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+              padding: EdgeInsets.fromLTRB(20, 4, 20, 28),
               children: [
                 Form(
                   key: _formKey,
@@ -141,7 +142,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                         decoration: _passwordDecoration(
                             AppStrings.currentPasswordLabel),
                       ),
-                      const SizedBox(height: 12),
+                      SizedBox(height: 12),
                       TextFormField(
                         controller: _newPasswordController,
                         obscureText: _obscurePasswords,
@@ -150,7 +151,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                         decoration:
                             _passwordDecoration(AppStrings.newPasswordLabel),
                       ),
-                      const SizedBox(height: 12),
+                      SizedBox(height: 12),
                       TextFormField(
                         controller: _confirmationController,
                         obscureText: _obscurePasswords,
@@ -165,17 +166,17 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                   ),
                 ),
                 if (_errorMessage != null) ...[
-                  const SizedBox(height: 14),
+                  SizedBox(height: 14),
                   Text(
                     _errorMessage!,
                     style: TextStyle(color: context.pal.warn),
                   ),
                 ],
-                const SizedBox(height: 18),
+                SizedBox(height: 18),
                 FilledButton(
                   onPressed: _isLoading ? null : _submit,
                   child: _isLoading
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 20,
                           height: 20,
                           child: CircularProgressIndicator(
@@ -183,15 +184,15 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                             color: Colors.white,
                           ),
                         )
-                      : const Text(AppStrings.changePassword),
+                      : Text(AppStrings.changePassword),
                 ),
-                const SizedBox(height: 10),
+                SizedBox(height: 10),
                 OutlinedButton.icon(
                   onPressed: _isLoading
                       ? null
                       : () => confirmAndLogout(context, widget.onLogout),
-                  icon: const Icon(Icons.logout_rounded),
-                  label: const Text(AppStrings.logout),
+                  icon: Icon(Icons.logout_rounded),
+                  label: Text(AppStrings.logout),
                 ),
               ],
             ),

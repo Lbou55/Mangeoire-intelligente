@@ -1,3 +1,4 @@
+import '../../core/sa_strings.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -12,7 +13,7 @@ import '../../widgets/widgets.dart';
 import '../../widgets/loading.dart';
 
 class AlertsScreen extends StatefulWidget {
-  const AlertsScreen({super.key});
+  AlertsScreen({super.key});
 
   @override
   State<AlertsScreen> createState() => _AlertsScreenState();
@@ -55,7 +56,7 @@ class _AlertsScreenState extends State<AlertsScreen>
 
   void _startPolling() {
     _pollTimer?.cancel();
-    _pollTimer = Timer.periodic(const Duration(seconds: 30), (_) {
+    _pollTimer = Timer.periodic(Duration(seconds: 30), (_) {
       final lifecycleState = WidgetsBinding.instance.lifecycleState;
       if (lifecycleState == null ||
           lifecycleState == AppLifecycleState.resumed) {
@@ -129,6 +130,7 @@ class _AlertsScreenState extends State<AlertsScreen>
         'sell' => AppStrings.alertActionSell,
         'vet' => AppStrings.alertActionVet,
         'butcher' => AppStrings.alertActionButcher,
+        'weigh' => AppStrings.alertActionWeigh,
         _ => action,
       };
 
@@ -187,7 +189,7 @@ class _AlertsScreenState extends State<AlertsScreen>
   Future<void> _markRead(Alert alert) async {
     try {
       await AlertService.instance.markRead(alert.id);
-      _toast('Alert marked as read.');
+      _toast(tr('Alert marked as read.'));
       await _loadAlerts(force: true);
     } on ApiException catch (error) {
       _toast(error.isNetworkError ? AppStrings.networkError : error.message);
@@ -198,16 +200,16 @@ class _AlertsScreenState extends State<AlertsScreen>
     final ok = await showConfirmDialog(
       context,
       kind: ConfirmKind.delete,
-      title: 'Delete this alert?',
+      title: tr('Delete this alert?'),
       message:
-          'This alert will be permanently deleted. This action cannot be undone.',
+          tr('This alert will be permanently deleted. This action cannot be undone.'),
       detail: _severityLabel(alert.severity),
-      confirmLabel: 'Delete',
+      confirmLabel: tr('Delete'),
     );
     if (!ok || !mounted) return;
     try {
       await AlertService.instance.deleteAlert(alert.id);
-      _toast('Alert deleted.');
+      _toast(tr('Alert deleted.'));
       await _loadAlerts(force: true);
     } on ApiException catch (error) {
       _toast(error.isNetworkError ? AppStrings.networkError : error.message);
@@ -215,7 +217,7 @@ class _AlertsScreenState extends State<AlertsScreen>
   }
 
   Widget _filterChip(String? status, String label) => Padding(
-        padding: const EdgeInsets.only(right: 8),
+        padding: EdgeInsets.only(right: 8),
         child: ChoiceChip(
           label: Text(label),
           selected: _statusFilter == status,
@@ -239,12 +241,12 @@ class _AlertsScreenState extends State<AlertsScreen>
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text(AppStrings.alertsTitle)),
+        appBar: AppBar(title: Text(AppStrings.alertsTitle)),
         body: RefreshIndicator(
           onRefresh: () => _loadAlerts(force: true),
           child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+            physics: AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.fromLTRB(20, 4, 20, 24),
             children: [
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
@@ -256,7 +258,7 @@ class _AlertsScreenState extends State<AlertsScreen>
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: 12),
               if (_errorMessage != null) ...[
                 Text(
                   _errorMessage!,
@@ -268,15 +270,15 @@ class _AlertsScreenState extends State<AlertsScreen>
                     child: TextButton(
                       onPressed: () =>
                           _loadAlerts(showLoading: true, force: true),
-                      child: const Text(AppStrings.retry),
+                      child: Text(AppStrings.retry),
                     ),
                   ),
               ],
               if (_isLoading && _alerts == null)
-                const SkeletonList(count: 5)
+                SkeletonList(count: 5)
               else if (_alerts?.isEmpty ?? false)
                 Padding(
-                  padding: const EdgeInsets.all(36),
+                  padding: EdgeInsets.all(36),
                   child: Center(
                     child: Text(
                       AppStrings.alertEmpty,
@@ -293,7 +295,7 @@ class _AlertsScreenState extends State<AlertsScreen>
                     created: _formatDate(_alerts![i].createdAt),
                     onTap: () => _openAlert(_alerts![i]),
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: 12),
                 ],
             ],
           ),
@@ -309,7 +311,7 @@ IconData _severityIcon(AlertSeverity severity) => switch (severity) {
 
 /// Carte compacte : titre = sévérité, aperçu du message ; un tap ouvre le détail.
 class _AlertCard extends StatelessWidget {
-  const _AlertCard({
+  _AlertCard({
     required this.alert,
     required this.severityLabel,
     required this.created,
@@ -331,7 +333,7 @@ class _AlertCard extends StatelessWidget {
       delayMs: delayMs,
       onTap: onTap,
       color: alert.isRead ? p.surface : color.withAlpha(20),
-      padding: const EdgeInsets.all(14),
+      padding: EdgeInsets.all(14),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -344,7 +346,7 @@ class _AlertCard extends StatelessWidget {
             ),
             child: Icon(_severityIcon(alert.severity), color: color),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -365,7 +367,7 @@ class _AlertCard extends StatelessWidget {
                       Container(
                         width: 9,
                         height: 9,
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           color: kNotifRed,
                           shape: BoxShape.circle,
                         ),
@@ -375,7 +377,7 @@ class _AlertCard extends StatelessWidget {
                           size: 17, color: p.textGrey),
                   ],
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: 4),
                 Text(
                   alert.message,
                   maxLines: 2,
@@ -386,12 +388,12 @@ class _AlertCard extends StatelessWidget {
                     color: alert.isRead ? p.textGrey : p.textDark,
                   ),
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 Row(
                   children: [
                     if (alert.cowId != null) ...[
                       Icon(Icons.pets_outlined, size: 13, color: p.textGrey),
-                      const SizedBox(width: 4),
+                      SizedBox(width: 4),
                       Flexible(
                         child: Text(
                           alert.cowId!,
@@ -400,7 +402,7 @@ class _AlertCard extends StatelessWidget {
                           style: TextStyle(fontSize: 11.5, color: p.textGrey),
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      SizedBox(width: 10),
                     ],
                     Text(
                       created,
@@ -419,7 +421,7 @@ class _AlertCard extends StatelessWidget {
 
 /// Popup avec le message complet et le bouton « Mark as read » / « Delete ».
 class _AlertDetailsDialog extends StatelessWidget {
-  const _AlertDetailsDialog({
+  _AlertDetailsDialog({
     required this.alert,
     required this.severityLabel,
     required this.actionLabel,
@@ -450,8 +452,8 @@ class _AlertDetailsDialog extends StatelessWidget {
             maxWidth: 380,
             maxHeight: screenHeight * 0.82,
           ),
-          margin: const EdgeInsets.symmetric(horizontal: 24),
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+          margin: EdgeInsets.symmetric(horizontal: 24),
+          padding: EdgeInsets.fromLTRB(20, 20, 20, 16),
           decoration: BoxDecoration(
             color: p.surface,
             borderRadius: BorderRadius.circular(AppRadius.dialog),
@@ -460,7 +462,7 @@ class _AlertDetailsDialog extends StatelessWidget {
               BoxShadow(
                 color: color.withAlpha(36),
                 blurRadius: 30,
-                offset: const Offset(0, 12),
+                offset: Offset(0, 12),
               ),
             ],
           ),
@@ -479,7 +481,7 @@ class _AlertDetailsDialog extends StatelessWidget {
                     ),
                     child: Icon(_severityIcon(alert.severity), color: color),
                   ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: 12),
                   Expanded(
                     child: Text(
                       severityLabel,
@@ -498,7 +500,7 @@ class _AlertDetailsDialog extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 14),
+              SizedBox(height: 14),
               Flexible(
                 child: SingleChildScrollView(
                   child: Column(
@@ -506,7 +508,7 @@ class _AlertDetailsDialog extends StatelessWidget {
                     children: [
                       Container(
                         width: double.infinity,
-                        padding: const EdgeInsets.all(14),
+                        padding: EdgeInsets.all(14),
                         decoration: BoxDecoration(
                           color: p.bg,
                           borderRadius: BorderRadius.circular(AppRadius.button),
@@ -520,7 +522,7 @@ class _AlertDetailsDialog extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 10),
+                      SizedBox(height: 10),
                       if (alert.cowId != null)
                         _row(context, Icons.pets_outlined,
                             AppStrings.alertCowLabel, alert.cowId!),
@@ -545,41 +547,41 @@ class _AlertDetailsDialog extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 14),
+              SizedBox(height: 14),
               Row(
                 children: [
                   Expanded(
                     child: OutlinedButton(
                       style: OutlinedButton.styleFrom(
-                        minimumSize: const Size.fromHeight(48),
+                        minimumSize: Size.fromHeight(48),
                       ),
                       onPressed: () => Navigator.pop(context),
-                      child: const Text('Close'),
+                      child: Text(tr('Close')),
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  SizedBox(width: 10),
                   Expanded(
                     child: alert.isRead
                         ? FilledButton.icon(
                             style: FilledButton.styleFrom(
                               backgroundColor: p.danger,
                               foregroundColor: Colors.white,
-                              minimumSize: const Size.fromHeight(48),
+                              minimumSize: Size.fromHeight(48),
                             ),
                             onPressed: () => Navigator.pop(context, 'delete'),
-                            icon: const Icon(Icons.delete_outline_rounded,
+                            icon: Icon(Icons.delete_outline_rounded,
                                 size: 19),
-                            label: const Text('Delete'),
+                            label: Text(tr('Delete')),
                           )
                         : FilledButton.icon(
                             style: FilledButton.styleFrom(
-                              minimumSize: const Size.fromHeight(48),
+                              minimumSize: Size.fromHeight(48),
                             ),
                             onPressed: () => Navigator.pop(context, 'read'),
-                            icon: const Icon(Icons.done_all_rounded, size: 19),
-                            label: const FittedBox(
+                            icon: Icon(Icons.done_all_rounded, size: 19),
+                            label: FittedBox(
                               fit: BoxFit.scaleDown,
-                              child: Text('Mark as read', maxLines: 1),
+                              child: Text(tr('Mark as read'), maxLines: 1),
                             ),
                           ),
                   ),
@@ -595,12 +597,12 @@ class _AlertDetailsDialog extends StatelessWidget {
   Widget _row(BuildContext context, IconData icon, String label, String value) {
     final p = context.pal;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: EdgeInsets.symmetric(vertical: 6),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(icon, size: 17, color: p.textGrey),
-          const SizedBox(width: 10),
+          SizedBox(width: 10),
           Expanded(
             flex: 4,
             child: Text(label, style: TextStyle(fontSize: 12.5, color: p.textGrey)),

@@ -1,5 +1,5 @@
 class CowTelemetry {
-  const CowTelemetry({
+  CowTelemetry({
     required this.cowId,
     required this.date,
     required this.totalFoodConsumedG,

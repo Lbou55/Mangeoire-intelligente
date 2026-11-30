@@ -1,3 +1,4 @@
+import '../core/sa_strings.dart';
 import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
@@ -6,15 +7,15 @@ import 'widgets.dart';
 
 /// Couleur fixe de chaque formule (identique dans les graphiques).
 Color saPlanColor(String code) => switch (code) {
-      'basic' => const Color(0xFF4A90C2),
-      'standard' => const Color(0xFF3FA66B),
-      'premium' => const Color(0xFFD97706),
-      _ => const Color(0xFF8B5E3C),
+      'basic' => Color(0xFF4A90C2),
+      'standard' => Color(0xFF3FA66B),
+      'premium' => Color(0xFFD97706),
+      _ => Color(0xFF8B5E3C),
     };
 
 String saPlanPrice(Plan plan) =>
     '${plan.priceMonthly.toStringAsFixed(plan.priceMonthly % 1 == 0 ? 0 : 2)} '
-    '${plan.currency} / month';
+    '${tr(plan.currency)} / ${tr('month')}';
 
 /// Feuille « choisir une formule ». Renvoie le code choisi, ou null.
 Future<String?> showPlanSheet(
@@ -29,27 +30,27 @@ Future<String?> showPlanSheet(
         final p = sheetContext.pal;
         return SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+            padding: EdgeInsets.fromLTRB(20, 4, 20, 20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Choose a plan',
+                  tr('Choose a plan'),
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                     color: p.textDark,
                   ),
                 ),
-                const SizedBox(height: 14),
+                SizedBox(height: 14),
                 for (final plan in plans) ...[
                   _PlanTile(
                     plan: plan,
                     selected: plan.code == selected,
                     onTap: () => Navigator.pop(sheetContext, plan.code),
                   ),
-                  const SizedBox(height: 10),
+                  SizedBox(height: 10),
                 ],
               ],
             ),
@@ -59,7 +60,7 @@ Future<String?> showPlanSheet(
     );
 
 class _PlanTile extends StatelessWidget {
-  const _PlanTile({
+  _PlanTile({
     required this.plan,
     required this.selected,
     required this.onTap,
@@ -75,7 +76,7 @@ class _PlanTile extends StatelessWidget {
     final color = saPlanColor(plan.code);
     return AppCard(
       onTap: onTap,
-      padding: const EdgeInsets.all(14),
+      padding: EdgeInsets.all(14),
       color: selected ? color.withAlpha(24) : p.surface,
       child: Row(
         children: [
@@ -88,7 +89,7 @@ class _PlanTile extends StatelessWidget {
             ),
             child: Icon(Icons.workspace_premium_rounded, color: color),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -101,7 +102,7 @@ class _PlanTile extends StatelessWidget {
                     color: p.textDark,
                   ),
                 ),
-                const SizedBox(height: 2),
+                SizedBox(height: 2),
                 Text(
                   plan.limitsText,
                   style: TextStyle(fontSize: 12.5, color: p.textGrey),
@@ -128,7 +129,7 @@ class _PlanTile extends StatelessWidget {
 /// formules, affiche la formule choisie avec ses limites, et ouvre la liste
 /// au toucher.
 class PlanField extends StatefulWidget {
-  const PlanField({
+  PlanField({
     super.key,
     required this.onChanged,
     this.initialCode = 'basic',
@@ -185,14 +186,14 @@ class _PlanFieldState extends State<PlanField> {
         alignment: Alignment.centerLeft,
         child: TextButton.icon(
           onPressed: _load,
-          icon: const Icon(Icons.refresh_rounded, size: 18),
-          label: const Text('Plans unavailable, try again'),
+          icon: Icon(Icons.refresh_rounded, size: 18),
+          label: Text(tr('Plans unavailable, try again')),
         ),
       );
     }
     final plans = _plans;
     if (plans == null) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.symmetric(vertical: 14),
         child: LinearProgressIndicator(),
       );
@@ -203,14 +204,14 @@ class _PlanFieldState extends State<PlanField> {
       borderRadius: BorderRadius.circular(AppRadius.button),
       onTap: _open,
       child: InputDecorator(
-        decoration: const InputDecoration(
-          labelText: 'Plan',
+        decoration: InputDecoration(
+          labelText: tr('Plan'),
           suffixIcon: Icon(Icons.expand_more_rounded),
         ),
         child: Row(
           children: [
             Icon(Icons.workspace_premium_rounded, color: color, size: 20),
-            const SizedBox(width: 10),
+            SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

@@ -14,7 +14,7 @@ class AlertService {
         await ApiClient.instance.get<List<dynamic>>(path.toString());
     return response.map((item) {
       if (item is! Map) {
-        throw const FormatException('Invalid alert list response.');
+        throw FormatException('Invalid alert list response.');
       }
       return Alert.fromJson(Map<String, dynamic>.from(item));
     }).toList(growable: false);

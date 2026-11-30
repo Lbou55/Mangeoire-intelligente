@@ -5,11 +5,12 @@ import '../../core/strings.dart';
 import '../../core/theme.dart';
 import '../../services/api_client.dart';
 import '../../services/session.dart';
+import '../../widgets/language_switch.dart';
 import '../../widgets/widgets.dart';
 import '../subscription/subscription_screens.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({
+  LoginScreen({
     super.key,
     this.initialMessage,
     this.onAuthenticated,
@@ -98,7 +99,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _openRequestAccess() => Navigator.of(context).push<void>(
         MaterialPageRoute<void>(
-          builder: (_) => const RequestScreen(),
+          builder: (_) => RequestScreen(),
         ),
       );
 
@@ -107,11 +108,18 @@ class _LoginScreenState extends State<LoginScreen> {
         body: SafeArea(
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 520),
+              constraints: BoxConstraints(maxWidth: 520),
               child: ListView(
                 shrinkWrap: true,
-                padding: const EdgeInsets.fromLTRB(24, 24, 24, 28),
+                padding: EdgeInsets.fromLTRB(24, 24, 24, 28),
                 children: [
+                  Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: const LanguageSwitch(),
+                    ),
+                  ),
+                  SizedBox(height: 18),
                   Container(
                     width: 56,
                     height: 56,
@@ -119,13 +127,13 @@ class _LoginScreenState extends State<LoginScreen> {
                       color: context.pal.primary,
                       borderRadius: BorderRadius.circular(16),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.agriculture_rounded,
                       color: Colors.white,
                       size: 30,
                     ),
                   ),
-                  const SizedBox(height: 18),
+                  SizedBox(height: 18),
                   Text(
                     AppStrings.loginTitle,
                     style: TextStyle(
@@ -134,7 +142,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       color: context.pal.textDark,
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  SizedBox(height: 24),
                   AppCard(
                     child: Form(
                       key: _formKey,
@@ -144,30 +152,31 @@ class _LoginScreenState extends State<LoginScreen> {
                           TextFormField(
                             controller: _emailController,
                             keyboardType: TextInputType.emailAddress,
+                            textDirection: TextDirection.ltr,
                             textInputAction: TextInputAction.next,
-                            autofillHints: const [AutofillHints.username],
+                            autofillHints: [AutofillHints.username],
                             validator: (value) =>
                                 value == null || value.trim().isEmpty
                                     ? AppStrings.emailRequired
                                     : null,
-                            decoration: const InputDecoration(
+                            decoration: InputDecoration(
                               labelText: AppStrings.emailLabel,
                               prefixIcon: Icon(Icons.mail_outline),
                             ),
                           ),
-                          const SizedBox(height: 14),
+                          SizedBox(height: 14),
                           TextFormField(
                             controller: _passwordController,
                             obscureText: _obscurePassword,
                             textInputAction: TextInputAction.done,
-                            autofillHints: const [AutofillHints.password],
+                            autofillHints: [AutofillHints.password],
                             onFieldSubmitted: (_) => _signIn(),
                             validator: (value) => value == null || value.isEmpty
                                 ? AppStrings.passwordRequired
                                 : null,
                             decoration: InputDecoration(
                               labelText: AppStrings.passwordLabel,
-                              prefixIcon: const Icon(Icons.lock_outline),
+                              prefixIcon: Icon(Icons.lock_outline),
                               suffixIcon: IconButton(
                                 tooltip: _obscurePassword
                                     ? AppStrings.showPassword
@@ -184,7 +193,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           ),
                           if (_errorMessage != null) ...[
-                            const SizedBox(height: 14),
+                            SizedBox(height: 14),
                             Text(
                               _errorMessage!,
                               style: TextStyle(
@@ -207,13 +216,13 @@ class _LoginScreenState extends State<LoginScreen> {
                                       ),
                                     ),
                                   )
-                                : const SizedBox.shrink(),
+                                : SizedBox.shrink(),
                           ),
-                          const SizedBox(height: 18),
+                          SizedBox(height: 18),
                           FilledButton(
                             onPressed: _isLoading ? null : _signIn,
                             child: _isLoading
-                                ? const SizedBox(
+                                ? SizedBox(
                                     width: 20,
                                     height: 20,
                                     child: CircularProgressIndicator(
@@ -221,16 +230,16 @@ class _LoginScreenState extends State<LoginScreen> {
                                       color: Colors.white,
                                     ),
                                   )
-                                : const Text(AppStrings.signIn),
+                                : Text(AppStrings.signIn),
                           ),
                         ],
                       ),
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: 12),
                   TextButton(
                     onPressed: _isLoading ? null : _openRequestAccess,
-                    child: const Text(AppStrings.requestAccess),
+                    child: Text(AppStrings.requestAccess),
                   ),
                 ],
               ),

@@ -8,7 +8,7 @@ import 'sa_common.dart';
 
 /// Changement volontaire du mot de passe (depuis l'onglet Profil).
 class SaChangePasswordScreen extends StatefulWidget {
-  const SaChangePasswordScreen({super.key});
+  SaChangePasswordScreen({super.key});
 
   @override
   State<SaChangePasswordScreen> createState() => _SaChangePasswordScreenState();
@@ -67,7 +67,7 @@ class _SaChangePasswordScreenState extends State<SaChangePasswordScreen> {
 
   InputDecoration _decoration(String label) => InputDecoration(
         labelText: label,
-        prefixIcon: const Icon(Icons.lock_outline),
+        prefixIcon: Icon(Icons.lock_outline),
         suffixIcon: IconButton(
           icon: Icon(
             _obscure
@@ -84,7 +84,7 @@ class _SaChangePasswordScreenState extends State<SaChangePasswordScreen> {
           appBar: AppBar(title: Text(saT('change_pwd'))),
           body: SafeArea(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+              padding: EdgeInsets.fromLTRB(20, 4, 20, 28),
               children: [
                 AppCard(
                   child: Form(
@@ -101,7 +101,7 @@ class _SaChangePasswordScreenState extends State<SaChangePasswordScreen> {
                               : null,
                           decoration: _decoration(saT('pwd_current')),
                         ),
-                        const SizedBox(height: 12),
+                        SizedBox(height: 12),
                         TextFormField(
                           controller: _new,
                           obscureText: _obscure,
@@ -111,7 +111,7 @@ class _SaChangePasswordScreenState extends State<SaChangePasswordScreen> {
                               (v ?? '').length < 8 ? saT('v_password') : null,
                           decoration: _decoration(saT('pwd_new')),
                         ),
-                        const SizedBox(height: 12),
+                        SizedBox(height: 12),
                         TextFormField(
                           controller: _confirm,
                           obscureText: _obscure,
@@ -123,7 +123,7 @@ class _SaChangePasswordScreenState extends State<SaChangePasswordScreen> {
                           decoration: _decoration(saT('pwd_confirm')),
                         ),
                         if (_error != null) ...[
-                          const SizedBox(height: 14),
+                          SizedBox(height: 14),
                           Align(
                             alignment: AlignmentDirectional.centerStart,
                             child: Text(
@@ -132,7 +132,7 @@ class _SaChangePasswordScreenState extends State<SaChangePasswordScreen> {
                             ),
                           ),
                         ],
-                        const SizedBox(height: 18),
+                        SizedBox(height: 18),
                         FilledButton(
                           onPressed: _loading ? null : _submit,
                           child: _loading

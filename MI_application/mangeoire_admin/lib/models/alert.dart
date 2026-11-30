@@ -4,14 +4,14 @@ enum AlertSeverity { info, warning, critical }
 
 extension AlertSeverityX on AlertSeverity {
   Color get color => switch (this) {
-        AlertSeverity.info => const Color(0xFF2E9E5B),
-        AlertSeverity.warning => const Color(0xFFD97706),
-        AlertSeverity.critical => const Color(0xFFD32F2F),
+        AlertSeverity.info => Color(0xFF2E9E5B),
+        AlertSeverity.warning => Color(0xFFD97706),
+        AlertSeverity.critical => Color(0xFFD32F2F),
       };
 }
 
 class Alert {
-  const Alert({
+  Alert({
     required this.id,
     required this.message,
     required this.severity,
@@ -50,7 +50,8 @@ class Alert {
       _ => AlertSeverity.info,
     };
     final action = _optionalString(json, 'action');
-    if (action != null && !{'sell', 'vet', 'butcher'}.contains(action)) {
+    if (action != null &&
+        !{'sell', 'vet', 'butcher', 'weigh'}.contains(action)) {
       throw FormatException('Unknown alert action: $action');
     }
 

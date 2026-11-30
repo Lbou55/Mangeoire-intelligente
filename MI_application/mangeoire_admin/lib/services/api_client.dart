@@ -9,7 +9,7 @@ import '../core/strings.dart';
 import 'session.dart';
 
 class ApiException implements Exception {
-  const ApiException({
+  ApiException({
     required this.statusCode,
     required this.message,
     this.error,
@@ -278,21 +278,21 @@ class ApiClient {
           return await send().timeout(_timeout);
         } on TimeoutException {
           if (attempt == 1) {
-            throw const ApiException(
+            throw ApiException(
               statusCode: null,
               message: AppStrings.networkError,
             );
           }
         }
       }
-      throw const ApiException(
+      throw ApiException(
         statusCode: null,
         message: AppStrings.networkError,
       );
     } on ApiException {
       rethrow;
     } on Exception {
-      throw const ApiException(
+      throw ApiException(
         statusCode: null,
         message: AppStrings.networkError,
       );
@@ -318,7 +318,7 @@ class ApiClient {
     if (response.statusCode < 200 || response.statusCode >= 300) {
       final errorBody = decodedBody is Map
           ? Map<String, dynamic>.from(decodedBody)
-          : const <String, dynamic>{};
+          : <String, dynamic>{};
       final error = _nonEmptyString(errorBody['error']);
       final detail = _nonEmptyString(errorBody['detail']);
       throw ApiException(

@@ -1,3 +1,4 @@
+import '../../core/sa_strings.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
@@ -9,7 +10,7 @@ import 'eleveur_detail_screen.dart';
 import '../../widgets/loading.dart';
 
 class EleveursScreen extends StatefulWidget {
-  const EleveursScreen({super.key});
+  EleveursScreen({super.key});
 
   @override
   State<EleveursScreen> createState() => _EleveursScreenState();
@@ -55,19 +56,19 @@ class _EleveursScreenState extends State<EleveursScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Farmers')),
+        appBar: AppBar(title: Text(tr('Farmers'))),
         floatingActionButton: FloatingActionButton.extended(
           backgroundColor: context.pal.primary,
           foregroundColor: context.onPrimary,
-          icon: const Icon(Icons.qr_code_2_rounded),
-          label: const Text(
-            'Invite farmer',
+          icon: Icon(Icons.qr_code_2_rounded),
+          label: Text(
+            tr('Invite farmer'),
             style: TextStyle(fontWeight: FontWeight.w700),
           ),
           onPressed: () => Navigator.push<void>(
             context,
             MaterialPageRoute<void>(
-              builder: (_) => const InviteScreen(),
+              builder: (_) => InviteScreen(),
             ),
           ),
         ),
@@ -75,17 +76,17 @@ class _EleveursScreenState extends State<EleveursScreen> {
           onRefresh: _loadEleveurs,
           child: _isLoading && _eleveurs == null
               ? ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 100),
-                  children: const [SkeletonList()],
+                  physics: AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(20, 4, 20, 100),
+                  children: [SkeletonList()],
                 )
               : ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 100),
+                  physics: AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(20, 4, 20, 100),
                   children: [
                     if (_errorMessage != null)
                       Padding(
-                        padding: const EdgeInsets.all(24),
+                        padding: EdgeInsets.all(24),
                         child: Column(
                           children: [
                             Text(
@@ -93,10 +94,10 @@ class _EleveursScreenState extends State<EleveursScreen> {
                               textAlign: TextAlign.center,
                               style: TextStyle(color: context.pal.warn),
                             ),
-                            const SizedBox(height: 12),
+                            SizedBox(height: 12),
                             OutlinedButton(
                               onPressed: _loadEleveurs,
-                              child: const Text('Retry'),
+                              child: Text(tr('Retry')),
                             ),
                           ],
                         ),
@@ -106,7 +107,7 @@ class _EleveursScreenState extends State<EleveursScreen> {
                         padding: EdgeInsets.all(36),
                         child: Center(
                           child: Text(
-                            'No farmers yet.',
+                            tr('No farmers yet.'),
                             style: TextStyle(color: context.pal.textGrey),
                           ),
                         ),
@@ -114,7 +115,7 @@ class _EleveursScreenState extends State<EleveursScreen> {
                     else
                       for (var i = 0; i < (_eleveurs ?? []).length; i++)
                         Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
+                          padding: EdgeInsets.only(bottom: 12),
                           child: _EleveurRow(
                             eleveur: _eleveurs![i],
                             delayMs: (i < 8 ? i : 8) * 45,
@@ -128,7 +129,7 @@ class _EleveursScreenState extends State<EleveursScreen> {
 }
 
 class _EleveurRow extends StatelessWidget {
-  const _EleveurRow({
+  _EleveurRow({
     required this.eleveur,
     required this.onTap,
     this.delayMs = 0,
@@ -144,11 +145,11 @@ class _EleveurRow extends StatelessWidget {
     return AppCard(
       delayMs: delayMs,
       onTap: onTap,
-      padding: const EdgeInsets.all(14),
+      padding: EdgeInsets.all(14),
       child: Row(
         children: [
           PersonAvatar(eleveur.name, size: 50),
-          const SizedBox(width: 14),
+          SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -163,14 +164,16 @@ class _EleveurRow extends StatelessWidget {
                     color: p.textDark,
                   ),
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: 4),
                 Row(
                   children: [
                     Icon(Icons.event_outlined, size: 14, color: p.textGrey),
-                    const SizedBox(width: 5),
+                    SizedBox(width: 5),
                     Expanded(
                       child: Text(
-                        'Member since ${eleveur.joinedDate}',
+                        tr('Member since {date}', {
+                          'date': eleveur.joinedDate,
+                        }),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontSize: 12.5, color: p.textGrey),

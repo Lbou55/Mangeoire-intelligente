@@ -12,7 +12,7 @@ class WsService with WidgetsBindingObserver {
 
   static final WsService instance = WsService._();
 
-  static const _supportedTypes = {
+  static final _supportedTypes = {
     'update',
     'cows',
     'cow',
@@ -110,7 +110,7 @@ class WsService with WidgetsBindingObserver {
       );
     } catch (_) {
       if (_isCurrentConnection(generation)) {
-        _events.add(const {'type': 'error'});
+        _events.add({'type': 'error'});
         _scheduleReconnect();
       }
     } finally {
@@ -153,7 +153,7 @@ class WsService with WidgetsBindingObserver {
     _stableConnectionTimer?.cancel();
     _stableConnectionTimer = null;
     if (!_disposed && _events.hasListener) {
-      _events.add(const {'type': 'error'});
+      _events.add({'type': 'error'});
     }
     _scheduleReconnect();
   }

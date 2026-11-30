@@ -8,7 +8,7 @@ DateTime? parseServerDate(Object? value) {
 }
 
 class SaAdmin {
-  const SaAdmin({
+  SaAdmin({
     required this.id,
     required this.name,
     required this.email,
@@ -18,6 +18,8 @@ class SaAdmin {
     required this.createdAt,
     required this.farmersCount,
     required this.cowsCount,
+    this.planCode,
+    this.lastLoginAt,
   });
 
   final String id;
@@ -31,6 +33,8 @@ class SaAdmin {
   final DateTime? createdAt;
   final int? farmersCount;
   final int? cowsCount;
+  final String? planCode;
+  final DateTime? lastLoginAt;
 
   bool get isPending => status == 'pending';
   bool get isSuspended => status == 'suspended';
@@ -38,11 +42,11 @@ class SaAdmin {
   bool get isExpired =>
       isAccepted && expiresAt != null && expiresAt!.isBefore(DateTime.now());
 
-  factory SaAdmin.fromJson(Map<String, dynamic> json, [Map<String, dynamic>? stats]) {
+  factory SaAdmin.fromJson(Map<String, dynamic> json) {
     final id = json['id'];
     final email = json['email'];
     if (id is! String || email is! String) {
-      throw const FormatException('Invalid admin response.');
+      throw FormatException('Invalid admin response.');
     }
     final status = json['status'];
     final name = json['name'];
@@ -55,14 +59,19 @@ class SaAdmin {
       status: status is String ? status : 'active',
       expiresAt: parseServerDate(json['subscription_expires_at']),
       createdAt: parseServerDate(json['created_at']),
-      farmersCount: (stats?['eleveurs_count'] as num?)?.toInt(),
-      cowsCount: (stats?['cows_count'] as num?)?.toInt(),
+      farmersCount: (json['eleveurs_count'] as num?)?.toInt(),
+      cowsCount: (json['cows_count'] as num?)?.toInt(),
+      planCode: json['plan_code'] is String &&
+              (json['plan_code'] as String).isNotEmpty
+          ? json['plan_code'] as String
+          : null,
+      lastLoginAt: parseServerDate(json['last_login_at']),
     );
   }
 }
 
 class SaRequest {
-  const SaRequest({
+  SaRequest({
     required this.id,
     required this.type,
     required this.name,
@@ -91,7 +100,7 @@ class SaRequest {
 
   factory SaRequest.fromJson(Map<String, dynamic> json) {
     final id = json['id'];
-    if (id is! String) throw const FormatException('Invalid request response.');
+    if (id is! String) throw FormatException('Invalid request response.');
     String? text(Object? v) => v is String && v.trim().isNotEmpty ? v.trim() : null;
     return SaRequest(
       id: id,
@@ -126,25 +135,14 @@ class SuperadminService {
 
   Future<List<SaAdmin>> listAdmins() async {
     final base = _maps(await _api.get<List<dynamic>>('/admins'));
-    // Nombre d'éleveurs / vaches : optionnel, on n'échoue pas s'il manque.
-    final stats = <String, Map<String, dynamic>>{};
-    try {
-      for (final item in _maps(await _api.get<List<dynamic>>('/superuser/admins'))) {
-        final id = item['id'];
-        if (id is String) stats[id] = item;
-      }
-    } on ApiException {
-      // ignoré
-    }
-    return [
-      for (final item in base) SaAdmin.fromJson(item, stats[item['id']]),
-    ];
+    return [for (final item in base) SaAdmin.fromJson(item)];
   }
 
   Future<Map<String, dynamic>> createAdmin({
     required String name,
     required String email,
     required String password,
+    required String planCode,
     String? phone,
   }) =>
       _api.post<Map<String, dynamic>>(
@@ -154,14 +152,18 @@ class SuperadminService {
           'name': name,
           'email': email,
           'password': password,
+          'plan_code': planCode,
           if (phone != null && phone.isNotEmpty) 'phone': phone,
         },
       );
 
-  Future<void> renewAdmin(String id, int months) =>
+  Future<void> renewAdmin(String id, int months, {String? planCode}) =>
       _api.post<Map<String, dynamic>>(
-        '/superuser/admins/${Uri.encodeComponent(id)}/renew',
-        body: {'months': months},
+        '/admins/${Uri.encodeComponent(id)}/renew',
+        body: {
+          'months': months,
+          if (planCode != null) 'plan_code': planCode,
+        },
       );
 
   Future<String> resetPassword(String id) async {
@@ -169,7 +171,7 @@ class SuperadminService {
       '/superuser/admins/${Uri.encodeComponent(id)}/reset-password',
     );
     final password = result['temp_password'];
-    if (password is! String) throw const FormatException('Invalid response.');
+    if (password is! String) throw FormatException('Invalid response.');
     return password;
   }
 
@@ -195,9 +197,17 @@ class SuperadminService {
   }
 
   /// Pour une inscription, la réponse contient `temp_password`.
-  Future<Map<String, dynamic>> approveRequest(String id, int months) =>
+  Future<Map<String, dynamic>> approveRequest(
+    String id,
+    int months, {
+    String? planCode,
+  }) =>
       _api.post<Map<String, dynamic>>(
         '/subscription/requests/${Uri.encodeComponent(id)}/approve',
+        body: {
+          'months': months,
+          if (planCode != null) 'plan_code': planCode,
+        },
       );
 
   Future<void> rejectRequest(String id) => _api.post<Map<String, dynamic>>(

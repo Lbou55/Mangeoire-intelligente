@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'core/sa_strings.dart';
 import 'core/strings.dart';
@@ -19,15 +20,15 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await ThemeController.instance.load();
   await SaLang.instance.load();
-  runApp(const AdminApp());
+  runApp(AdminApp());
 }
 
 class MyApp extends AdminApp {
-  const MyApp({super.key}) : super();
+  MyApp({super.key}) : super();
 }
 
 class AdminApp extends StatefulWidget {
-  const AdminApp({super.key});
+  AdminApp({super.key});
 
   @override
   State<AdminApp> createState() => _AdminAppState();
@@ -113,7 +114,7 @@ class _AdminAppState extends State<AdminApp> {
     if (error.statusCode == 402) return _subscriptionExpiredScreen();
     if (_isPasswordChangeRequired(error)) return _changePasswordScreen();
     return _StartupErrorScreen(
-      key: const ValueKey('startup-error'),
+      key: ValueKey('startup-error'),
       message: error.message,
       onRetry: _retry,
     );
@@ -159,7 +160,7 @@ class _AdminAppState extends State<AdminApp> {
           !_isPasswordChangeRequired(error)) {
         _showScreen(
           _StartupErrorScreen(
-            key: const ValueKey('startup-error'),
+            key: ValueKey('startup-error'),
             message: error.message,
             onRetry: _retry,
           ),
@@ -191,7 +192,7 @@ class _AdminAppState extends State<AdminApp> {
     } catch (_) {
       _showScreen(
         _StartupErrorScreen(
-          key: const ValueKey('startup-error'),
+          key: ValueKey('startup-error'),
           message: AppStrings.startupError,
           onRetry: _retry,
         ),
@@ -209,37 +210,39 @@ class _AdminAppState extends State<AdminApp> {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-        listenable: ThemeController.instance,
+        listenable: Listenable.merge([
+          ThemeController.instance,
+          SaLang.instance,
+        ]),
         builder: (context, _) => MaterialApp(
           navigatorKey: navigatorKey,
           title: 'Smart Élevage',
           debugShowCheckedModeBanner: false,
+          locale: SaLang.instance.locale,
+          supportedLocales: [Locale('en'), Locale('ar')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
           themeMode: ThemeController.instance.mode,
           themeAnimationDuration: Duration.zero,
           builder: (context, child) => ThemeReveal(
             key: ThemeReveal.revealKey,
-            // Arabe (RTL) : seulement pour l'espace super administrateur.
             child: ListenableBuilder(
               listenable: Listenable.merge(
                 [SaLang.instance, Session.instance.currentUser],
               ),
               builder: (context, _) => Directionality(
-                textDirection:
-                    Session.instance.currentUser.value?['role'] == 'superadmin'
-                        ? SaLang.instance.direction
-                        : TextDirection.ltr,
-                child: child ?? const SizedBox.shrink(),
+                textDirection: SaLang.instance.direction,
+                child: child ?? SizedBox.shrink(),
               ),
             ),
           ),
           // Fondu doux entre le loader, la connexion et l'app (plus de
           // coupure brutale ni de spinner qui clignote).
           home: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 220),
+            duration: Duration(milliseconds: 220),
             child: _screen ??
-                const Scaffold(
+                Scaffold(
                   key: ValueKey('startup-loader'),
                   body: AppLoader(),
                 ),
@@ -249,7 +252,7 @@ class _AdminAppState extends State<AdminApp> {
 }
 
 class _StartupErrorScreen extends StatelessWidget {
-  const _StartupErrorScreen({
+  _StartupErrorScreen({
     super.key,
     required this.message,
     required this.onRetry,
@@ -263,7 +266,7 @@ class _StartupErrorScreen extends StatelessWidget {
         body: SafeArea(
           child: Center(
             child: Padding(
-              padding: const EdgeInsets.all(24),
+              padding: EdgeInsets.all(24),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -272,10 +275,10 @@ class _StartupErrorScreen extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: TextStyle(color: context.pal.textDark),
                   ),
-                  const SizedBox(height: 18),
+                  SizedBox(height: 18),
                   FilledButton(
                     onPressed: onRetry,
-                    child: const Text(AppStrings.retry),
+                    child: Text(AppStrings.retry),
                   ),
                 ],
               ),

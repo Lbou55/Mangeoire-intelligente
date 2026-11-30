@@ -30,9 +30,9 @@ extension AppetiteX on Appetite {
       };
 
   Color get color => switch (this) {
-        Appetite.low => const Color(0xFFE07B28),
-        Appetite.normal => const Color(0xFF2E9E5B),
-        Appetite.high => const Color(0xFF4A90C2),
+        Appetite.low => Color(0xFFE07B28),
+        Appetite.normal => Color(0xFF2E9E5B),
+        Appetite.high => Color(0xFF4A90C2),
       };
 
   static Appetite? parse(String? value) => switch (value?.trim().toLowerCase()) {
@@ -49,14 +49,14 @@ extension AppetiteX on Appetite {
       };
 }
 
-const breedsByType = <CowType, List<String>>{
+final breedsByType = <CowType, List<String>>{
   CowType.dairy: ['Holstein', 'Jersey'],
   CowType.beef: ['Angus', 'Limousin', 'Charolais'],
   CowType.dual: ['Simmental'],
 };
 
 class Cow {
-  const Cow({
+  Cow({
     required this.id,
     required this.internalId,
     required this.breed,
@@ -83,7 +83,7 @@ class Cow {
     final ageValue = json['age_months'];
     final ageMonths = _coerceInt(ageValue);
     if (weight == null || ageMonths == null) {
-      throw const FormatException('Invalid cow profile response.');
+      throw FormatException('Invalid cow profile response.');
     }
 
     return Cow(
@@ -102,7 +102,7 @@ class Cow {
 }
 
 class DailySummary {
-  const DailySummary({
+  DailySummary({
     required this.cowId,
     required this.date,
     required this.firstReadingAt,
@@ -174,21 +174,21 @@ class DailySummary {
 }
 
 class HomeAppetiteResponse {
-  const HomeAppetiteResponse(this.appetiteByInternalId);
+  HomeAppetiteResponse(this.appetiteByInternalId);
 
   final Map<String, Appetite?> appetiteByInternalId;
 
   factory HomeAppetiteResponse.fromJson(Map<String, dynamic> json) {
     final appetite = json['appetite'];
     if (appetite is! Map) {
-      throw const FormatException('Invalid home appetite response.');
+      throw FormatException('Invalid home appetite response.');
     }
 
     final result = <String, Appetite?>{};
     for (final entry in appetite.entries) {
       final internalId = entry.key;
       if (internalId is! String || internalId.trim().isEmpty) {
-        throw const FormatException('Invalid cow appetite in API response.');
+        throw FormatException('Invalid cow appetite in API response.');
       }
 
       final rawValue = entry.value;
@@ -214,7 +214,7 @@ class HomeAppetiteResponse {
       }
 
       if (directValue is! String) {
-        throw const FormatException('Invalid appetite class in API response.');
+        throw FormatException('Invalid appetite class in API response.');
       }
 
       result[internalId] = AppetiteX.parse(directValue.trim().toLowerCase());
@@ -224,7 +224,7 @@ class HomeAppetiteResponse {
 }
 
 class RealtimeReading {
-  const RealtimeReading({
+  RealtimeReading({
     required this.cowId,
     required this.timestamp,
     required this.visits,
@@ -255,7 +255,7 @@ class RealtimeReading {
 }
 
 class DispatchRecord {
-  const DispatchRecord({
+  DispatchRecord({
     required this.cowId,
     required this.date,
     required this.foodG,
@@ -270,7 +270,7 @@ class DispatchRecord {
   factory DispatchRecord.fromJson(Map<String, dynamic> json) {
     final foodG = json['food_g'];
     if (foodG is! num) {
-      throw const FormatException('Invalid dispatch response.');
+      throw FormatException('Invalid dispatch response.');
     }
     return DispatchRecord(
       cowId: _requiredString(json, 'cow_id'),

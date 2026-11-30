@@ -3,21 +3,21 @@ import 'package:flutter/cupertino.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Rouge des notifications / alertes : identique en mode clair et sombre.
-const Color kNotifRed = Color(0xFFE53935);
+Color kNotifRed = Color(0xFFE53935);
 
 /// Échelle de rayons unique pour toute l'app (même forme partout).
 abstract final class AppRadius {
-  static const double chip = 12;
-  static const double button = 16;
-  static const double card = 20;
-  static const double dialog = 26;
-  static const double sheet = 28;
+  static double chip = 12;
+  static double button = 16;
+  static double card = 20;
+  static double dialog = 26;
+  static double sheet = 28;
 }
 
 /// Palette verte : vert foncé (primaire), vert clair (accent), touches de marron
 /// (secondaire) et rouge réservé aux alertes / suppressions / déconnexion.
 class AppPalette {
-  const AppPalette({
+  AppPalette({
     required this.primary,
     required this.accent,
     required this.highlight,
@@ -67,7 +67,7 @@ class AppPalette {
   /// Dégradé de la grande carte KPI.
   final LinearGradient hero;
 
-  static const light = AppPalette(
+  static final light = AppPalette(
     primary: Color(0xFF1F6B45),
     accent: Color(0xFF3FA66B),
     highlight: Color(0xFF7ACB8A),
@@ -96,7 +96,7 @@ class AppPalette {
     ),
   );
 
-  static const dark = AppPalette(
+  static final dark = AppPalette(
     primary: Color(0xFF4DB57A),
     accent: Color(0xFF7ACB8A),
     highlight: Color(0xFF5FC083),
@@ -134,7 +134,7 @@ extension AppPaletteContext on BuildContext {
 
   /// Couleur du texte / des icônes posés sur la couleur primaire.
   Color get onPrimary => Theme.of(this).brightness == Brightness.dark
-      ? const Color(0xFF07140D)
+      ? Color(0xFF07140D)
       : Colors.white;
 }
 
@@ -169,7 +169,7 @@ class ThemeController extends ChangeNotifier {
 }
 
 class AppTheme {
-  static const String fontFamily = 'Poppins';
+  static String fontFamily = 'Poppins';
 
   static ThemeData get light => _build(AppPalette.light, Brightness.light);
   static ThemeData get dark => _build(AppPalette.dark, Brightness.dark);
@@ -210,7 +210,7 @@ class AppTheme {
       scaffoldBackgroundColor: p.bg,
       canvasColor: p.surface,
       dividerColor: p.line,
-      pageTransitionsTheme: const PageTransitionsTheme(builders: {
+      pageTransitionsTheme: PageTransitionsTheme(builders: {
         TargetPlatform.android: SmoothPageTransitionsBuilder(),
         TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
       }),
@@ -232,7 +232,7 @@ class AppTheme {
         backgroundColor: p.surface,
         surfaceTintColor: Colors.transparent,
         showDragHandle: true,
-        shape: const RoundedRectangleBorder(
+        shape: RoundedRectangleBorder(
           borderRadius:
               BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
         ),
@@ -247,7 +247,7 @@ class AppTheme {
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: p.navBg,
-        contentTextStyle: const TextStyle(
+        contentTextStyle: TextStyle(
           fontFamily: fontFamily,
           color: Colors.white,
           fontWeight: FontWeight.w500,
@@ -260,11 +260,11 @@ class AppTheme {
         style: FilledButton.styleFrom(
           backgroundColor: p.primary,
           foregroundColor:
-              b == Brightness.dark ? const Color(0xFF07140D) : Colors.white,
-          minimumSize: const Size.fromHeight(52),
+              b == Brightness.dark ? Color(0xFF07140D) : Colors.white,
+          minimumSize: Size.fromHeight(52),
           shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppRadius.button)),
-          textStyle: const TextStyle(
+          textStyle: TextStyle(
               fontFamily: fontFamily,
               fontSize: 15,
               fontWeight: FontWeight.w600),
@@ -273,11 +273,11 @@ class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: p.primary,
-          minimumSize: const Size.fromHeight(52),
+          minimumSize: Size.fromHeight(52),
           side: BorderSide(color: p.line, width: 1.4),
           shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppRadius.button)),
-          textStyle: const TextStyle(
+          textStyle: TextStyle(
               fontFamily: fontFamily,
               fontSize: 15,
               fontWeight: FontWeight.w600),
@@ -286,7 +286,7 @@ class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: p.primary,
-          textStyle: const TextStyle(
+          textStyle: TextStyle(
               fontFamily: fontFamily, fontWeight: FontWeight.w600),
         ),
       ),
@@ -294,7 +294,7 @@ class AppTheme {
         filled: true,
         fillColor: p.surface,
         contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
+            EdgeInsets.symmetric(horizontal: 14, vertical: 15),
         border: border(p.line),
         enabledBorder: border(p.line),
         focusedBorder: border(p.primary, 1.6),
@@ -326,7 +326,7 @@ class AppTheme {
         elevation: 0,
         height: 66,
         indicatorColor: p.primary,
-        indicatorShape: const StadiumBorder(),
+        indicatorShape: StadiumBorder(),
         labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
       ),
     );
@@ -336,7 +336,7 @@ class AppTheme {
 /// Transition de page douce (Android) : la nouvelle page monte légèrement en
 /// fondu, l'ancienne recule très peu. Pas de rebond, pas de coupure.
 class SmoothPageTransitionsBuilder extends PageTransitionsBuilder {
-  const SmoothPageTransitionsBuilder();
+  SmoothPageTransitionsBuilder();
 
   @override
   Widget buildTransitions<T>(

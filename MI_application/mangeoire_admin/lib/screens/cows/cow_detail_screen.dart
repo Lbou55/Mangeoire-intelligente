@@ -1,3 +1,4 @@
+import '../../core/sa_strings.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -19,7 +20,7 @@ import 'cow_form_screen.dart';
 import '../../widgets/loading.dart';
 
 class CowDetailScreen extends StatefulWidget {
-  const CowDetailScreen({super.key, required this.cowId});
+  CowDetailScreen({super.key, required this.cowId});
 
   final String cowId;
 
@@ -28,7 +29,7 @@ class CowDetailScreen extends StatefulWidget {
 }
 
 class _CowDetailData {
-  const _CowDetailData({
+  _CowDetailData({
     required this.cow,
     required this.latest,
     required this.daily,
@@ -62,7 +63,7 @@ class _CowDetailData {
 }
 
 class _PredictionResult {
-  const _PredictionResult(this.value, this.unavailable);
+  _PredictionResult(this.value, this.unavailable);
 
   final Object? value;
   final bool unavailable;
@@ -115,7 +116,7 @@ class _CowDetailScreenState extends State<CowDetailScreen> {
       final now = DateTime.now();
       final lastRefresh = _lastSocketRefreshAt;
       if (lastRefresh != null &&
-          now.difference(lastRefresh) < const Duration(seconds: 3)) {
+          now.difference(lastRefresh) < Duration(seconds: 3)) {
         return;
       }
       _lastSocketRefreshAt = now;
@@ -142,10 +143,10 @@ class _CowDetailScreenState extends State<CowDetailScreen> {
         false,
       );
     } on PredictionUnavailableException {
-      return const _PredictionResult(null, true);
+      return _PredictionResult(null, true);
     } on ApiException catch (error) {
       // 404 = aucune donnée pour cette vache (vache nouvellement ajoutée).
-      if (error.statusCode == 404) return const _PredictionResult(null, true);
+      if (error.statusCode == 404) return _PredictionResult(null, true);
       rethrow;
     }
   }
@@ -169,22 +170,22 @@ class _CowDetailScreenState extends State<CowDetailScreen> {
               ),
               child: Icon(Icons.inbox_outlined, color: context.pal.primary),
             ),
-            const SizedBox(width: 14),
+            SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'No data for cow ${cow.id}',
+                    tr('No data for cow {id}', {'id': cow.id}),
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                       color: context.pal.textDark,
                     ),
                   ),
-                  const SizedBox(height: 3),
+                  SizedBox(height: 3),
                   Text(
-                    'Readings and appetite analysis will appear here once the feeder records this cow.',
+                    tr('Readings and appetite analysis will appear here once the feeder records this cow.'),
                     style: TextStyle(
                       fontSize: 12.5,
                       height: 1.4,
@@ -289,9 +290,9 @@ class _CowDetailScreenState extends State<CowDetailScreen> {
       kind: ConfirmKind.delete,
       title: AppStrings.deleteCow,
       message:
-          'This cow profile and its linked records will be permanently deleted. This action cannot be undone.',
+          tr('This cow profile and its linked records will be permanently deleted. This action cannot be undone.'),
       detail: 'Cow ${cow.id}',
-      confirmLabel: 'Delete',
+      confirmLabel: tr('Delete'),
     );
     if (!confirmed || !mounted) return;
 
@@ -329,7 +330,7 @@ class _CowDetailScreenState extends State<CowDetailScreen> {
             IconButton(
               onPressed: _deleting ? null : () => _edit(data.cow),
               tooltip: AppStrings.editCow,
-              icon: const Icon(Icons.edit_outlined),
+              icon: Icon(Icons.edit_outlined),
             ),
             IconButton(
               onPressed: _deleting ? null : () => _delete(data.cow),
@@ -342,11 +343,11 @@ class _CowDetailScreenState extends State<CowDetailScreen> {
       body: RefreshIndicator(
         onRefresh: _refresh,
         child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+          physics: AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.fromLTRB(20, 4, 20, 32),
           children: [
             if (_loading && data == null)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(top: 60),
                 child: AppLoader(),
               )
@@ -355,14 +356,14 @@ class _CowDetailScreenState extends State<CowDetailScreen> {
                 _error!,
                 TextButton(
                   onPressed: () => _refresh(),
-                  child: const Text(AppStrings.retry),
+                  child: Text(AppStrings.retry),
                 ),
               )
             else if (data != null) ...[
-              if (_loading) const LinearProgressIndicator(),
+              if (_loading) LinearProgressIndicator(),
               if (_error != null)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
+                  padding: EdgeInsets.only(bottom: 12),
                   child: Text(
                     _error!,
                     style: TextStyle(color: context.pal.warn),
@@ -370,27 +371,27 @@ class _CowDetailScreenState extends State<CowDetailScreen> {
                 ),
               _profile(data.cow),
               if (_hasNoData(data)) ...[
-                const SizedBox(height: 14),
+                SizedBox(height: 14),
                 _noDataCard(data.cow),
               ] else ...[
-              const SectionTitle(AppStrings.appetiteVerdictTitle),
+              SectionTitle(AppStrings.appetiteVerdictTitle),
               _verdictCard(data),
-              const SectionTitle(AppStrings.appetiteConfidenceTitle),
+              SectionTitle(AppStrings.appetiteConfidenceTitle),
               _confidenceCard(data),
-              const SectionTitle(AppStrings.appetiteTrendTitle),
+              SectionTitle(AppStrings.appetiteTrendTitle),
               _trendCard(data),
-              const SectionTitle(AppStrings.pickDay),
+              SectionTitle(AppStrings.pickDay),
               _daySearchSection(data),
-              const SectionTitle(AppStrings.cowLatestTitle),
+              SectionTitle(AppStrings.cowLatestTitle),
               if (data.latest == null)
-                const AppCard(child: Text(AppStrings.noLatestCowData))
+                AppCard(child: Text(AppStrings.noLatestCowData))
               else
                 _dailySummary(data.latest!),
-              const SectionTitle(AppStrings.cowLatestReadingTitle),
+              SectionTitle(AppStrings.cowLatestReadingTitle),
               _latestReadingCard(),
-              const SectionTitle(AppStrings.cowHistoryTitle),
+              SectionTitle(AppStrings.cowHistoryTitle),
               if (data.daily.isEmpty)
-                const AppCard(child: Text(AppStrings.emptyCowHistory))
+                AppCard(child: Text(AppStrings.emptyCowHistory))
               else
                 for (final summary in data.daily.where(
                   (item) =>
@@ -398,19 +399,19 @@ class _CowDetailScreenState extends State<CowDetailScreen> {
                       !_sameDate(item.date, data.latest!.date),
                 )) ...[
                   _dailySummary(summary),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 8),
                 ],
-              const SectionTitle(AppStrings.cowRealtimeTitle),
+              SectionTitle(AppStrings.cowRealtimeTitle),
               if (data.realtime.isEmpty)
-                const AppCard(child: Text(AppStrings.emptyCowRealtime))
+                AppCard(child: Text(AppStrings.emptyCowRealtime))
               else
                 for (final reading in data.realtime) ...[
                   _realtimeReading(reading),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 8),
                 ],
-              const SectionTitle(AppStrings.cowDispatchTitle),
+              SectionTitle(AppStrings.cowDispatchTitle),
               if (data.dispatch.isEmpty)
-                const AppCard(child: Text(AppStrings.emptyCowDispatch))
+                AppCard(child: Text(AppStrings.emptyCowDispatch))
               else
                 for (final record in data.dispatch) ...[
                   AppCard(
@@ -418,38 +419,44 @@ class _CowDetailScreenState extends State<CowDetailScreen> {
                       '${record.date} · ${record.foodG.toStringAsFixed(1)} g · ${record.servedAt}',
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 8),
                 ],
-              const SectionTitle(AppStrings.cowPredictionTitle),
+              SectionTitle(AppStrings.cowPredictionTitle),
               AppCard(
                 child: data.predictionUnavailable
-                    ? const Text(AppStrings.predictionUnavailable)
+                    ? Text(AppStrings.predictionUnavailable)
                     : SelectableText(
-                        const JsonEncoder.withIndent('  ')
+                        JsonEncoder.withIndent('  ')
                             .convert(data.prediction),
                       ),
               ),
-              const SectionTitle(AppStrings.alertsTitle),
+              SectionTitle(AppStrings.alertsTitle),
               OutlinedButton.icon(
                 onPressed: () => _openAlert(data.cow, 'sell'),
-                icon: const Icon(Icons.sell_outlined),
-                label: const Text(AppStrings.alertActionSell),
+                icon: Icon(Icons.sell_outlined),
+                label: Text(AppStrings.alertActionSell),
               ),
-              const SizedBox(height: 10),
+              SizedBox(height: 10),
               OutlinedButton.icon(
                 onPressed: () => _openAlert(data.cow, 'vet'),
-                icon: const Icon(Icons.medical_services_outlined),
-                label: const Text(AppStrings.alertActionVet),
+                icon: Icon(Icons.medical_services_outlined),
+                label: Text(AppStrings.alertActionVet),
               ),
-              const SizedBox(height: 10),
+              SizedBox(height: 10),
               OutlinedButton.icon(
                 onPressed: () => _openAlert(data.cow, 'butcher'),
-                icon: const Icon(Icons.storefront_outlined),
-                label: const Text(AppStrings.alertActionButcher),
+                icon: Icon(Icons.storefront_outlined),
+                label: Text(AppStrings.alertActionButcher),
+              ),
+              SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: () => _openAlert(data.cow, 'weigh'),
+                icon: Icon(Icons.monitor_weight_outlined),
+                label: Text(AppStrings.alertActionWeigh),
               ),
               ],
               if (_deleting)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(top: 12),
                   child: LinearProgressIndicator(),
                 ),
@@ -487,7 +494,7 @@ class _CowDetailScreenState extends State<CowDetailScreen> {
             height: 98,
             child: TweenAnimationBuilder<double>(
               tween: Tween(begin: 0, end: probability),
-              duration: const Duration(milliseconds: 900),
+              duration: Duration(milliseconds: 900),
               curve: Curves.easeOutCubic,
               builder: (context, v, _) => Stack(
                 alignment: Alignment.center,
@@ -503,7 +510,7 @@ class _CowDetailScreenState extends State<CowDetailScreen> {
                   ),
                   // Le pourcentage reste toujours à l'intérieur de l'anneau.
                   Padding(
-                    padding: const EdgeInsets.all(18),
+                    padding: EdgeInsets.all(18),
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
@@ -522,7 +529,7 @@ class _CowDetailScreenState extends State<CowDetailScreen> {
               ),
             ),
           ),
-          const SizedBox(width: 16),
+          SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -535,7 +542,7 @@ class _CowDetailScreenState extends State<CowDetailScreen> {
                     color: _classColor(top),
                   ),
                 ),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 Text(advice),
               ],
             ),
@@ -548,9 +555,9 @@ class _CowDetailScreenState extends State<CowDetailScreen> {
   Widget _confidenceCard(_CowDetailData data) {
     final probabilities = data.probabilities;
     if (probabilities == null) {
-      return const AppCard(child: Text(AppStrings.appetiteDataUnavailable));
+      return AppCard(child: Text(AppStrings.appetiteDataUnavailable));
     }
-    const order = [
+    final order = [
       CowAppetiteClass.decreasing,
       CowAppetiteClass.stable,
       CowAppetiteClass.increasing,
@@ -572,7 +579,7 @@ class _CowDetailScreenState extends State<CowDetailScreen> {
                           .round()
                           .clamp(1, 1000),
                       child: Container(
-                        margin: const EdgeInsets.only(right: 2),
+                        margin: EdgeInsets.only(right: 2),
                         color: _classColor(appetite),
                       ),
                     ),
@@ -580,7 +587,7 @@ class _CowDetailScreenState extends State<CowDetailScreen> {
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16),
           ..._probabilityRows(probabilities),
         ],
       ),
@@ -597,7 +604,7 @@ class _CowDetailScreenState extends State<CowDetailScreen> {
     Map<CowAppetiteClass, double> probabilities,
   ) =>
       [
-        for (final appetite in const [
+        for (final appetite in [
           CowAppetiteClass.decreasing,
           CowAppetiteClass.stable,
           CowAppetiteClass.increasing,
@@ -617,7 +624,7 @@ class _CowDetailScreenState extends State<CowDetailScreen> {
                   color: _classColor(appetite),
                 ),
               ),
-              const SizedBox(width: 10),
+              SizedBox(width: 10),
               Expanded(
                 child: Text(
                   _confidenceLabel(appetite),
@@ -636,10 +643,10 @@ class _CowDetailScreenState extends State<CowDetailScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           TweenAnimationBuilder<double>(
             tween: Tween(begin: 0, end: probabilities[appetite] ?? 0),
-            duration: const Duration(milliseconds: 800),
+            duration: Duration(milliseconds: 800),
             curve: Curves.easeOutCubic,
             builder: (context, v, _) => LinearProgressIndicator(
               value: v,
@@ -650,13 +657,13 @@ class _CowDetailScreenState extends State<CowDetailScreen> {
             ),
           ),
           if (appetite != CowAppetiteClass.increasing)
-            const SizedBox(height: 14),
+            SizedBox(height: 14),
         ],
       ];
 
   Widget _trendCard(_CowDetailData data) {
     if (data.dailyDocuments.isEmpty) {
-      return const AppCard(child: Text(AppStrings.appetiteDataUnavailable));
+      return AppCard(child: Text(AppStrings.appetiteDataUnavailable));
     }
     return AppCard(
       child: Column(
@@ -680,7 +687,7 @@ class _CowDetailScreenState extends State<CowDetailScreen> {
               Text(_date(data.newestDate)),
             ],
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           Wrap(
             spacing: 14,
             runSpacing: 8,
@@ -712,8 +719,8 @@ class _CowDetailScreenState extends State<CowDetailScreen> {
             height: 9,
             decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           ),
-          const SizedBox(width: 5),
-          Text(label, style: const TextStyle(fontSize: 12)),
+          SizedBox(width: 5),
+          Text(label, style: TextStyle(fontSize: 12)),
         ],
       );
 
@@ -722,7 +729,7 @@ class _CowDetailScreenState extends State<CowDetailScreen> {
         children: [
           OutlinedButton.icon(
             onPressed: () => _pickDay(data),
-            icon: const Icon(Icons.calendar_today_outlined),
+            icon: Icon(Icons.calendar_today_outlined),
             label: Text(
               _pickedDay == null
                   ? AppStrings.pickDay
@@ -730,13 +737,13 @@ class _CowDetailScreenState extends State<CowDetailScreen> {
             ),
           ),
           if (_pickedDay != null) ...[
-            const SizedBox(height: 10),
+            SizedBox(height: 10),
             if (_dayLoading)
-              const AppLoader(compact: true)
+              AppLoader(compact: true)
             else if (_dayError != null)
               AppCard(child: Text(_dayError!))
             else if (_dayRecord == null)
-              const AppCard(child: Text(AppStrings.daySearchNoData))
+              AppCard(child: Text(AppStrings.daySearchNoData))
             else
               _dayResult(),
           ],
@@ -794,7 +801,7 @@ class _CowDetailScreenState extends State<CowDetailScreen> {
     final record = _dayRecord;
     final telemetry = _dayTelemetry;
     if (record == null || telemetry == null) {
-      return const AppCard(child: Text(AppStrings.daySearchNoData));
+      return AppCard(child: Text(AppStrings.daySearchNoData));
     }
     final appetite = AppetiteAnalysis.appetiteOf(record);
     final probabilities = AppetiteAnalysis.probabilitiesOf(record);
@@ -806,13 +813,13 @@ class _CowDetailScreenState extends State<CowDetailScreen> {
             appetite == null
                 ? AppStrings.appetiteDataUnavailable
                 : _classLabel(appetite),
-            style: const TextStyle(fontWeight: FontWeight.w800),
+            style: TextStyle(fontWeight: FontWeight.w800),
           ),
           if (probabilities != null) ...[
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             ..._probabilityRows(probabilities),
           ],
-          const Divider(height: 24),
+          Divider(height: 24),
           _statLine(
             AppStrings.foodConsumedLabel,
             '${telemetry.totalFoodConsumedG} g',
@@ -867,20 +874,20 @@ class _CowDetailScreenState extends State<CowDetailScreen> {
               Expanded(
                 child: Text(
                   _formatRawTimestamp(reading['timestamp']),
-                  style: const TextStyle(fontWeight: FontWeight.w800),
+                  style: TextStyle(fontWeight: FontWeight.w800),
                 ),
               ),
               if (_live) Pill(AppStrings.liveBadge, context.pal.primary),
             ],
           ),
           if (_liveError) ...[
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
             Text(
               AppStrings.liveUpdatesUnavailable,
               style: TextStyle(color: context.pal.textGrey),
             ),
           ],
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           _statLine(AppStrings.visitsLabel, _displayValue(reading['visits'])),
           _statLine(
             AppStrings.foodConsumedLabel,
@@ -940,7 +947,7 @@ class _CowDetailScreenState extends State<CowDetailScreen> {
   Widget _profile(Cow cow) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionTitle(AppStrings.profileTitle),
+          SectionTitle(AppStrings.profileTitle),
           DataSheet([
             (Icons.tag_rounded, AppStrings.cowIdLabel, cow.id),
             (Icons.category_outlined, AppStrings.cowTypeLabel, cow.type.label),
@@ -971,9 +978,9 @@ class _CowDetailScreenState extends State<CowDetailScreen> {
           children: [
             Text(
               _date(summary.date),
-              style: const TextStyle(fontWeight: FontWeight.w800),
+              style: TextStyle(fontWeight: FontWeight.w800),
             ),
-            const SizedBox(height: 10),
+            SizedBox(height: 10),
             _statLine(
               AppStrings.foodConsumedLabel,
               '${summary.totalFoodConsumedG} g',
@@ -996,7 +1003,7 @@ class _CowDetailScreenState extends State<CowDetailScreen> {
               '${summary.averageMealDurationMin} min',
             ),
             if (summary.appetite != null) ...[
-              const Divider(height: 18),
+              Divider(height: 18),
               // Wrap : plus de « right overflowed » sur les petits écrans.
               Wrap(
                 spacing: 8,
@@ -1025,19 +1032,19 @@ class _CowDetailScreenState extends State<CowDetailScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(_dateTime(reading.timestamp)),
-            const SizedBox(height: 8),
-            _statLine('Visits', _displayValue(reading.visits)),
-            _statLine('Food consumed', _displayValue(reading.foodConsumedG)),
-            _statLine('Feed offered', _displayValue(reading.feedOfferedG)),
-            _statLine('Eating time', _displayValue(reading.eatingMinutes)),
+            SizedBox(height: 8),
+            _statLine(tr('Visits'), _displayValue(reading.visits)),
+            _statLine(tr('Food consumed'), _displayValue(reading.foodConsumedG)),
+            _statLine(tr('Feed offered'), _displayValue(reading.feedOfferedG)),
+            _statLine(tr('Eating time'), _displayValue(reading.eatingMinutes)),
             _statLine(
-                'Visits without food', _displayValue(reading.noFoodVisits)),
+                tr('Visits without food'), _displayValue(reading.noFoodVisits)),
           ],
         ),
       );
 
   Widget _statLine(String label, String value) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 3),
+        padding: EdgeInsets.symmetric(vertical: 3),
         child: Row(
           children: [
             Expanded(
@@ -1050,7 +1057,7 @@ class _CowDetailScreenState extends State<CowDetailScreen> {
               child: Text(
                 value,
                 textAlign: TextAlign.end,
-                style: const TextStyle(fontWeight: FontWeight.w700),
+                style: TextStyle(fontWeight: FontWeight.w700),
               ),
             ),
           ],
@@ -1058,7 +1065,7 @@ class _CowDetailScreenState extends State<CowDetailScreen> {
       );
 
   Widget _messageState(String message, Widget action) => Padding(
-        padding: const EdgeInsets.all(32),
+        padding: EdgeInsets.all(32),
         child: Column(
           children: [
             Text(message, textAlign: TextAlign.center),
@@ -1083,7 +1090,7 @@ class _CowDetailScreenState extends State<CowDetailScreen> {
 }
 
 class _TrendPainter extends CustomPainter {
-  const _TrendPainter(
+  _TrendPainter(
     this.values, {
     required this.lineColor,
     required this.emptyColor,
@@ -1098,8 +1105,8 @@ class _TrendPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (values.isEmpty) return;
-    const horizontalInset = 10.0;
-    const verticalInset = 12.0;
+    final horizontalInset = 10.0;
+    final verticalInset = 12.0;
     final width = size.width - horizontalInset * 2;
     final height = size.height - verticalInset * 2;
     final points = [

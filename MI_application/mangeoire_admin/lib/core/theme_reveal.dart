@@ -11,7 +11,7 @@ import 'theme.dart';
 ///  - vers le clair : le bouton « aspire » le sombre (le cercle sombre se
 ///    rétrécit vers le bouton) et le clair revient.
 class ThemeReveal extends StatefulWidget {
-  const ThemeReveal({super.key, required this.child});
+  ThemeReveal({super.key, required this.child});
 
   final Widget child;
 
@@ -43,7 +43,7 @@ class ThemeRevealState extends State<ThemeReveal>
   final _boundaryKey = GlobalKey();
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 780),
+    duration: Duration(milliseconds: 780),
   );
 
   ui.Image? _snapshot;
@@ -185,7 +185,7 @@ class _RevealPainter extends CustomPainter {
     if (radius > 2 && radius < maxR - 2) {
       // Anneau lumineux sans flou (le flou coûtait cher à chaque frame) :
       // un trait large très transparent + un trait fin.
-      final glow = toDark ? const Color(0xFF7ACB8A) : const Color(0xFFFFFFFF);
+      final glow = toDark ? Color(0xFF7ACB8A) : Color(0xFFFFFFFF);
       final fade = math.sin(t * math.pi).clamp(0.0, 1.0);
       canvas.drawCircle(
         origin,

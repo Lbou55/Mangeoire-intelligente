@@ -1,3 +1,4 @@
+import '../../core/sa_strings.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
@@ -8,7 +9,7 @@ import '../../widgets/widgets.dart';
 import '../../widgets/loading.dart';
 
 class EleveurDetailScreen extends StatefulWidget {
-  const EleveurDetailScreen({super.key, required this.eleveurId});
+  EleveurDetailScreen({super.key, required this.eleveurId});
 
   final String eleveurId;
 
@@ -53,11 +54,13 @@ class _EleveurDetailScreenState extends State<EleveurDetailScreen> {
   Future<bool> _confirmDelete(String name) => showConfirmDialog(
         context,
         kind: ConfirmKind.delete,
-        title: 'Remove $name?',
-        message:
-            '$name will lose access to the app. This action cannot be undone.',
+          title: tr('Remove {name}?', {'name': name}),
+          message: tr(
+            '{name} will lose access to the app. This action cannot be undone.',
+            {'name': name},
+          ),
         detail: name,
-        confirmLabel: 'Remove',
+        confirmLabel: tr('Remove'),
       );
 
   Future<void> _deleteEleveur() async {
@@ -81,21 +84,21 @@ class _EleveurDetailScreenState extends State<EleveurDetailScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(_eleveur?.name ?? 'Farmer')),
+        appBar: AppBar(title: Text(_eleveur?.name ?? tr('Farmer'))),
         body: RefreshIndicator(
           onRefresh: _loadEleveur,
           child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+            physics: AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.fromLTRB(20, 4, 20, 32),
             children: [
               if (_isLoading && _eleveur == null)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(top: 60),
                   child: AppLoader(),
                 )
               else if (_errorMessage != null)
                 Padding(
-                  padding: const EdgeInsets.all(24),
+                  padding: EdgeInsets.all(24),
                   child: Column(
                     children: [
                       Text(
@@ -103,10 +106,10 @@ class _EleveurDetailScreenState extends State<EleveurDetailScreen> {
                         textAlign: TextAlign.center,
                         style: TextStyle(color: context.pal.warn),
                       ),
-                      const SizedBox(height: 12),
+                      SizedBox(height: 12),
                       OutlinedButton(
                         onPressed: _loadEleveur,
-                        child: const Text('Retry'),
+                        child: Text(tr('Retry')),
                       ),
                     ],
                   ),
@@ -115,20 +118,20 @@ class _EleveurDetailScreenState extends State<EleveurDetailScreen> {
                 Padding(
                   padding: EdgeInsets.all(24),
                   child: Text(
-                    'Farmer not found.',
+                    tr('Farmer not found.'),
                     textAlign: TextAlign.center,
                     style: TextStyle(color: context.pal.textGrey),
                   ),
                 )
               else ...[
                 AppCard(
-                  padding: const EdgeInsets.fromLTRB(20, 26, 20, 24),
+                  padding: EdgeInsets.fromLTRB(20, 26, 20, 24),
                   child: SizedBox(
                     width: double.infinity,
                     child: Column(
                       children: [
                         PersonAvatar(_eleveur!.name, size: 84),
-                        const SizedBox(height: 14),
+                        SizedBox(height: 14),
                         Text(
                           _eleveur!.name,
                           textAlign: TextAlign.center,
@@ -138,9 +141,11 @@ class _EleveurDetailScreenState extends State<EleveurDetailScreen> {
                             color: context.pal.textDark,
                           ),
                         ),
-                        const SizedBox(height: 10),
+                        SizedBox(height: 10),
                         Pill(
-                          'Member since ${_eleveur!.joinedDate}',
+                          tr('Member since {date}', {
+                            'date': _eleveur!.joinedDate,
+                          }),
                           context.pal.primary,
                           icon: Icons.event_outlined,
                         ),
@@ -148,7 +153,7 @@ class _EleveurDetailScreenState extends State<EleveurDetailScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 18),
+                SizedBox(height: 18),
                 FilledButton.icon(
                   style: FilledButton.styleFrom(
                     backgroundColor: context.pal.danger,
@@ -156,7 +161,7 @@ class _EleveurDetailScreenState extends State<EleveurDetailScreen> {
                   ),
                   onPressed: _isDeleting ? null : _deleteEleveur,
                   icon: _isDeleting
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 18,
                           height: 18,
                           child: CircularProgressIndicator(
@@ -164,8 +169,8 @@ class _EleveurDetailScreenState extends State<EleveurDetailScreen> {
                             color: Colors.white,
                           ),
                         )
-                      : const Icon(Icons.person_remove_outlined, size: 20),
-                  label: const Text('Remove farmer'),
+                      : Icon(Icons.person_remove_outlined, size: 20),
+                  label: Text(tr('Remove farmer')),
                 ),
               ],
             ],

@@ -1,3 +1,4 @@
+import '../core/sa_strings.dart';
 import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
@@ -32,7 +33,7 @@ Future<T?> showAppDialog<T>(
     showGeneralDialog<T>(
       context: context,
       barrierDismissible: true,
-      barrierLabel: 'Close',
+      barrierLabel: tr('Close'),
       barrierColor: Colors.black54,
       transitionDuration: Duration.zero,
       pageBuilder: (dialogContext, _, __) => builder(dialogContext),
@@ -46,7 +47,7 @@ Future<bool> showConfirmDialog(
   required String title,
   required String message,
   required String confirmLabel,
-  String cancelLabel = 'Cancel',
+  String? cancelLabel,
   String? detail,
 }) async {
   final result = await showAppDialog<bool>(
@@ -57,14 +58,14 @@ Future<bool> showConfirmDialog(
       message: message,
       detail: detail,
       confirmLabel: confirmLabel,
-      cancelLabel: cancelLabel,
+      cancelLabel: cancelLabel ?? tr('Cancel'),
     ),
   );
   return result ?? false;
 }
 
 class _ConfirmDialog extends StatelessWidget {
-  const _ConfirmDialog({
+  _ConfirmDialog({
     required this.kind,
     required this.title,
     required this.message,
@@ -85,15 +86,15 @@ class _ConfirmDialog extends StatelessWidget {
     final p = context.pal;
     final color = kind.color(p);
     final onColor = Theme.of(context).brightness == Brightness.dark && !kind.isDanger
-        ? const Color(0xFF07140D)
+        ? Color(0xFF07140D)
         : Colors.white;
     return Center(
       child: Material(
         color: Colors.transparent,
         child: Container(
-          constraints: const BoxConstraints(maxWidth: 360),
-          margin: const EdgeInsets.symmetric(horizontal: 28),
-          padding: const EdgeInsets.fromLTRB(22, 26, 22, 20),
+          constraints: BoxConstraints(maxWidth: 360),
+          margin: EdgeInsets.symmetric(horizontal: 28),
+          padding: EdgeInsets.fromLTRB(22, 26, 22, 20),
           decoration: BoxDecoration(
             color: p.surface,
             borderRadius: BorderRadius.circular(AppRadius.dialog),
@@ -102,7 +103,7 @@ class _ConfirmDialog extends StatelessWidget {
               BoxShadow(
                 color: color.withAlpha(40),
                 blurRadius: 30,
-                offset: const Offset(0, 12),
+                offset: Offset(0, 12),
               ),
             ],
           ),
@@ -118,7 +119,7 @@ class _ConfirmDialog extends StatelessWidget {
                   ),
                   child: Icon(kind.icon, size: 32, color: color),
                 ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
               Text(
                 title,
                 textAlign: TextAlign.center,
@@ -128,7 +129,7 @@ class _ConfirmDialog extends StatelessWidget {
                   color: p.textDark,
                 ),
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: 8),
               Text(
                 message,
                 textAlign: TextAlign.center,
@@ -139,10 +140,10 @@ class _ConfirmDialog extends StatelessWidget {
                 ),
               ),
               if (detail != null) ...[
-                const SizedBox(height: 12),
+                SizedBox(height: 12),
                 Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   decoration: BoxDecoration(
                     color: color.withAlpha(24),
                     borderRadius: BorderRadius.circular(AppRadius.chip),
@@ -158,25 +159,25 @@ class _ConfirmDialog extends StatelessWidget {
                   ),
                 ),
               ],
-              const SizedBox(height: 22),
+              SizedBox(height: 22),
               Row(
                 children: [
                   Expanded(
                     child: OutlinedButton(
                       style: OutlinedButton.styleFrom(
-                        minimumSize: const Size.fromHeight(48),
+                        minimumSize: Size.fromHeight(48),
                       ),
                       onPressed: () => Navigator.pop(context, false),
                       child: Text(cancelLabel),
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  SizedBox(width: 10),
                   Expanded(
                     child: FilledButton(
                       style: FilledButton.styleFrom(
                         backgroundColor: color,
                         foregroundColor: onColor,
-                        minimumSize: const Size.fromHeight(48),
+                        minimumSize: Size.fromHeight(48),
                       ),
                       onPressed: () => Navigator.pop(context, true),
                       child: FittedBox(
@@ -204,10 +205,10 @@ Future<void> confirmAndLogout(
   final ok = await showConfirmDialog(
     context,
     kind: ConfirmKind.logout,
-    title: 'Log out?',
+    title: tr('Log out?'),
     message:
-        'You will be signed out on this device and will need to sign in again.',
-    confirmLabel: 'Log out',
+        tr('You will be signed out on this device and will need to sign in again.'),
+    confirmLabel: tr('Log out'),
   );
   if (ok) await onLogout();
 }

@@ -19,7 +19,7 @@ class AppCard extends StatelessWidget {
 
   /// Dégradé de fond (remplace [color]).
   final Gradient? gradient;
-  const AppCard({
+  AppCard({
     super.key,
     required this.child,
     this.onTap,
@@ -47,7 +47,7 @@ class AppCard extends StatelessWidget {
                 BoxShadow(
                   color: context.pal.primary.withAlpha(26),
                   blurRadius: 18,
-                  offset: const Offset(0, 6),
+                  offset: Offset(0, 6),
                 ),
               ],
       ),
@@ -73,7 +73,7 @@ class AppCard extends StatelessWidget {
       ),
     );
     // Apparition douce : fondu + léger glissement vers le haut.
-    const base = 200;
+    final base = 200;
     final total = base + delayMs;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
@@ -89,14 +89,14 @@ class Pill extends StatelessWidget {
   final String text;
   final Color color;
   final IconData? icon;
-  const Pill(this.text, this.color, {super.key, this.icon});
+  Pill(this.text, this.color, {super.key, this.icon});
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(color: color.withAlpha(30), borderRadius: BorderRadius.circular(20)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          if (icon != null) ...[Icon(icon, size: 14, color: color), const SizedBox(width: 4)],
+          if (icon != null) ...[Icon(icon, size: 14, color: color), SizedBox(width: 4)],
           Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color)),
         ]),
       );
@@ -105,16 +105,16 @@ class Pill extends StatelessWidget {
 class SectionTitle extends StatelessWidget {
   final String text;
   final Widget? trailing;
-  const SectionTitle(this.text, {super.key, this.trailing});
+  SectionTitle(this.text, {super.key, this.trailing});
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(2, 24, 2, 10),
+        padding: EdgeInsets.fromLTRB(2, 24, 2, 10),
         child: Row(children: [
           Container(
             width: 4,
             height: 18,
-            margin: const EdgeInsets.only(right: 8),
+            margin: EdgeInsets.only(right: 8),
             decoration: BoxDecoration(
               color: context.pal.primary,
               borderRadius: BorderRadius.circular(2),
@@ -131,19 +131,19 @@ class SectionTitle extends StatelessWidget {
 /// Fiche de données : une ligne = icône, libellé, valeur.
 class DataSheet extends StatelessWidget {
   final List<(IconData, String, String)> rows;
-  const DataSheet(this.rows, {super.key});
+  DataSheet(this.rows, {super.key});
 
   @override
   Widget build(BuildContext context) => AppCard(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 2),
         child: Column(children: [
           for (var i = 0; i < rows.length; i++) ...[
             if (i > 0) Divider(height: 1, color: context.pal.line),
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 13),
+              padding: EdgeInsets.symmetric(vertical: 13),
               child: Row(children: [
                 Icon(rows[i].$1, size: 18, color: context.pal.textGrey),
-                const SizedBox(width: 10),
+                SizedBox(width: 10),
                 Expanded(flex: 5, child: Text(rows[i].$2, style: TextStyle(fontSize: 14, color: context.pal.textGrey))),
                 Expanded(
                     flex: 6,
@@ -171,7 +171,7 @@ class KpiTile extends StatelessWidget {
 
   /// Icône personnalisée (ex. tête de vache) à la place de [icon].
   final Widget? iconWidget;
-  const KpiTile(
+  KpiTile(
     this.icon,
     this.value,
     this.label, {
@@ -209,7 +209,7 @@ class KpiTile extends StatelessWidget {
         ? Text(value, maxLines: 1, style: valueStyle)
         : TweenAnimationBuilder<double>(
             tween: Tween(begin: 0, end: n.toDouble()),
-            duration: const Duration(milliseconds: 400),
+            duration: Duration(milliseconds: 400),
             curve: Curves.easeOut,
             builder: (context, v, _) =>
                 Text('${v.round()}', maxLines: 1, style: valueStyle),
@@ -244,7 +244,7 @@ class KpiTile extends StatelessWidget {
 class CowAvatar extends StatelessWidget {
   final Cow cow;
   final double size;
-  const CowAvatar(this.cow, {super.key, this.size = 48});
+  CowAvatar(this.cow, {super.key, this.size = 48});
 
   @override
   Widget build(BuildContext context) => Container(
@@ -270,7 +270,7 @@ class PersonAvatar extends StatelessWidget {
   final String name;
   final double size;
   final bool dim;
-  const PersonAvatar(this.name, {super.key, this.size = 46, this.dim = false});
+  PersonAvatar(this.name, {super.key, this.size = 46, this.dim = false});
 
   @override
   Widget build(BuildContext context) => Container(
@@ -295,7 +295,7 @@ class PersonAvatar extends StatelessWidget {
 
 class DonutChart extends StatelessWidget {
   final List<int> counts;
-  const DonutChart(this.counts, {super.key});
+  DonutChart(this.counts, {super.key});
 
   @override
   Widget build(BuildContext context) => SizedBox(

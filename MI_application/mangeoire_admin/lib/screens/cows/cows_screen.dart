@@ -1,3 +1,4 @@
+import '../../core/sa_strings.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/strings.dart';
@@ -13,7 +14,7 @@ import '../../widgets/loading.dart';
 final cowsFilter = ValueNotifier<Appetite?>(null);
 
 class CowRow extends StatelessWidget {
-  const CowRow(
+  CowRow(
     this.cow, {
     super.key,
     this.summary,
@@ -54,11 +55,11 @@ class CowRow extends StatelessWidget {
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+            padding: EdgeInsets.fromLTRB(14, 14, 14, 12),
             child: Row(
               children: [
                 CowAvatar(cow, size: 52),
-                const SizedBox(width: 12),
+                SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -73,7 +74,7 @@ class CowRow extends StatelessWidget {
                           color: p.textDark,
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      SizedBox(height: 2),
                       Text(
                         cow.breed,
                         maxLines: 1,
@@ -83,7 +84,7 @@ class CowRow extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: 8),
                 if (appetite != null)
                   Pill(appetite.label, appetite.color,
                       icon: _trendIcon(appetite))
@@ -93,7 +94,7 @@ class CowRow extends StatelessWidget {
             ),
           ),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
               color: appetite == null ? null : tint.withAlpha(20),
               border: appetite == null
@@ -125,7 +126,7 @@ class CowRow extends StatelessWidget {
 }
 
 class _InfoChip extends StatelessWidget {
-  const _InfoChip(this.icon, this.text);
+  _InfoChip(this.icon, this.text);
 
   final IconData icon;
   final String text;
@@ -134,7 +135,7 @@ class _InfoChip extends StatelessWidget {
   Widget build(BuildContext context) => Row(
         children: [
           Icon(icon, size: 15, color: context.pal.textGrey),
-          const SizedBox(width: 5),
+          SizedBox(width: 5),
           Expanded(
             child: FittedBox(
               fit: BoxFit.scaleDown,
@@ -155,14 +156,14 @@ class _InfoChip extends StatelessWidget {
 }
 
 class _CowEntry {
-  const _CowEntry(this.cow, this.appetite);
+  _CowEntry(this.cow, this.appetite);
 
   final Cow cow;
   final Appetite? appetite;
 }
 
 class CowsScreen extends StatefulWidget {
-  const CowsScreen({super.key});
+  CowsScreen({super.key});
 
   @override
   State<CowsScreen> createState() => _CowsScreenState();
@@ -247,7 +248,7 @@ class _CowsScreenState extends State<CowsScreen> {
   Future<void> _openForm() async {
     final saved = await Navigator.push<bool>(
       context,
-      MaterialPageRoute(builder: (_) => const CowFormScreen()),
+      MaterialPageRoute(builder: (_) => CowFormScreen()),
     );
     if (saved == true) await _refresh();
   }
@@ -255,7 +256,7 @@ class _CowsScreenState extends State<CowsScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
-          title: const Text(AppStrings.cowsTitle),
+          title: Text(AppStrings.cowsTitle),
         ),
         body: ValueListenableBuilder<Appetite?>(
           valueListenable: cowsFilter,
@@ -264,59 +265,59 @@ class _CowsScreenState extends State<CowsScreen> {
             return RefreshIndicator(
               onRefresh: _refresh,
               child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+                physics: AlwaysScrollableScrollPhysics(),
+                padding: EdgeInsets.fromLTRB(20, 4, 20, 24),
                 children: [
                   TextField(
                     controller: _searchController,
                     onChanged: (value) => setState(() => _query = value),
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       hintText: AppStrings.cowSearchHint,
                       prefixIcon: Icon(Icons.search),
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: 12),
                   Row(
                     children: [
                       OutlinedButton.icon(
                         style: OutlinedButton.styleFrom(
-                          minimumSize: const Size(0, 44),
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          minimumSize: Size(0, 44),
+                          padding: EdgeInsets.symmetric(horizontal: 16),
                         ),
                         onPressed: () => _showFilters(appetiteFilter),
-                        icon: const Icon(Icons.tune_rounded),
+                        icon: Icon(Icons.tune_rounded),
                         label: Text(
                             _typeFilter == null && appetiteFilter == null
-                                ? 'Filters'
-                                : 'Filters applied'),
+                                ? tr('Filters')
+                                : tr('Filters applied')),
                       ),
-                      const Spacer(),
+                      Spacer(),
                       FilledButton.icon(
                         style: FilledButton.styleFrom(
-                          minimumSize: const Size(0, 44),
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          minimumSize: Size(0, 44),
+                          padding: EdgeInsets.symmetric(horizontal: 16),
                         ),
                         onPressed: _openForm,
-                        icon: const Icon(Icons.add_rounded, size: 20),
-                        label: const Text(AppStrings.addCow),
+                        icon: Icon(Icons.add_rounded, size: 20),
+                        label: Text(AppStrings.addCow),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 14),
+                  SizedBox(height: 14),
                   if (_loading)
-                    const SkeletonList()
+                    SkeletonList()
                   else if (_error != null)
                     _MessageState(
                       message: _error!,
                       action: TextButton(
                         onPressed: () => _refresh(),
-                        child: const Text(AppStrings.retry),
+                        child: Text(AppStrings.retry),
                       ),
                     )
                   else if (_entries.isEmpty)
-                    const _MessageState(message: AppStrings.cowEmpty)
+                    _MessageState(message: AppStrings.cowEmpty)
                   else if (entries.isEmpty)
-                    const _MessageState(message: AppStrings.cowNoResults)
+                    _MessageState(message: AppStrings.cowNoResults)
                   else
                     for (var i = 0; i < entries.length; i++) ...[
                       CowRow(
@@ -325,7 +326,7 @@ class _CowsScreenState extends State<CowsScreen> {
                         delayMs: (i < 8 ? i : 8) * 45,
                         onChanged: () => _refresh(),
                       ),
-                      const SizedBox(height: 12),
+                      SizedBox(height: 12),
                     ],
                 ],
               ),
@@ -341,18 +342,18 @@ class _CowsScreenState extends State<CowsScreen> {
       showDragHandle: true,
       builder: (sheetContext) => StatefulBuilder(
           builder: (context, refreshSheet) => Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 30),
+                padding: EdgeInsets.fromLTRB(20, 8, 20, 30),
                 child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Filter cows',
+                      Text(tr('Filter cows'),
                           style: Theme.of(context).textTheme.titleLarge),
-                      const SizedBox(height: 14),
-                      const Text('Type'),
+                      SizedBox(height: 14),
+                      Text(tr('Type')),
                       Wrap(spacing: 8, children: [
                         ChoiceChip(
-                            label: const Text('All types'),
+                            label: Text(tr('All types')),
                             selected: _typeFilter == null,
                             onSelected: (_) {
                               setState(() => _typeFilter = null);
@@ -367,11 +368,11 @@ class _CowsScreenState extends State<CowsScreen> {
                                 refreshSheet(() {});
                               }),
                       ]),
-                      const SizedBox(height: 8),
-                      const Text('Appetite'),
+                      SizedBox(height: 8),
+                      Text(tr('Appetite')),
                       Wrap(spacing: 8, children: [
                         ChoiceChip(
-                            label: const Text('All'),
+                            label: Text(tr('All')),
                             selected: selectedAppetite == null,
                             onSelected: (_) {
                               selectedAppetite = null;
@@ -388,10 +389,10 @@ class _CowsScreenState extends State<CowsScreen> {
                                 refreshSheet(() {});
                               }),
                       ]),
-                      const SizedBox(height: 12),
+                      SizedBox(height: 12),
                       FilledButton(
                           onPressed: () => Navigator.pop(sheetContext),
-                          child: const Text('Done')),
+                          child: Text(tr('Done'))),
                     ]),
               )),
     );
@@ -399,14 +400,14 @@ class _CowsScreenState extends State<CowsScreen> {
 }
 
 class _MessageState extends StatelessWidget {
-  const _MessageState({required this.message, this.action});
+  _MessageState({required this.message, this.action});
 
   final String message;
   final Widget? action;
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.all(32),
+        padding: EdgeInsets.all(32),
         child: Column(
           children: [
             Text(

@@ -6,7 +6,7 @@ import '../../services/api_client.dart';
 import '../../widgets/widgets.dart';
 
 class RequestScreen extends StatefulWidget {
-  const RequestScreen({super.key});
+  RequestScreen({super.key});
 
   @override
   State<RequestScreen> createState() => _RequestScreenState();
@@ -63,7 +63,7 @@ class _RequestScreenState extends State<RequestScreen> {
         },
       );
       if (response['id'] == null || response['status'] is! String) {
-        throw const ApiException(
+        throw ApiException(
           statusCode: 201,
           message: AppStrings.invalidResponse,
         );
@@ -85,7 +85,7 @@ class _RequestScreenState extends State<RequestScreen> {
   Widget _confirmation() => SafeArea(
         child: Center(
           child: Padding(
-            padding: const EdgeInsets.all(24),
+            padding: EdgeInsets.all(24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -94,7 +94,7 @@ class _RequestScreenState extends State<RequestScreen> {
                   size: 72,
                   color: context.pal.accent,
                 ),
-                const SizedBox(height: 20),
+                SizedBox(height: 20),
                 Text(
                   AppStrings.requestSentConfirmation,
                   textAlign: TextAlign.center,
@@ -104,10 +104,10 @@ class _RequestScreenState extends State<RequestScreen> {
                     color: context.pal.textDark,
                   ),
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: 24),
                 FilledButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text(AppStrings.backToLogin),
+                  child: Text(AppStrings.backToLogin),
                 ),
               ],
             ),
@@ -123,7 +123,7 @@ class _RequestScreenState extends State<RequestScreen> {
                 child: Form(
                   key: _formKey,
                   child: ListView(
-                    padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
+                    padding: EdgeInsets.fromLTRB(20, 24, 20, 28),
                     children: [
                       Container(
                         width: 56,
@@ -132,13 +132,13 @@ class _RequestScreenState extends State<RequestScreen> {
                           color: context.pal.primary,
                           borderRadius: BorderRadius.circular(16),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.agriculture_rounded,
                           color: Colors.white,
                           size: 30,
                         ),
                       ),
-                      const SizedBox(height: 18),
+                      SizedBox(height: 18),
                       Text(
                         AppStrings.requestAccess,
                         style: TextStyle(
@@ -147,7 +147,7 @@ class _RequestScreenState extends State<RequestScreen> {
                           color: context.pal.textDark,
                         ),
                       ),
-                      const SizedBox(height: 6),
+                      SizedBox(height: 6),
                       Text(
                         AppStrings.requestAccessDescription,
                         style: TextStyle(
@@ -156,7 +156,7 @@ class _RequestScreenState extends State<RequestScreen> {
                           color: context.pal.textGrey,
                         ),
                       ),
-                      const SizedBox(height: 24),
+                      SizedBox(height: 24),
                       AppCard(
                         child: Column(
                           children: [
@@ -168,46 +168,46 @@ class _RequestScreenState extends State<RequestScreen> {
                                   value == null || value.trim().isEmpty
                                       ? AppStrings.requestNameRequired
                                       : null,
-                              decoration: const InputDecoration(
+                              decoration: InputDecoration(
                                 labelText: AppStrings.requestNameLabel,
                                 prefixIcon: Icon(Icons.person_outline),
                               ),
                             ),
-                            const SizedBox(height: 12),
+                            SizedBox(height: 12),
                             TextFormField(
                               controller: _emailController,
                               keyboardType: TextInputType.emailAddress,
                               textInputAction: TextInputAction.next,
                               validator: _validateEmail,
-                              decoration: const InputDecoration(
+                              decoration: InputDecoration(
                                 labelText: AppStrings.emailLabel,
                                 prefixIcon: Icon(Icons.mail_outline),
                               ),
                             ),
-                            const SizedBox(height: 12),
+                            SizedBox(height: 12),
                             TextFormField(
                               controller: _phoneController,
                               keyboardType: TextInputType.phone,
                               textInputAction: TextInputAction.next,
-                              decoration: const InputDecoration(
+                              decoration: InputDecoration(
                                 labelText: AppStrings.requestPhoneLabel,
                                 prefixIcon: Icon(Icons.phone_outlined),
                               ),
                             ),
-                            const SizedBox(height: 12),
+                            SizedBox(height: 12),
                             TextFormField(
                               controller: _messageController,
                               minLines: 2,
                               maxLines: 4,
                               textInputAction: TextInputAction.newline,
-                              decoration: const InputDecoration(
+                              decoration: InputDecoration(
                                 labelText: AppStrings.requestMessageLabel,
                                 prefixIcon: Icon(Icons.message_outlined),
                                 alignLabelWithHint: true,
                               ),
                             ),
                             if (_errorMessage != null) ...[
-                              const SizedBox(height: 14),
+                              SizedBox(height: 14),
                               Align(
                                 alignment: Alignment.centerLeft,
                                 child: Text(
@@ -216,11 +216,11 @@ class _RequestScreenState extends State<RequestScreen> {
                                 ),
                               ),
                             ],
-                            const SizedBox(height: 18),
+                            SizedBox(height: 18),
                             FilledButton.icon(
                               onPressed: _isLoading ? null : _submit,
                               icon: _isLoading
-                                  ? const SizedBox(
+                                  ? SizedBox(
                                       width: 18,
                                       height: 18,
                                       child: CircularProgressIndicator(
@@ -228,7 +228,7 @@ class _RequestScreenState extends State<RequestScreen> {
                                         color: Colors.white,
                                       ),
                                     )
-                                  : const Icon(Icons.send_rounded, size: 20),
+                                  : Icon(Icons.send_rounded, size: 20),
                               label: Text(
                                 _isLoading
                                     ? AppStrings.requestSending

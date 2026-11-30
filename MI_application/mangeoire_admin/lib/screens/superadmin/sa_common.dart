@@ -12,7 +12,7 @@ import '../../widgets/app_dialog.dart';
 
 /// Reconstruit son contenu quand la langue change.
 class SaLocalized extends StatelessWidget {
-  const SaLocalized({super.key, required this.builder});
+  SaLocalized({super.key, required this.builder});
 
   final WidgetBuilder builder;
 
@@ -41,7 +41,7 @@ PreferredSizeWidget saAppBar(
             ),
             child: CowHeadIcon(size: 22, color: context.onPrimary),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: 12),
           Flexible(
             child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
@@ -60,7 +60,7 @@ PreferredSizeWidget saAppBar(
             onPressed: () => ThemeReveal.toggle(buttonContext),
           ),
         ),
-        const SizedBox(width: 6),
+        SizedBox(width: 6),
       ],
     );
 
@@ -95,7 +95,7 @@ String saRandomPassword([int length = 12]) {
 
 /// Écran vide / erreur centré avec une icône ronde (comme « Aucune demande »).
 class SaEmptyState extends StatelessWidget {
-  const SaEmptyState({
+  SaEmptyState({
     super.key,
     required this.icon,
     required this.message,
@@ -112,7 +112,7 @@ class SaEmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.pal;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 70, 24, 24),
+      padding: EdgeInsets.fromLTRB(24, 70, 24, 24),
       child: Column(
         children: [
           Container(
@@ -124,7 +124,7 @@ class SaEmptyState extends StatelessWidget {
             ),
             child: Icon(icon, size: 46, color: isError ? p.danger : p.primary),
           ),
-          const SizedBox(height: 20),
+          SizedBox(height: 20),
           Text(
             message,
             textAlign: TextAlign.center,
@@ -135,10 +135,10 @@ class SaEmptyState extends StatelessWidget {
             ),
           ),
           if (onRetry != null) ...[
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
             OutlinedButton(
               style: OutlinedButton.styleFrom(
-                minimumSize: const Size(160, 46),
+                minimumSize: Size(160, 46),
               ),
               onPressed: onRetry,
               child: Text(saT('retry')),
@@ -158,7 +158,7 @@ Future<int?> saPickMonths(BuildContext context, {required String title}) =>
         final p = sheetContext.pal;
         return SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            padding: EdgeInsets.fromLTRB(20, 0, 20, 20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -171,15 +171,15 @@ Future<int?> saPickMonths(BuildContext context, {required String title}) =>
                     color: p.textDark,
                   ),
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: 16),
                 Wrap(
                   spacing: 10,
                   runSpacing: 10,
                   children: [
-                    for (final months in const [1, 3, 6, 12])
+                    for (final months in [1, 3, 6, 12])
                       ActionChip(
                         label: Padding(
-                          padding: const EdgeInsets.symmetric(
+                          padding: EdgeInsets.symmetric(
                             horizontal: 10,
                             vertical: 8,
                           ),
@@ -187,7 +187,7 @@ Future<int?> saPickMonths(BuildContext context, {required String title}) =>
                             months == 1
                                 ? saT('one_month')
                                 : saT('n_months', {'n': '$months'}),
-                            style: const TextStyle(fontWeight: FontWeight.w700),
+                            style: TextStyle(fontWeight: FontWeight.w700),
                           ),
                         ),
                         onPressed: () => Navigator.pop(sheetContext, months),
@@ -217,9 +217,9 @@ Future<void> saShowSecretDialog(
           child: Material(
             color: Colors.transparent,
             child: Container(
-              constraints: const BoxConstraints(maxWidth: 380),
-              margin: const EdgeInsets.symmetric(horizontal: 24),
-              padding: const EdgeInsets.fromLTRB(22, 24, 22, 18),
+              constraints: BoxConstraints(maxWidth: 380),
+              margin: EdgeInsets.symmetric(horizontal: 24),
+              padding: EdgeInsets.fromLTRB(22, 24, 22, 18),
               decoration: BoxDecoration(
                 color: p.surface,
                 borderRadius: BorderRadius.circular(AppRadius.dialog),
@@ -237,7 +237,7 @@ Future<void> saShowSecretDialog(
                     ),
                     child: Icon(Icons.key_rounded, size: 28, color: p.primary),
                   ),
-                  const SizedBox(height: 14),
+                  SizedBox(height: 14),
                   Text(
                     title,
                     textAlign: TextAlign.center,
@@ -247,16 +247,16 @@ Future<void> saShowSecretDialog(
                       color: p.textDark,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 8),
                   Text(
                     message,
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 13.5, height: 1.5, color: p.textGrey),
                   ),
-                  const SizedBox(height: 14),
+                  SizedBox(height: 14),
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.all(12),
+                    padding: EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: p.primarySoft,
                       borderRadius: BorderRadius.circular(AppRadius.chip),
@@ -273,22 +273,22 @@ Future<void> saShowSecretDialog(
                     ),
                   ),
                   if (hint != null) ...[
-                    const SizedBox(height: 10),
+                    SizedBox(height: 10),
                     Text(
                       hint,
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 12, color: p.warn),
                     ),
                   ],
-                  const SizedBox(height: 18),
+                  SizedBox(height: 18),
                   Row(
                     children: [
                       Expanded(
                         child: OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(
-                            minimumSize: const Size.fromHeight(46),
+                            minimumSize: Size.fromHeight(46),
                           ),
-                          icon: const Icon(Icons.copy_rounded, size: 18),
+                          icon: Icon(Icons.copy_rounded, size: 18),
                           label: Text(saT('copy')),
                           onPressed: () async {
                             await Clipboard.setData(ClipboardData(text: secret));
@@ -298,11 +298,11 @@ Future<void> saShowSecretDialog(
                           },
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      SizedBox(width: 10),
                       Expanded(
                         child: FilledButton(
                           style: FilledButton.styleFrom(
-                            minimumSize: const Size.fromHeight(46),
+                            minimumSize: Size.fromHeight(46),
                           ),
                           onPressed: () => Navigator.pop(dialogContext),
                           child: Text(saT('close')),

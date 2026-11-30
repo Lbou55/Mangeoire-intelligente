@@ -6,11 +6,12 @@ import 'sa_admins_screen.dart';
 import 'sa_common.dart';
 import 'sa_profile_screen.dart';
 import 'sa_renewals_screen.dart';
+import 'sa_stats_screen.dart';
 
-/// Coque du super administrateur : Admins / Renouvellements / Profil.
+/// Coque du super administrateur : Admins / Renouvellements / Stats / Profil.
 /// Même barre flottante que l'app administrateur.
 class SuperShell extends StatefulWidget {
-  const SuperShell({super.key, required this.onLogout});
+  SuperShell({super.key, required this.onLogout});
 
   final Future<void> Function() onLogout;
 
@@ -21,12 +22,18 @@ class SuperShell extends StatefulWidget {
 class _SuperShellState extends State<SuperShell> {
   int _selectedIndex = 0;
 
-  static const _icons = [
+  static final _icons = [
     (Icons.groups_outlined, Icons.groups_rounded),
     (Icons.calendar_month_outlined, Icons.calendar_month_rounded),
+    (Icons.insights_outlined, Icons.insights_rounded),
     (Icons.person_outline_rounded, Icons.person_rounded),
   ];
-  static const _labels = ['nav_admins', 'nav_renewals', 'nav_profile'];
+  static const _labels = [
+    'nav_admins',
+    'nav_renewals',
+    'nav_stats',
+    'nav_profile',
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -36,14 +43,15 @@ class _SuperShellState extends State<SuperShell> {
         index: _selectedIndex,
         children: [
           SaAdminsScreen(onLogout: widget.onLogout),
-          const SaRenewalsScreen(),
-          const SaProfileScreen(),
+          SaRenewalsScreen(),
+          SaStatsScreen(),
+          SaProfileScreen(),
         ],
       ),
       bottomNavigationBar: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+          padding: EdgeInsets.fromLTRB(14, 0, 14, 10),
           child: Container(
             decoration: BoxDecoration(
               color: context.pal.navBg,
@@ -52,14 +60,14 @@ class _SuperShellState extends State<SuperShell> {
                 BoxShadow(
                   color: Colors.black.withAlpha(isDark ? 90 : 40),
                   blurRadius: 18,
-                  offset: const Offset(0, 6),
+                  offset: Offset(0, 6),
                 ),
               ],
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(28),
               child: Padding(
-                padding: const EdgeInsets.all(6),
+                padding: EdgeInsets.all(6),
                 child: SaLocalized(
                   builder: (context) => Row(
                     children: [
@@ -84,7 +92,7 @@ class _SuperShellState extends State<SuperShell> {
 }
 
 class _NavItem extends StatelessWidget {
-  const _NavItem({
+  _NavItem({
     required this.icon,
     required this.selectedIcon,
     required this.label,
@@ -101,7 +109,7 @@ class _NavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final fg = selected ? Colors.white : const Color(0xFFA7BFB0);
+    final fg = selected ? Colors.white : Color(0xFFA7BFB0);
     return Expanded(
       flex: selected ? 5 : 2,
       child: Semantics(
@@ -113,13 +121,13 @@ class _NavItem extends StatelessWidget {
           onTap: onTap,
           child: Container(
             height: 48,
-            margin: const EdgeInsets.symmetric(horizontal: 2),
-            padding: const EdgeInsets.symmetric(horizontal: 6),
+            margin: EdgeInsets.symmetric(horizontal: 2),
+            padding: EdgeInsets.symmetric(horizontal: 6),
             decoration: BoxDecoration(
               gradient: selected
                   ? LinearGradient(
                       colors: isDark
-                          ? const [Color(0xFF2F8F5B), Color(0xFF4DB57A)]
+                          ? [Color(0xFF2F8F5B), Color(0xFF4DB57A)]
                           : [context.pal.primary, context.pal.accent],
                     )
                   : null,
@@ -130,7 +138,7 @@ class _NavItem extends StatelessWidget {
               children: [
                 Icon(selected ? selectedIcon : icon, size: 22, color: fg),
                 if (selected) ...[
-                  const SizedBox(width: 6),
+                  SizedBox(width: 6),
                   Flexible(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
@@ -138,7 +146,7 @@ class _NavItem extends StatelessWidget {
                         label,
                         maxLines: 1,
                         softWrap: false,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: Colors.white,
                           fontSize: 13,
                           fontWeight: FontWeight.w600,

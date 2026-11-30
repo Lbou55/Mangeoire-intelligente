@@ -4,13 +4,14 @@ import '../../core/sa_strings.dart';
 import '../../core/theme.dart';
 import '../../services/api_client.dart';
 import '../../services/superadmin_service.dart';
+import '../../widgets/plan_picker.dart';
 import '../../widgets/widgets.dart';
 import 'sa_common.dart';
 
 /// Formulaire « Ajouter un admin » : le serveur crée le compte en attente et
 /// envoie le lien d'activation par e-mail.
 class SaAddAdminScreen extends StatefulWidget {
-  const SaAddAdminScreen({super.key});
+  SaAddAdminScreen({super.key});
 
   @override
   State<SaAddAdminScreen> createState() => _SaAddAdminScreenState();
@@ -25,6 +26,7 @@ class _SaAddAdminScreenState extends State<SaAddAdminScreen> {
 
   bool _obscure = false;
   bool _loading = false;
+  String _planCode = 'basic';
   String? _error;
 
   @override
@@ -62,6 +64,7 @@ class _SaAddAdminScreenState extends State<SaAddAdminScreen> {
         email: email,
         phone: _phone.text.trim(),
         password: _password.text,
+        planCode: _planCode,
       );
       if (!mounted) return;
       final url = result['accept_url'];
@@ -95,13 +98,13 @@ class _SaAddAdminScreenState extends State<SaAddAdminScreen> {
       appBar: AppBar(title: Text(saT('new_admin'))),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+          padding: EdgeInsets.fromLTRB(20, 4, 20, 28),
           children: [
             Text(
               saT('new_admin_hint'),
               style: TextStyle(fontSize: 13, height: 1.5, color: p.textGrey),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
             AppCard(
               child: Form(
                 key: _formKey,
@@ -114,10 +117,10 @@ class _SaAddAdminScreenState extends State<SaAddAdminScreen> {
                       validator: _validateName,
                       decoration: InputDecoration(
                         labelText: saT('f_name'),
-                        prefixIcon: const Icon(Icons.person_outline),
+                        prefixIcon: Icon(Icons.person_outline),
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    SizedBox(height: 12),
                     TextFormField(
                       controller: _email,
                       keyboardType: TextInputType.emailAddress,
@@ -126,10 +129,10 @@ class _SaAddAdminScreenState extends State<SaAddAdminScreen> {
                       validator: _validateEmail,
                       decoration: InputDecoration(
                         labelText: saT('f_email'),
-                        prefixIcon: const Icon(Icons.mail_outline),
+                        prefixIcon: Icon(Icons.mail_outline),
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    SizedBox(height: 12),
                     TextFormField(
                       controller: _phone,
                       keyboardType: TextInputType.phone,
@@ -137,10 +140,10 @@ class _SaAddAdminScreenState extends State<SaAddAdminScreen> {
                       textInputAction: TextInputAction.next,
                       decoration: InputDecoration(
                         labelText: saT('f_phone'),
-                        prefixIcon: const Icon(Icons.phone_outlined),
+                        prefixIcon: Icon(Icons.phone_outlined),
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    SizedBox(height: 12),
                     TextFormField(
                       controller: _password,
                       obscureText: _obscure,
@@ -150,13 +153,13 @@ class _SaAddAdminScreenState extends State<SaAddAdminScreen> {
                       onFieldSubmitted: (_) => _submit(),
                       decoration: InputDecoration(
                         labelText: saT('f_password'),
-                        prefixIcon: const Icon(Icons.lock_outline),
+                        prefixIcon: Icon(Icons.lock_outline),
                         suffixIcon: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             IconButton(
                               tooltip: saT('generate'),
-                              icon: const Icon(Icons.casino_outlined),
+                              icon: Icon(Icons.casino_outlined),
                               onPressed: () => setState(() {
                                 _password.text = saRandomPassword();
                               }),
@@ -174,14 +177,19 @@ class _SaAddAdminScreenState extends State<SaAddAdminScreen> {
                         ),
                       ),
                     ),
+                    SizedBox(height: 12),
+                    PlanField(
+                      initialCode: _planCode,
+                      onChanged: (code) => setState(() => _planCode = code),
+                    ),
                     if (_error != null) ...[
-                      const SizedBox(height: 14),
+                      SizedBox(height: 14),
                       Align(
                         alignment: AlignmentDirectional.centerStart,
                         child: Text(_error!, style: TextStyle(color: p.warn)),
                       ),
                     ],
-                    const SizedBox(height: 18),
+                    SizedBox(height: 18),
                     FilledButton.icon(
                       onPressed: _loading ? null : _submit,
                       icon: _loading
@@ -193,7 +201,7 @@ class _SaAddAdminScreenState extends State<SaAddAdminScreen> {
                                 color: context.onPrimary,
                               ),
                             )
-                          : const Icon(Icons.person_add_alt_1_rounded, size: 20),
+                          : Icon(Icons.person_add_alt_1_rounded, size: 20),
                       label: Text(
                         _loading ? saT('creating') : saT('create_admin'),
                       ),

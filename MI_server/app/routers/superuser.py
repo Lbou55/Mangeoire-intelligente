@@ -153,6 +153,7 @@ async def revenue_stats(
         "expected_monthly_revenue": await sum_admin_plan_prices(False),
         "lost_revenue": await sum_admin_plan_prices(True),
         "payments_count": revenue_rows[0]["count"] if revenue_rows else 0,
+        "subscriptions_count": revenue_rows[0]["count"] if revenue_rows else 0,
         "by_month": by_month,
         "by_plan": by_plan,
     }

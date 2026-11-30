@@ -1,3 +1,4 @@
+import '../../core/sa_strings.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/strings.dart';
@@ -7,7 +8,7 @@ import '../../services/session.dart';
 import '../../widgets/app_dialog.dart';
 
 class SubscriptionExpiredScreen extends StatefulWidget {
-  const SubscriptionExpiredScreen({
+  SubscriptionExpiredScreen({
     super.key,
     required this.onLogout,
     required this.onAuthError,
@@ -72,10 +73,10 @@ class _SubscriptionExpiredScreenState extends State<SubscriptionExpiredScreen> {
     final ok = await showConfirmDialog(
       context,
       kind: ConfirmKind.send,
-      title: 'Send renewal request?',
+      title: tr('Send renewal request?'),
       message:
-          'Your request, with the message above, will be sent to the administrator so they can renew your subscription.',
-      confirmLabel: 'Send request',
+          tr('Your request, with the message above, will be sent to the administrator so they can renew your subscription.'),
+      confirmLabel: tr('Send request'),
     );
     if (!ok || !mounted) return;
     setState(() {
@@ -88,7 +89,7 @@ class _SubscriptionExpiredScreenState extends State<SubscriptionExpiredScreen> {
     try {
       await ApiClient.instance.post<Map<String, dynamic>>(
         '/subscription/requests',
-        body: message.isEmpty ? const {} : {'note': message},
+        body: message.isEmpty ? {} : {'note': message},
         handleAuthErrors: false,
       );
       if (mounted) {
@@ -154,10 +155,10 @@ class _SubscriptionExpiredScreenState extends State<SubscriptionExpiredScreen> {
   Widget build(BuildContext context) => PopScope<void>(
         canPop: false,
         child: Scaffold(
-          appBar: AppBar(title: const Text(AppStrings.subscriptionExpired)),
+          appBar: AppBar(title: Text(AppStrings.subscriptionExpired)),
           body: SafeArea(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+              padding: EdgeInsets.fromLTRB(20, 4, 20, 28),
               children: [
                 Text(
                   '${AppStrings.renewalExpiryLabel}: ${_isLoading ? AppStrings.loading : _expirationText()}',
@@ -166,43 +167,43 @@ class _SubscriptionExpiredScreenState extends State<SubscriptionExpiredScreen> {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(height: 18),
+                SizedBox(height: 18),
                 Text(
-                  'Write a short note for the administrator (for example why you want to renew). It is sent together with your renewal request.',
+                  tr('Write a short note for the administrator (for example why you want to renew). It is sent together with your renewal request.'),
                   style: TextStyle(
                     fontSize: 12.5,
                     height: 1.45,
                     color: context.pal.textGrey,
                   ),
                 ),
-                const SizedBox(height: 10),
+                SizedBox(height: 10),
                 TextField(
                   controller: _messageController,
                   minLines: 2,
                   maxLines: 4,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: AppStrings.renewalMessageLabel,
                   ),
                 ),
                 if (_errorMessage != null) ...[
-                  const SizedBox(height: 14),
+                  SizedBox(height: 14),
                   Text(
                     _errorMessage!,
                     style: TextStyle(color: context.pal.warn),
                   ),
                 ],
                 if (_successMessage != null) ...[
-                  const SizedBox(height: 14),
+                  SizedBox(height: 14),
                   Text(
                     _successMessage!,
                     style: TextStyle(color: context.pal.accent),
                   ),
                 ],
-                const SizedBox(height: 18),
+                SizedBox(height: 18),
                 FilledButton(
                   onPressed: _isRequestingRenewal ? null : _requestRenewal,
                   child: _isRequestingRenewal
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 20,
                           height: 20,
                           child: CircularProgressIndicator(
@@ -210,25 +211,25 @@ class _SubscriptionExpiredScreenState extends State<SubscriptionExpiredScreen> {
                             color: Colors.white,
                           ),
                         )
-                      : const Text(AppStrings.requestRenewal),
+                      : Text(AppStrings.requestRenewal),
                 ),
-                const SizedBox(height: 10),
+                SizedBox(height: 10),
                 OutlinedButton(
                   onPressed: _isCheckingAgain ? null : _checkAgain,
                   child: _isCheckingAgain
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 20,
                           height: 20,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text(AppStrings.checkAgain),
+                      : Text(AppStrings.checkAgain),
                 ),
-                const SizedBox(height: 10),
+                SizedBox(height: 10),
                 TextButton.icon(
                   style: TextButton.styleFrom(foregroundColor: context.pal.danger),
                   onPressed: () => confirmAndLogout(context, widget.onLogout),
-                  icon: const Icon(Icons.logout_rounded),
-                  label: const Text(AppStrings.logout),
+                  icon: Icon(Icons.logout_rounded),
+                  label: Text(AppStrings.logout),
                 ),
               ],
             ),

@@ -12,7 +12,7 @@ import 'package:smart_elevage_admin/main.dart';
 
 void main() {
   testWidgets('admin app builds', (WidgetTester tester) async {
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(MyApp());
 
     expect(find.byType(MaterialApp), findsOneWidget);
   });

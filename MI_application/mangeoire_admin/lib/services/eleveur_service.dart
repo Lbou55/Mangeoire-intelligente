@@ -1,7 +1,7 @@
 import 'api_client.dart';
 
 class EleveurRecord {
-  const EleveurRecord({
+  EleveurRecord({
     required this.id,
     required this.name,
     required this.createdAt,
@@ -16,11 +16,11 @@ class EleveurRecord {
     final name = json['name'];
     final createdAt = json['created_at'];
     if (id is! String || name is! String || createdAt is! String) {
-      throw const FormatException('Invalid éleveur response.');
+      throw FormatException('Invalid éleveur response.');
     }
     final parsedCreatedAt = DateTime.tryParse(createdAt);
     if (parsedCreatedAt == null) {
-      throw const FormatException('Invalid éleveur creation date.');
+      throw FormatException('Invalid éleveur creation date.');
     }
     return EleveurRecord(id: id, name: name, createdAt: parsedCreatedAt);
   }
@@ -41,7 +41,7 @@ class EleveurService {
     final response = await ApiClient.instance.get<List<dynamic>>('/eleveurs');
     return response.map((item) {
       if (item is! Map) {
-        throw const FormatException('Invalid éleveur list response.');
+        throw FormatException('Invalid éleveur list response.');
       }
       return EleveurRecord.fromJson(Map<String, dynamic>.from(item));
     }).toList(growable: false);

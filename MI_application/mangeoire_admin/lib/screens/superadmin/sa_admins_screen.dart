@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import '../../core/sa_strings.dart';
 import '../../core/theme.dart';
 import '../../services/api_client.dart';
+import '../../services/plans_service.dart';
 import '../../services/superadmin_service.dart';
 import '../../widgets/app_dialog.dart';
 import '../../widgets/loading.dart';
+import '../../widgets/plan_picker.dart';
 import '../../widgets/widgets.dart';
 import 'sa_add_admin_screen.dart';
 import 'sa_common.dart';
@@ -13,7 +15,7 @@ import 'sa_common.dart';
 enum _Filter { all, accepted, pending }
 
 class SaAdminsScreen extends StatefulWidget {
-  const SaAdminsScreen({super.key, required this.onLogout});
+  SaAdminsScreen({super.key, required this.onLogout});
 
   final Future<void> Function() onLogout;
 
@@ -53,7 +55,7 @@ class _SaAdminsScreenState extends State<SaAdminsScreen> {
   Future<void> _add() async {
     final created = await Navigator.push<bool>(
       context,
-      MaterialPageRoute<bool>(builder: (_) => const SaAddAdminScreen()),
+      MaterialPageRoute<bool>(builder: (_) => SaAddAdminScreen()),
     );
     if (created == true && mounted) await _load();
   }
@@ -68,7 +70,7 @@ class _SaAdminsScreenState extends State<SaAdminsScreen> {
   }
 
   List<SaAdmin> get _visible {
-    final all = _admins ?? const <SaAdmin>[];
+    final all = _admins ?? <SaAdmin>[];
     return switch (_filter) {
       _Filter.all => all,
       _Filter.accepted => all.where((a) => !a.isPending).toList(),
@@ -80,7 +82,7 @@ class _SaAdminsScreenState extends State<SaAdminsScreen> {
   Widget build(BuildContext context) => SaLocalized(builder: _buildBody);
 
   Widget _buildBody(BuildContext context) {
-    final admins = _admins ?? const <SaAdmin>[];
+    final admins = _admins ?? <SaAdmin>[];
     final accepted = admins.where((a) => !a.isPending).length;
     final pending = admins.where((a) => a.isPending).length;
     final visible = _visible;
@@ -92,7 +94,7 @@ class _SaAdminsScreenState extends State<SaAdminsScreen> {
         actions: [
           IconButton(
             tooltip: saT('logout'),
-            icon: const Icon(Icons.logout_rounded),
+            icon: Icon(Icons.logout_rounded),
             onPressed: () async {
               final ok = await saConfirm(
                 context,
@@ -104,27 +106,27 @@ class _SaAdminsScreenState extends State<SaAdminsScreen> {
               if (ok) await widget.onLogout();
             },
           ),
-          const SizedBox(width: 6),
+          SizedBox(width: 6),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: context.pal.primary,
         foregroundColor: context.onPrimary,
-        icon: const Icon(Icons.add_rounded),
+        icon: Icon(Icons.add_rounded),
         label: Text(
           saT('add_admin'),
-          style: const TextStyle(fontWeight: FontWeight.w700),
+          style: TextStyle(fontWeight: FontWeight.w700),
         ),
         onPressed: _add,
       ),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 110),
+          physics: AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.fromLTRB(20, 4, 20, 110),
           children: [
             if (_loading && _admins == null)
-              const SkeletonList()
+              SkeletonList()
             else if (_error != null && _admins == null)
               SaEmptyState(
                 icon: Icons.cloud_off_rounded,
@@ -134,12 +136,12 @@ class _SaAdminsScreenState extends State<SaAdminsScreen> {
               )
             else ...[
               _SummaryCard(accepted: accepted, pending: pending),
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
               Wrap(
                 spacing: 10,
                 runSpacing: 8,
                 children: [
-                  for (final (filter, key) in const [
+                  for (final (filter, key) in [
                     (_Filter.all, 'filter_all'),
                     (_Filter.accepted, 'filter_accepted'),
                     (_Filter.pending, 'filter_pending'),
@@ -151,7 +153,7 @@ class _SaAdminsScreenState extends State<SaAdminsScreen> {
                     ),
                 ],
               ),
-              const SizedBox(height: 14),
+              SizedBox(height: 14),
               if (visible.isEmpty)
                 SaEmptyState(
                   icon: Icons.groups_outlined,
@@ -160,7 +162,7 @@ class _SaAdminsScreenState extends State<SaAdminsScreen> {
               else
                 for (var i = 0; i < visible.length; i++)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
+                    padding: EdgeInsets.only(bottom: 12),
                     child: _AdminCard(
                       admin: visible[i],
                       delayMs: (i < 8 ? i : 8) * 45,
@@ -176,7 +178,7 @@ class _SaAdminsScreenState extends State<SaAdminsScreen> {
 }
 
 class _SummaryCard extends StatelessWidget {
-  const _SummaryCard({required this.accepted, required this.pending});
+  _SummaryCard({required this.accepted, required this.pending});
 
   final int accepted;
   final int pending;
@@ -188,14 +190,14 @@ class _SummaryCard extends StatelessWidget {
             children: [
               Text(
                 '$value',
-                style: const TextStyle(
+                style: TextStyle(
                   color: Colors.white,
                   fontSize: 34,
                   fontWeight: FontWeight.w800,
                   height: 1.05,
                 ),
               ),
-              const SizedBox(height: 4),
+              SizedBox(height: 4),
               Text(
                 label,
                 textAlign: TextAlign.center,
@@ -206,7 +208,7 @@ class _SummaryCard extends StatelessWidget {
         );
     return AppCard(
       gradient: context.pal.hero,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 22),
+      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 22),
       child: IntrinsicHeight(
         child: Row(
           children: [
@@ -225,7 +227,7 @@ class _SummaryCard extends StatelessWidget {
 }
 
 class _AdminCard extends StatelessWidget {
-  const _AdminCard({
+  _AdminCard({
     required this.admin,
     required this.onTap,
     this.delayMs = 0,
@@ -241,11 +243,11 @@ class _AdminCard extends StatelessWidget {
     return AppCard(
       delayMs: delayMs,
       onTap: onTap,
-      padding: const EdgeInsets.all(14),
+      padding: EdgeInsets.all(14),
       child: Row(
         children: [
           PersonAvatar(admin.name, size: 54),
-          const SizedBox(width: 14),
+          SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -260,7 +262,7 @@ class _AdminCard extends StatelessWidget {
                     color: p.textDark,
                   ),
                 ),
-                const SizedBox(height: 2),
+                SizedBox(height: 2),
                 Text(
                   admin.email,
                   maxLines: 1,
@@ -268,12 +270,18 @@ class _AdminCard extends StatelessWidget {
                   textDirection: TextDirection.ltr,
                   style: TextStyle(fontSize: 12.5, color: p.textGrey),
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
                   runSpacing: 6,
                   children: [
                     saStatusPill(context, admin),
+                    if (admin.planCode != null)
+                      Pill(
+                        _planLabel(admin.planCode!),
+                        saPlanColor(admin.planCode!),
+                        icon: Icons.workspace_premium_outlined,
+                      ),
                     if (!admin.isPending && admin.expiresAt != null)
                       Pill(
                         saT('until', {'d': saFormatDate(admin.expiresAt)}),
@@ -291,6 +299,9 @@ class _AdminCard extends StatelessWidget {
   }
 }
 
+String _planLabel(String code) =>
+    code.isEmpty ? code : '${code[0].toUpperCase()}${code.substring(1)}';
+
 Widget saStatusPill(BuildContext context, SaAdmin admin) {
   final p = context.pal;
   if (admin.isPending) {
@@ -307,7 +318,7 @@ Widget saStatusPill(BuildContext context, SaAdmin admin) {
 
 /// Détail + actions d'un admin.
 class _AdminSheet extends StatefulWidget {
-  const _AdminSheet({required this.admin});
+  _AdminSheet({required this.admin});
 
   final SaAdmin admin;
 
@@ -336,10 +347,35 @@ class _AdminSheetState extends State<_AdminSheet> {
   }
 
   Future<void> _renew() async {
+    final List<Plan> plans;
+    try {
+      plans = await PlansService.instance.listPlans();
+    } on ApiException catch (error) {
+      if (mounted) saSnack(context, saErrorText(error));
+      return;
+    } on FormatException {
+      if (mounted) saSnack(context, saT('unknown_error'));
+      return;
+    }
+    if (!mounted) return;
+    if (plans.isEmpty) {
+      saSnack(context, saT('no_plans'));
+      return;
+    }
+    final planCode = await showPlanSheet(
+      context,
+      plans: plans,
+      selected: admin.planCode,
+    );
+    if (planCode == null || !mounted) return;
     final months = await saPickMonths(context, title: saT('renew_for'));
     if (months == null || !mounted) return;
     await _run(() async {
-      await SuperadminService.instance.renewAdmin(admin.id, months);
+      await SuperadminService.instance.renewAdmin(
+        admin.id,
+        months,
+        planCode: planCode,
+      );
       if (!mounted) return;
       saSnack(context, saT('renewed_ok'));
       Navigator.pop(context, true);
@@ -419,7 +455,7 @@ class _AdminSheetState extends State<_AdminSheet> {
     final p = context.pal;
     return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        padding: EdgeInsets.fromLTRB(20, 0, 20, 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -427,7 +463,7 @@ class _AdminSheetState extends State<_AdminSheet> {
             Row(
               children: [
                 PersonAvatar(admin.name, size: 56),
-                const SizedBox(width: 14),
+                SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -454,7 +490,7 @@ class _AdminSheetState extends State<_AdminSheet> {
                 ),
               ],
             ),
-            const SizedBox(height: 14),
+            SizedBox(height: 14),
             DataSheet([
               (
                 Icons.verified_user_outlined,
@@ -474,6 +510,13 @@ class _AdminSheetState extends State<_AdminSheet> {
                     ? saT('no_expiry')
                     : saFormatDate(admin.expiresAt),
               ),
+              (
+                Icons.login_rounded,
+                saT('last_login'),
+                admin.lastLoginAt == null
+                    ? '—'
+                    : saFormatDate(admin.lastLoginAt),
+              ),
               if (admin.phone != null)
                 (Icons.phone_outlined, saT('phone'), admin.phone!),
               if (admin.farmersCount != null)
@@ -481,9 +524,9 @@ class _AdminSheetState extends State<_AdminSheet> {
               if (admin.cowsCount != null)
                 (Icons.pets_outlined, saT('cows'), '${admin.cowsCount}'),
             ]),
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
             if (_busy)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(vertical: 24),
                 child: Center(child: CircularProgressIndicator()),
               )
@@ -491,27 +534,27 @@ class _AdminSheetState extends State<_AdminSheet> {
               if (admin.isPending)
                 FilledButton.icon(
                   onPressed: _resend,
-                  icon: const Icon(Icons.forward_to_inbox_rounded, size: 20),
+                  icon: Icon(Icons.forward_to_inbox_rounded, size: 20),
                   label: Text(saT('resend')),
                 )
               else ...[
                 FilledButton.icon(
                   onPressed: _renew,
-                  icon: const Icon(Icons.autorenew_rounded, size: 20),
+                  icon: Icon(Icons.autorenew_rounded, size: 20),
                   label: Text(saT('renew')),
                 ),
-                const SizedBox(height: 10),
+                SizedBox(height: 10),
                 OutlinedButton.icon(
                   onPressed: _resetPassword,
-                  icon: const Icon(Icons.lock_reset_rounded, size: 20),
+                  icon: Icon(Icons.lock_reset_rounded, size: 20),
                   label: Text(saT('reset_pwd')),
                 ),
               ],
-              const SizedBox(height: 6),
+              SizedBox(height: 6),
               TextButton.icon(
                 style: TextButton.styleFrom(foregroundColor: p.danger),
                 onPressed: _delete,
-                icon: const Icon(Icons.delete_outline_rounded),
+                icon: Icon(Icons.delete_outline_rounded),
                 label: Text(saT('delete')),
               ),
             ],
@@ -524,7 +567,7 @@ class _AdminSheetState extends State<_AdminSheet> {
 
 /// Saisie d'un nouveau mot de passe temporaire (renvoi d'invitation).
 class _PasswordPromptDialog extends StatefulWidget {
-  const _PasswordPromptDialog({required this.initial});
+  _PasswordPromptDialog({required this.initial});
 
   final String initial;
 
@@ -555,7 +598,7 @@ class _PasswordPromptDialogState extends State<_PasswordPromptDialog> {
                 saT('resend_hint'),
                 style: TextStyle(fontSize: 13, color: context.pal.textGrey),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: 12),
               TextField(
                 controller: _controller,
                 textDirection: TextDirection.ltr,
@@ -572,7 +615,7 @@ class _PasswordPromptDialogState extends State<_PasswordPromptDialog> {
               child: Text(saT('cancel')),
             ),
             FilledButton(
-              style: FilledButton.styleFrom(minimumSize: const Size(100, 44)),
+              style: FilledButton.styleFrom(minimumSize: Size(100, 44)),
               onPressed: () {
                 final value = _controller.text;
                 if (value.length < 8) {

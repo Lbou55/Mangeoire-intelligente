@@ -1,3 +1,4 @@
+import '../../core/sa_strings.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/strings.dart';
@@ -8,7 +9,7 @@ import '../../services/cow_service.dart';
 import '../../widgets/app_dialog.dart';
 
 class CowFormScreen extends StatefulWidget {
-  const CowFormScreen({super.key, this.cow, this.service});
+  CowFormScreen({super.key, this.cow, this.service});
 
   final Cow? cow;
   final CowService? service;
@@ -111,12 +112,16 @@ class _CowFormScreenState extends State<CowFormScreen> {
     final confirmed = await showConfirmDialog(
       context,
       kind: _isEditing ? ConfirmKind.edit : ConfirmKind.add,
-      title: _isEditing ? 'Save changes?' : 'Add this cow?',
+      title: _isEditing ? tr('Save changes?') : tr('Add this cow?'),
       message: _isEditing
-          ? 'The profile of this cow will be updated with the details you entered.'
-          : 'A new cow profile will be added to your herd with the details you entered.',
-      detail: 'Cow ${_isEditing ? widget.cow!.id : _idController.text.trim().toUpperCase()}',
-      confirmLabel: _isEditing ? 'Save changes' : 'Add cow',
+          ? tr('The profile of this cow will be updated with the details you entered.')
+          : tr('A new cow profile will be added to your herd with the details you entered.'),
+      detail: tr('Cow {id}', {
+        'id': _isEditing
+            ? widget.cow!.id
+            : _idController.text.trim().toUpperCase(),
+      }),
+      confirmLabel: _isEditing ? tr('Save changes') : tr('Add cow'),
     );
     if (!confirmed || !mounted) return;
 
@@ -159,8 +164,11 @@ class _CowFormScreenState extends State<CowFormScreen> {
       if (mounted) setState(() => _error = AppStrings.cowConflict);
     } on ApiException catch (error) {
       if (mounted) {
-        setState(() => _error =
-            error.isNetworkError ? AppStrings.networkError : error.message);
+        setState(() => _error = error.error == 'plan_limit_reached'
+            ? error.detail ?? error.message
+            : error.isNetworkError
+                ? AppStrings.networkError
+                : error.message);
       }
     } on FormatException {
       if (mounted) setState(() => _error = AppStrings.invalidResponse);
@@ -177,24 +185,25 @@ class _CowFormScreenState extends State<CowFormScreen> {
         body: Form(
           key: _formKey,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+            padding: EdgeInsets.fromLTRB(20, 8, 20, 28),
             children: [
               if (!_isEditing) ...[
                 TextFormField(
                   controller: _idController,
+                  textDirection: TextDirection.ltr,
                   textCapitalization: TextCapitalization.characters,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: AppStrings.cowIdLabel,
                   ),
                   validator: _validateId,
                 ),
-                const SizedBox(height: 14),
+                SizedBox(height: 14),
               ],
               InkWell(
                 onTap: _saving ? null : _selectBirthDate,
                 borderRadius: BorderRadius.circular(14),
                 child: InputDecorator(
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: AppStrings.cowBirthDateLabel,
                     suffixIcon: Icon(Icons.calendar_today_outlined),
                   ),
@@ -208,20 +217,20 @@ class _CowFormScreenState extends State<CowFormScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 14),
+              SizedBox(height: 14),
               TextFormField(
                 controller: _weightController,
                 keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(
+                    TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(
                   labelText: AppStrings.cowWeightLabel,
                 ),
                 validator: _validateWeight,
               ),
-              const SizedBox(height: 14),
+              SizedBox(height: 14),
               DropdownButtonFormField<CowType>(
                 initialValue: _type,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: AppStrings.cowTypeLabel,
                 ),
                 items: [
@@ -238,11 +247,11 @@ class _CowFormScreenState extends State<CowFormScreen> {
                         });
                       },
               ),
-              const SizedBox(height: 14),
+              SizedBox(height: 14),
               DropdownButtonFormField<String>(
                 key: ValueKey(_type),
                 initialValue: _breed,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: AppStrings.cowBreedLabel,
                 ),
                 items: [
@@ -255,14 +264,14 @@ class _CowFormScreenState extends State<CowFormScreen> {
                         if (breed != null) setState(() => _breed = breed);
                       },
               ),
-              const SizedBox(height: 14),
+              SizedBox(height: 14),
               TextFormField(
                 controller: _nfcController,
                 enabled: !_saving,
                 textCapitalization: TextCapitalization.characters,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: AppStrings.cowNfcLabel,
-                  helperText: 'Hex UID; separators and spaces are accepted.',
+                  helperText: tr('Hex UID; separators and spaces are accepted.'),
                 ),
                 validator: _validateNfc,
                 onChanged: (_) {
@@ -277,21 +286,21 @@ class _CowFormScreenState extends State<CowFormScreen> {
                             _clearNfcUid = true;
                             _nfcController.clear();
                           }),
-                  child: const Text(AppStrings.cowClearNfc),
+                  child: Text(AppStrings.cowClearNfc),
                 ),
               ],
               if (_error != null) ...[
-                const SizedBox(height: 12),
+                SizedBox(height: 12),
                 Text(
                   _error!,
                   style: TextStyle(color: context.pal.warn),
                 ),
               ],
-              const SizedBox(height: 18),
+              SizedBox(height: 18),
               FilledButton(
                 onPressed: _saving ? null : _save,
                 child: _saving
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 22,
                         height: 22,
                         child: CircularProgressIndicator(
@@ -299,7 +308,7 @@ class _CowFormScreenState extends State<CowFormScreen> {
                           color: Colors.white,
                         ),
                       )
-                    : const Text(AppStrings.cowSave),
+                    : Text(AppStrings.cowSave),
               ),
             ],
           ),

@@ -1,3 +1,4 @@
+import '../core/sa_strings.dart';
 import 'api_client.dart';
 import 'superadmin_service.dart' show parseServerDate;
 
@@ -8,7 +9,7 @@ String _str(Object? v, [String fallback = '']) =>
 
 /// Une formule d'abonnement (basic / standard / premium).
 class Plan {
-  const Plan({
+  Plan({
     required this.code,
     required this.name,
     required this.priceMonthly,
@@ -33,11 +34,11 @@ class Plan {
         maxCows: _int(json['max_cows']),
       );
 
-  String get limitsText => '$maxEleveurs farmers · $maxCows cows';
+  String get limitsText => tr('{f} farmers · {c} cows', {'f': '$maxEleveurs', 'c': '$maxCows'});
 }
 
 class MonthRevenue {
-  const MonthRevenue(this.month, this.revenue);
+  MonthRevenue(this.month, this.revenue);
 
   /// Format « 2026-11 ».
   final String month;
@@ -45,7 +46,7 @@ class MonthRevenue {
 }
 
 class PlanShare {
-  const PlanShare({
+  PlanShare({
     required this.planCode,
     required this.planName,
     required this.revenue,
@@ -63,7 +64,7 @@ class PlanShare {
 }
 
 class RevenueStats {
-  const RevenueStats({
+  RevenueStats({
     required this.currency,
     required this.totalRevenue,
     required this.currentMonthRevenue,
@@ -117,10 +118,10 @@ class RevenueStats {
 }
 
 /// Actions envoyées par les admins aux éleveurs.
-const kActions = ['sell', 'vet', 'butcher', 'weigh'];
+final kActions = ['sell', 'vet', 'butcher', 'weigh'];
 
 class ActionCounts {
-  const ActionCounts(this.sell, this.vet, this.butcher, this.weigh);
+  ActionCounts(this.sell, this.vet, this.butcher, this.weigh);
 
   final int sell;
   final int vet;
@@ -142,7 +143,7 @@ class ActionCounts {
       [sell.toDouble(), vet.toDouble(), butcher.toDouble(), weigh.toDouble()];
 
   factory ActionCounts.fromJson(Object? json) {
-    final m = json is Map ? json : const {};
+    final m = json is Map ? json : {};
     return ActionCounts(
       _int(m['sell']),
       _int(m['vet']),
@@ -153,14 +154,14 @@ class ActionCounts {
 }
 
 class DayActivity {
-  const DayActivity(this.date, this.counts);
+  DayActivity(this.date, this.counts);
 
   final DateTime? date;
   final ActionCounts counts;
 }
 
 class AdminActivity {
-  const AdminActivity(this.adminId, this.adminName, this.counts);
+  AdminActivity(this.adminId, this.adminName, this.counts);
 
   final String adminId;
   final String adminName;
@@ -168,7 +169,7 @@ class AdminActivity {
 }
 
 class ActivityStats {
-  const ActivityStats({
+  ActivityStats({
     required this.days,
     required this.totals,
     required this.readPct,
@@ -216,7 +217,7 @@ class ActivityStats {
 }
 
 class ActivityItem {
-  const ActivityItem({
+  ActivityItem({
     required this.id,
     required this.adminName,
     required this.action,

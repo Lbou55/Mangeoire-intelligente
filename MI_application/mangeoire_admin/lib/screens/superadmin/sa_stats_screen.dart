@@ -1,3 +1,4 @@
+import '../../core/sa_strings.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
@@ -8,30 +9,30 @@ import '../../widgets/sa_charts.dart';
 import '../../widgets/widgets.dart';
 import 'sa_common.dart';
 
-const _actionColors = <String, Color>{
+final _actionColors = <String, Color>{
   'sell': Color(0xFF2E9E5B),
   'vet': Color(0xFF4A90C2),
   'butcher': Color(0xFF8B5E3C),
   'weigh': Color(0xFFD97706),
 };
 
-const _actionLabels = <String, String>{
-  'sell': 'Sell',
-  'vet': 'Vet',
-  'butcher': 'Butcher',
-  'weigh': 'Weigh',
+Map<String, String> get _actionLabels => {
+  'sell': tr('Sell'),
+  'vet': tr('Vet'),
+  'butcher': tr('Butcher'),
+  'weigh': tr('Weigh'),
 };
 
-const _actionIcons = <String, IconData>{
+final _actionIcons = <String, IconData>{
   'sell': Icons.sell_outlined,
   'vet': Icons.medical_services_outlined,
   'butcher': Icons.content_cut_rounded,
   'weigh': Icons.monitor_weight_outlined,
 };
 
-const _monthNames = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+List<String> get _monthNames => [
+  tr('Jan'), tr('Feb'), tr('Mar'), tr('Apr'), tr('May'), tr('Jun'),
+  tr('Jul'), tr('Aug'), tr('Sep'), tr('Oct'), tr('Nov'), tr('Dec'),
 ];
 
 String _money(double value, String currency) {
@@ -41,7 +42,7 @@ String _money(double value, String currency) {
     if (i > 0 && (digits.length - i) % 3 == 0) out.write(' ');
     out.write(digits[i]);
   }
-  return '$out $currency';
+  return '$out ${tr(currency)}';
 }
 
 String _monthLabel(String month) {
@@ -55,10 +56,10 @@ String _monthLabel(String month) {
 String _ago(DateTime? date) {
   if (date == null) return '';
   final diff = DateTime.now().difference(date);
-  if (diff.inMinutes < 1) return 'just now';
-  if (diff.inMinutes < 60) return '${diff.inMinutes} min ago';
-  if (diff.inHours < 24) return '${diff.inHours} h ago';
-  if (diff.inDays < 7) return '${diff.inDays} d ago';
+  if (diff.inMinutes < 1) return tr('just now');
+  if (diff.inMinutes < 60) return tr('{n} min ago', {'n': '${diff.inMinutes}'});
+  if (diff.inHours < 24) return tr('{n} h ago', {'n': '${diff.inHours}'});
+  if (diff.inDays < 7) return tr('{n} d ago', {'n': '${diff.inDays}'});
   return saFormatDate(date);
 }
 
@@ -66,7 +67,7 @@ String _dayLabel(DateTime? date) =>
     date == null ? '' : '${date.day}/${date.month}';
 
 class SaStatsScreen extends StatefulWidget {
-  const SaStatsScreen({super.key});
+  SaStatsScreen({super.key});
 
   @override
   State<SaStatsScreen> createState() => _SaStatsScreenState();
@@ -135,7 +136,7 @@ class _SaStatsScreenState extends State<SaStatsScreen> {
       _tab == 0 ? _loadRevenue() : _loadActivity();
 
   Widget _chip(String label, bool selected, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.only(right: 8),
+        padding: EdgeInsets.only(right: 8),
         child: ChoiceChip(
           label: Text(label),
           selected: selected,
@@ -155,12 +156,12 @@ class _SaStatsScreenState extends State<SaStatsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: saAppBar(context, 'Statistics'),
+        appBar: saAppBar(context, tr('Statistics')),
         body: RefreshIndicator(
           onRefresh: _refresh,
           child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+            physics: AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.fromLTRB(20, 4, 20, 24),
             children: [
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
@@ -171,7 +172,7 @@ class _SaStatsScreenState extends State<SaStatsScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: 8),
               if (_tab == 0) ..._revenueBody() else ..._activityBody(),
             ],
           ),
@@ -183,7 +184,7 @@ class _SaStatsScreenState extends State<SaStatsScreen> {
   List<Widget> _revenueBody() {
     final data = _revenue;
     if (_revenueLoading && data == null) {
-      return const [SkeletonList(count: 4, itemHeight: 90)];
+      return [SkeletonList(count: 4, itemHeight: 90)];
     }
     if (data == null) {
       return [
@@ -198,71 +199,74 @@ class _SaStatsScreenState extends State<SaStatsScreen> {
     final cur = data.currency;
     final months = data.byMonth;
     return [
-      const SizedBox(height: 8),
+      SizedBox(height: 8),
       _HeroStat(
         icon: Icons.payments_rounded,
-        label: 'Total revenue',
+        label: tr('Total revenue'),
         value: _money(data.totalRevenue, cur),
-        footer: '${data.paymentsCount} payments recorded',
+        footer: tr('{n} payments recorded', {'n': '${data.paymentsCount}'}),
       ),
-      const SizedBox(height: 12),
+      SizedBox(height: 12),
       Row(
         children: [
           Expanded(
             child: _StatCard(
               icon: Icons.calendar_month_rounded,
-              label: 'This month',
+              label: tr('This month'),
               value: _money(data.currentMonthRevenue, cur),
               color: context.pal.primary,
             ),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: 12),
           Expanded(
             child: _StatCard(
               icon: Icons.trending_up_rounded,
-              label: 'Expected / month',
+              label: tr('Expected monthly'),
               value: _money(data.expectedMonthlyRevenue, cur),
-              color: const Color(0xFF4A90C2),
+              color: Color(0xFF4A90C2),
             ),
           ),
         ],
       ),
-      const SizedBox(height: 12),
+      SizedBox(height: 12),
       _StatCard(
         icon: Icons.event_busy_rounded,
-        label: 'Lost to expired subscriptions (per month)',
+        label: tr('Lost to expired subscriptions (per month)'),
         value: _money(data.lostRevenue, cur),
         color: context.pal.danger,
         wide: true,
       ),
-      const SectionTitle('Revenue by month'),
+      SectionTitle(tr('Revenue by month')),
       AppCard(
-        child: months.isEmpty
-            ? _note('No payments recorded yet.')
+        child: months.isEmpty || data.totalRevenue <= 0
+            ? _note(tr('No payments recorded yet.'))
             : SaBarChart(
                 labels: [for (final m in months) _monthLabel(m.month)],
                 values: [for (final m in months) m.revenue],
                 color: context.pal.primary,
               ),
       ),
-      const SectionTitle('Plans'),
+      SectionTitle(tr('Plans')),
       AppCard(child: _planShares(data)),
     ];
   }
 
   Widget _planShares(RevenueStats data) {
     final plans = data.byPlan;
-    if (plans.isEmpty) return _note('No plans yet.');
+    if (plans.isEmpty) return _note(tr('No plans yet.'));
     final p = context.pal;
+    final hasRevenue = data.totalRevenue > 0;
     return Column(
       children: [
         SaDonut(
-          values: [for (final s in plans) s.revenue],
+          values: [
+            for (final s in plans) hasRevenue ? s.revenue : s.admins.toDouble(),
+          ],
           colors: [for (final s in plans) saPlanColor(s.planCode)],
           centerTop: '${plans.fold<int>(0, (a, s) => a + s.admins)}',
-          centerBottom: 'admins',
+          centerBottom: tr('admins'),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: 16),
         for (final s in plans) ...[
           Row(
             children: [
@@ -274,7 +278,7 @@ class _SaStatsScreenState extends State<SaStatsScreen> {
                   borderRadius: BorderRadius.circular(4),
                 ),
               ),
-              const SizedBox(width: 10),
+              SizedBox(width: 10),
               Expanded(
                 child: Text(
                   s.planName,
@@ -285,7 +289,9 @@ class _SaStatsScreenState extends State<SaStatsScreen> {
                 ),
               ),
               Text(
-                '${s.revenuePct.toStringAsFixed(0)}% of revenue',
+                hasRevenue
+                    ? tr('{p}% of revenue', {'p': s.revenuePct.toStringAsFixed(0)})
+                    : tr('{p}% of admins', {'p': s.adminsPct.toStringAsFixed(0)}),
                 style: TextStyle(
                   fontWeight: FontWeight.w700,
                   color: saPlanColor(s.planCode),
@@ -294,9 +300,9 @@ class _SaStatsScreenState extends State<SaStatsScreen> {
             ],
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(22, 2, 0, 12),
+            padding: EdgeInsets.fromLTRB(22, 2, 0, 12),
             child: Text(
-              '${_money(s.revenue, data.currency)} · ${s.admins} admins '
+              '${_money(s.revenue, data.currency)} · ${s.admins} ${tr('admins')} '
               '(${s.adminsPct.toStringAsFixed(0)}%)',
               style: TextStyle(fontSize: 12.5, color: p.textGrey),
             ),
@@ -311,7 +317,7 @@ class _SaStatsScreenState extends State<SaStatsScreen> {
   List<Widget> _activityBody() {
     final stats = _activity;
     if (_activityLoading && stats == null) {
-      return const [SkeletonList(count: 4, itemHeight: 90)];
+      return [SkeletonList(count: 4, itemHeight: 90)];
     }
     if (stats == null) {
       return [
@@ -323,20 +329,20 @@ class _SaStatsScreenState extends State<SaStatsScreen> {
         ),
       ];
     }
-    final feed = _feed ?? const <ActivityItem>[];
+    final feed = _feed ?? <ActivityItem>[];
     final days = stats.byDay;
     final maxAdmin = stats.byAdmin.fold<int>(
       0,
       (a, x) => x.counts.total > a ? x.counts.total : a,
     );
     return [
-      const SizedBox(height: 4),
+      SizedBox(height: 4),
       SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
-            for (final d in const [7, 30, 90])
-              _chip('$d days', _days == d, () {
+            for (final d in [7, 30, 90])
+              _chip(tr('{d} days', {'d': '$d'}), _days == d, () {
                 if (_days == d) return;
                 setState(() => _days = d);
                 _loadActivity();
@@ -344,11 +350,11 @@ class _SaStatsScreenState extends State<SaStatsScreen> {
           ],
         ),
       ),
-      const SizedBox(height: 12),
+      SizedBox(height: 12),
       GridView.count(
         crossAxisCount: 2,
         shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
+        physics: NeverScrollableScrollPhysics(),
         mainAxisSpacing: 12,
         crossAxisSpacing: 12,
         childAspectRatio: 2.3,
@@ -362,18 +368,18 @@ class _SaStatsScreenState extends State<SaStatsScreen> {
             ),
         ],
       ),
-      const SizedBox(height: 12),
+      SizedBox(height: 12),
       _StatCard(
         icon: Icons.mark_email_read_outlined,
-        label: 'Instructions already read by farmers',
+        label: tr('Instructions already read by farmers'),
         value: '${stats.readPct.toStringAsFixed(0)}%',
         color: context.pal.primary,
         wide: true,
       ),
-      const SectionTitle('Actions per day'),
+      SectionTitle(tr('Actions per day')),
       AppCard(
         child: stats.totals.total == 0
-            ? _note('No actions sent in this period.')
+            ? _note(tr('No actions sent in this period.'))
             : Column(
                 children: [
                   SaStackedBarChart(
@@ -381,7 +387,7 @@ class _SaStatsScreenState extends State<SaStatsScreen> {
                     stacks: [for (final d in days) d.counts.asList],
                     colors: [for (final a in kActions) _actionColors[a]!],
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: 12),
                   Wrap(
                     spacing: 16,
                     runSpacing: 6,
@@ -396,10 +402,10 @@ class _SaStatsScreenState extends State<SaStatsScreen> {
                 ],
               ),
       ),
-      const SectionTitle('Most active admins'),
+      SectionTitle(tr('Most active admins')),
       AppCard(
         child: maxAdmin == 0
-            ? _note('No admin activity yet.')
+            ? _note(tr('No admin activity yet.'))
             : Column(
                 children: [
                   for (final a in stats.byAdmin.take(8))
@@ -407,7 +413,7 @@ class _SaStatsScreenState extends State<SaStatsScreen> {
                 ],
               ),
       ),
-      const SectionTitle('Latest activity'),
+      SectionTitle(tr('Latest activity')),
       SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
@@ -418,13 +424,13 @@ class _SaStatsScreenState extends State<SaStatsScreen> {
           ],
         ),
       ),
-      const SizedBox(height: 12),
+      SizedBox(height: 12),
       if (feed.isEmpty)
-        AppCard(child: _note('Nothing to show.'))
+        AppCard(child: _note(tr('Nothing to show.')))
       else
         for (var i = 0; i < feed.length; i++) ...[
           _FeedCard(item: feed[i], delayMs: (i < 8 ? i : 8) * 40),
-          const SizedBox(height: 10),
+          SizedBox(height: 10),
         ],
     ];
   }
@@ -438,7 +444,7 @@ class _SaStatsScreenState extends State<SaStatsScreen> {
   Widget _adminRow(AdminActivity a, int maxTotal) {
     final p = context.pal;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 7),
+      padding: EdgeInsets.symmetric(vertical: 7),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -464,7 +470,7 @@ class _SaStatsScreenState extends State<SaStatsScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          SizedBox(height: 6),
           ClipRRect(
             borderRadius: BorderRadius.circular(6),
             child: Container(
@@ -492,7 +498,7 @@ class _SaStatsScreenState extends State<SaStatsScreen> {
   }
 
   Widget _note(String text) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 14),
+        padding: EdgeInsets.symmetric(vertical: 14),
         child: Center(
           child: Text(text, style: TextStyle(color: context.pal.textGrey)),
         ),
@@ -500,7 +506,7 @@ class _SaStatsScreenState extends State<SaStatsScreen> {
 }
 
 class _HeroStat extends StatelessWidget {
-  const _HeroStat({
+  _HeroStat({
     required this.icon,
     required this.label,
     required this.value,
@@ -515,7 +521,7 @@ class _HeroStat extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AppCard(
         gradient: context.pal.hero,
-        padding: const EdgeInsets.all(18),
+        padding: EdgeInsets.all(18),
         child: Row(
           children: [
             Container(
@@ -527,7 +533,7 @@ class _HeroStat extends StatelessWidget {
               ),
               child: Icon(icon, size: 28, color: Colors.white),
             ),
-            const SizedBox(width: 16),
+            SizedBox(width: 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -538,7 +544,7 @@ class _HeroStat extends StatelessWidget {
                     child: Text(
                       value,
                       maxLines: 1,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 30,
                         fontWeight: FontWeight.w800,
                         color: Colors.white,
@@ -553,7 +559,7 @@ class _HeroStat extends StatelessWidget {
                       color: Colors.white.withAlpha(220),
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  SizedBox(height: 2),
                   Text(
                     footer,
                     style: TextStyle(
@@ -570,7 +576,7 @@ class _HeroStat extends StatelessWidget {
 }
 
 class _StatCard extends StatelessWidget {
-  const _StatCard({
+  _StatCard({
     required this.icon,
     required this.label,
     required this.value,
@@ -588,7 +594,7 @@ class _StatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.pal;
     return AppCard(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Row(
         children: [
           Container(
@@ -600,7 +606,7 @@ class _StatCard extends StatelessWidget {
             ),
             child: Icon(icon, size: 21, color: color),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: 12),
           Expanded(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -636,7 +642,7 @@ class _StatCard extends StatelessWidget {
 }
 
 class _FeedCard extends StatelessWidget {
-  const _FeedCard({required this.item, required this.delayMs});
+  _FeedCard({required this.item, required this.delayMs});
 
   final ActivityItem item;
   final int delayMs;
@@ -647,7 +653,7 @@ class _FeedCard extends StatelessWidget {
     final color = _actionColors[item.action] ?? p.primary;
     return AppCard(
       delayMs: delayMs,
-      padding: const EdgeInsets.all(14),
+      padding: EdgeInsets.all(14),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -663,7 +669,7 @@ class _FeedCard extends StatelessWidget {
               color: color,
             ),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -684,12 +690,12 @@ class _FeedCard extends StatelessWidget {
                       ),
                     ),
                     Pill(
-                      item.isRead ? 'Read' : 'Sent',
+                      item.isRead ? tr('Read') : tr('Sent'),
                       item.isRead ? p.primary : p.warn,
                     ),
                   ],
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: 4),
                 Text(
                   item.message,
                   maxLines: 2,
@@ -700,12 +706,12 @@ class _FeedCard extends StatelessWidget {
                     color: p.textGrey,
                   ),
                 ),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 Row(
                   children: [
                     if (item.cowId != null) ...[
                       Icon(Icons.pets_outlined, size: 13, color: p.textGrey),
-                      const SizedBox(width: 4),
+                      SizedBox(width: 4),
                       Flexible(
                         child: Text(
                           item.cowId!,
@@ -714,7 +720,7 @@ class _FeedCard extends StatelessWidget {
                           style: TextStyle(fontSize: 11.5, color: p.textGrey),
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      SizedBox(width: 10),
                     ],
                     Text(
                       _ago(item.createdAt),

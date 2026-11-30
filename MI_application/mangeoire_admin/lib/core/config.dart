@@ -1,7 +1,7 @@
 // ignore: constant_identifier_names
-const String API_BASE_URL = String.fromEnvironment(
+String API_BASE_URL = String.fromEnvironment(
   'API_BASE_URL',
-  defaultValue: 'https://cloud-server-icjx.onrender.com',
+  defaultValue: 'https://mangeoire-server.onrender.com',
 );
 
 Uri get wsBaseUri {

@@ -30,7 +30,7 @@ String saCompact(double v) {
 
 /// Barres simples (une série), la dernière barre est mise en avant.
 class SaBarChart extends StatelessWidget {
-  const SaBarChart({
+  SaBarChart({
     super.key,
     required this.labels,
     required this.values,
@@ -106,8 +106,8 @@ class _BarPainter extends CustomPainter {
       if (bh > 0) {
         final rect = RRect.fromRectAndCorners(
           Rect.fromLTWH(x - bw / 2, top + h - bh, bw, bh),
-          topLeft: const Radius.circular(6),
-          topRight: const Radius.circular(6),
+          topLeft: Radius.circular(6),
+          topRight: Radius.circular(6),
         );
         canvas.drawRRect(
           rect,
@@ -127,7 +127,7 @@ class _BarPainter extends CustomPainter {
 
 /// Barres empilées : [stacks][i] = valeurs de chaque série pour la barre i.
 class SaStackedBarChart extends StatelessWidget {
-  const SaStackedBarChart({
+  SaStackedBarChart({
     super.key,
     required this.labels,
     required this.stacks,
@@ -220,7 +220,7 @@ class _StackPainter extends CustomPainter {
 
 /// Anneau avec texte au centre.
 class SaDonut extends StatelessWidget {
-  const SaDonut({
+  SaDonut({
     super.key,
     required this.values,
     required this.colors,
@@ -254,7 +254,7 @@ class SaDonut extends StatelessWidget {
                     color: context.pal.textDark,
                   ),
                 ),
-                const SizedBox(height: 2),
+                SizedBox(height: 2),
                 Text(
                   centerBottom,
                   style: TextStyle(fontSize: 11.5, color: context.pal.textGrey),
@@ -311,7 +311,7 @@ class _DonutPainter extends CustomPainter {
 }
 
 class SaLegendDot extends StatelessWidget {
-  const SaLegendDot({super.key, required this.color, required this.label});
+  SaLegendDot({super.key, required this.color, required this.label});
 
   final Color color;
   final String label;
@@ -325,7 +325,7 @@ class SaLegendDot extends StatelessWidget {
             height: 10,
             decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           ),
-          const SizedBox(width: 6),
+          SizedBox(width: 6),
           Text(
             label,
             style: TextStyle(fontSize: 12, color: context.pal.textGrey),

@@ -2,11 +2,11 @@ import '../models/models.dart';
 import 'api_client.dart';
 
 class CowConflictException implements Exception {
-  const CowConflictException();
+  CowConflictException();
 }
 
 class PredictionUnavailableException implements Exception {
-  const PredictionUnavailableException();
+  PredictionUnavailableException();
 }
 
 class CowService {
@@ -47,7 +47,7 @@ class CowService {
     );
     return response.map((item) {
       if (item is! Map) {
-        throw const FormatException('Invalid daily response.');
+        throw FormatException('Invalid daily response.');
       }
       return DailySummary.fromJson(Map<String, dynamic>.from(item));
     }).toList(growable: false);
@@ -70,7 +70,7 @@ class CowService {
     );
     return response.map((item) {
       if (item is! Map) {
-        throw const FormatException('Invalid realtime response.');
+        throw FormatException('Invalid realtime response.');
       }
       return RealtimeReading.fromJson(Map<String, dynamic>.from(item));
     }).toList(growable: false);
@@ -82,7 +82,7 @@ class CowService {
     );
     return response.map((item) {
       if (item is! Map) {
-        throw const FormatException('Invalid dispatch response.');
+        throw FormatException('Invalid dispatch response.');
       }
       return DispatchRecord.fromJson(Map<String, dynamic>.from(item));
     }).toList(growable: false);
@@ -93,7 +93,7 @@ class CowService {
       return await _api.get<Object?>('/predict/${Uri.encodeComponent(id)}');
     } on ApiException catch (error) {
       if (error.statusCode == 501 || error.statusCode == 502) {
-        throw const PredictionUnavailableException();
+        throw PredictionUnavailableException();
       }
       rethrow;
     }
@@ -122,7 +122,7 @@ class CowService {
       );
       return Cow.fromJson(response);
     } on ApiException catch (error) {
-      if (error.statusCode == 409) throw const CowConflictException();
+      if (error.statusCode == 409) throw CowConflictException();
       rethrow;
     }
   }
@@ -152,7 +152,7 @@ class CowService {
       );
       return Cow.fromJson(response);
     } on ApiException catch (error) {
-      if (error.statusCode == 409) throw const CowConflictException();
+      if (error.statusCode == 409) throw CowConflictException();
       rethrow;
     }
   }
@@ -165,7 +165,7 @@ class CowService {
 
   Cow _parseCow(Object? item) {
     if (item is! Map) {
-      throw const FormatException('Invalid profile list response.');
+      throw FormatException('Invalid profile list response.');
     }
     return Cow.fromJson(Map<String, dynamic>.from(item));
   }
