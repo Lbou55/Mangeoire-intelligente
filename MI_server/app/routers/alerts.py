@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field
 
 from ..db import get_db
 from ..deps import Principal, auth
-from ..errors import not_found
+from ..errors import bad_request, not_found
 from ..hub import hub
 from ..serializers import clean, now, to_oid
 from .profiles import farm_cow
@@ -26,6 +26,10 @@ def alert_json(a: dict) -> dict:
         "status": a.get("status", "unread"),
         "created_at": a.get("created_at"),
         "read_at": a.get("read_at"),
+        "done": a.get("done", False),
+        "done_at": a.get("done_at"),
+        "done_by": a.get("done_by"),
+        "ref_alert_id": str(a["ref_alert_id"]) if a.get("ref_alert_id") else None,
     }
     if a.get("appetite_class"):
         out["appetite_class"] = a["appetite_class"]
@@ -71,10 +75,61 @@ async def list_alerts(
     p: Principal = Depends(auth("admin", "eleveur", farm=True)),
 ):
     query: dict = {"admin_id": p.farm_admin["_id"]}
+    if p.role == "eleveur":
+        query["type"] = {"$ne": "task_done"}
     if status:
         query["status"] = status
     cursor = get_db().alerts.find(query).sort("created_at", -1).limit(limit)
     return [alert_json(a) for a in await cursor.to_list()]
+
+
+@router.post("/{alert_id}/done")
+async def mark_done(alert_id: str, p: Principal = Depends(auth("eleveur", farm=True))):
+    db = get_db()
+    source_id = to_oid(alert_id)
+    source = await db.alerts.find_one(
+        {"_id": source_id, "admin_id": p.farm_admin["_id"]}
+    )
+    if source is None:
+        raise not_found()
+    if not source.get("action"):
+        raise bad_request("alert_action_missing", "Cette alerte n'a aucune action")
+    if source.get("done"):
+        raise bad_request("alert_already_done", "Cette action est déjà terminée")
+
+    eleveur_name = p.doc.get("name", "")
+    completed_at = now()
+    updated = await db.alerts.update_one(
+        {
+            "_id": source_id,
+            "admin_id": p.farm_admin["_id"],
+            "action": {"$ne": None},
+            "done": {"$ne": True},
+        },
+        {"$set": {"done": True, "done_at": completed_at, "done_by": eleveur_name}},
+    )
+    if updated.matched_count == 0:
+        raise bad_request("alert_already_done", "Cette action est déjà terminée")
+
+    admin_id = p.farm_admin["_id"]
+    done_alert = {
+        "source": "eleveur",
+        "type": "task_done",
+        "severity": "info",
+        "cow_id": source.get("cow_id"),
+        "admin_id": admin_id,
+        "action": source["action"],
+        "status": "unread",
+        "created_at": completed_at,
+        "done_by": eleveur_name,
+        "ref_alert_id": source_id,
+        "message": f"{eleveur_name} a terminé : {source['action']} ({source.get('cow_id')})",
+    }
+    result = await db.alerts.insert_one(done_alert)
+    done_alert["_id"] = result.inserted_id
+    out = alert_json(done_alert)
+    await hub.broadcast(str(admin_id), {"type": "alert", "alert": out})
+    return {"ok": True}
 
 
 @router.get("/unread-count")

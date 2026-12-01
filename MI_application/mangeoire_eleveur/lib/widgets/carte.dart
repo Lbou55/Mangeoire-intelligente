@@ -3,13 +3,16 @@ import 'package:flutter_animate/flutter_animate.dart';
 
 import '../core/theme.dart';
 
-/// Card style: white, rounded, soft blue-tinted shadow.
-BoxDecoration decorationCarte(Palette p, {double rayon = 22}) {
+/// Card style (admin look): white, radius 20, thin border, soft blue shadow.
+BoxDecoration decorationCarte(Palette p, {double rayon = AppRadius.card}) {
+  final dark = p.fond.computeLuminance() < 0.2;
   return BoxDecoration(
     color: p.carte,
     borderRadius: BorderRadius.circular(rayon),
     border: Border.all(color: p.bordure),
-    boxShadow: [BoxShadow(color: p.ombre, blurRadius: 24, offset: const Offset(0, 10))],
+    boxShadow: dark
+        ? null
+        : [BoxShadow(color: p.ombre, blurRadius: 18, offset: const Offset(0, 6))],
   );
 }
 
@@ -47,7 +50,7 @@ InputDecoration decorationChamp(
   String? erreur,
 }) {
   OutlineInputBorder bord(Color couleur, double epaisseur) => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.button),
         borderSide: BorderSide(color: couleur, width: epaisseur),
       );
   return InputDecoration(

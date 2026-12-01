@@ -12,6 +12,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import java.util.Locale
 
 /** Module 2 : notifications de baisse d'appétit (affichées même application fermée). */
 object Alertes {
@@ -21,40 +22,58 @@ object Alertes {
     const val EXTRA_COW = "cow_id"
     const val EXTRA_NOTIF = "notif_id"
 
-    /** Textes de la notification (français / arabe, langue choisie dans l'app). */
+    /** Textes de la notification dans la langue choisie dans l'app. */
     class Textes(
+        val langue: String,
         val titre: String,
         val voir: String,
         val ignorer: String,
+        val canalTitre: String,
+        val canalDescription: String,
         private val une: String,
         private val plusieurs: String,
+        private val locale: Locale,
     ) {
         fun pourVache(cow: String, pct: Double?): String =
-            une.replace("{cow}", cow).replace("{pct}", pct?.let { "%.0f".format(it) } ?: "?")
+            une.replace("{cow}", cow)
+                .replace("{pct}", pct?.let { "%.0f".format(locale, it) } ?: "?")
 
-        fun pourPlusieurs(n: Int): String = plusieurs.replace("{n}", n.toString())
+        fun pourPlusieurs(n: Int): String =
+            plusieurs.replace("{n}", java.text.NumberFormat.getIntegerInstance(locale).format(n))
     }
 
-    fun textes(langue: String): Textes =
-        if (langue == "ar") {
-            Textes(
-                "انخفاض الشهية", "عرض البطاقة", "تجاهل",
+    fun textes(langue: String): Textes {
+        val locale = Locale.forLanguageTag(langue)
+        return when (langue) {
+            "ar" -> Textes(
+                langue, "انخفاض الشهية", "عرض البطاقة", "تجاهل",
+                "تنبيهات الشهية", "انخفاض الشهية المكتشف بواسطة الذكاء الاصطناعي",
                 "{cow} تأكل أقل من المعتاد (احتمال {pct} ٪).",
-                "{n} أبقار تأكل أقل من المعتاد.",
+                "{n} أبقار تأكل أقل من المعتاد.", locale,
             )
-        } else {
-            Textes(
-                "Baisse d'appétit", "Voir la fiche", "Ignorer",
+            "en" -> Textes(
+                langue, "Appetite drop", "View cow", "Dismiss",
+                "Appetite alerts", "Appetite drops detected by the AI",
+                "{cow} is eating less than usual (probability {pct}%).",
+                "{n} cows are eating less than usual.", locale,
+            )
+            else -> Textes(
+                "fr", "Baisse d'appétit", "Voir la fiche", "Ignorer",
+                "Alertes d'appétit", "Baisse d'appétit détectée par l'intelligence artificielle",
                 "{cow} mange moins que d'habitude (probabilité {pct} %).",
-                "{n} vaches mangent moins que d'habitude.",
+                "{n} vaches mangent moins que d'habitude.", Locale.FRENCH,
             )
         }
+    }
 
-    /** À appeler avant la première notification (Android 8+). */
-    fun creerCanal(ctx: Context) {
+    fun creerCanal(ctx: Context, langue: String = "fr") {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-        val canal = NotificationChannel(CANAL, "Alertes d'appétit", NotificationManager.IMPORTANCE_HIGH)
-        canal.description = "Baisse d'appétit détectée par l'intelligence artificielle"
+        val textes = textes(langue)
+        val canal = NotificationChannel(
+            CANAL, textes.canalTitre, NotificationManager.IMPORTANCE_HIGH,
+        ).apply {
+            description = textes.canalDescription
+        }
         ctx.getSystemService(NotificationManager::class.java).createNotificationChannel(canal)
     }
 
@@ -70,7 +89,7 @@ object Alertes {
     /** [cowId] vide = notification groupée (ouvre simplement l'application). */
     fun afficher(ctx: Context, cowId: String, titre: String, texte: String, textes: Textes) {
         if (!permissionAccordee(ctx)) return
-        creerCanal(ctx)
+        creerCanal(ctx, textes.langue)
         val idNotif = if (cowId.isEmpty()) 1 else (cowId.hashCode() and 0x7fffffff) % 100000 + 10
 
         // « Voir la fiche » -> ramène dans l'application, sur la fiche de la vache

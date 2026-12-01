@@ -39,7 +39,7 @@ class _SubscriptionExpiredPageState extends State<SubscriptionExpiredPage> {
           child: Padding(
             padding: const EdgeInsets.all(32),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              AvatarIco(icon: 'calendar', size: 96, warning: true),
+              const AvatarIco(icon: 'calendar', size: 96, warning: true),
               const SizedBox(height: 22),
               Text(context.t('eleveur_sub_title'),
                   textAlign: TextAlign.center,

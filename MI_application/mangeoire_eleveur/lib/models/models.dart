@@ -86,7 +86,8 @@ class Feeder {
         capacityG: _num(j['capacity_g']),
         currentG: _num(j['current_quantity_g']),
         levelPct: _num(j['level_pct']).clamp(0, 100).toDouble(),
-        lastRefillAt: DateTime.tryParse(_str(j['last_refill_at']) ?? '')?.toLocal(),
+        lastRefillAt:
+            DateTime.tryParse(_str(j['last_refill_at']) ?? '')?.toLocal(),
         online: j['online'] == true,
         status: _str(j['status']) ?? 'critical',
       );
@@ -110,7 +111,8 @@ const breedsByType = <CowType, List<String>>{
 
 enum Appetite { decreasing, stable, increasing }
 
-Appetite? parseAppetite(Object? v) => switch (v is String ? v.toLowerCase() : null) {
+Appetite? parseAppetite(Object? v) =>
+    switch (v is String ? v.toLowerCase() : null) {
       'decreasing' || 'decreased' || 'low' => Appetite.decreasing,
       'stable' || 'normal' => Appetite.stable,
       'increasing' || 'increased' || 'high' => Appetite.increasing,
@@ -143,7 +145,8 @@ class Cow {
         type: parseCowType(_str(j['type'])),
         weightKg: _num(j['weight_kg']),
         birthDate: DateTime.tryParse(_str(j['birth_date']) ?? ''),
-        ageMonths: (j['age_months'] is num) ? (j['age_months'] as num).round() : 0,
+        ageMonths:
+            (j['age_months'] is num) ? (j['age_months'] as num).round() : 0,
       );
 }
 
@@ -226,6 +229,8 @@ class AlertItem {
     this.cowId,
     this.action,
     this.appetite,
+    this.done = false,
+    this.doneAt,
     this.createdAt,
   });
 
@@ -235,8 +240,10 @@ class AlertItem {
   final Severity severity;
   final bool read;
   final String? cowId;
-  final String? action; // sell | vet | butcher
+  final String? action; // sell | weigh | vet | butcher
   final Appetite? appetite;
+  final bool done;
+  final DateTime? doneAt;
   final DateTime? createdAt;
 
   factory AlertItem.fromJson(Map<String, dynamic> j) => AlertItem(
@@ -248,6 +255,8 @@ class AlertItem {
         cowId: _str(j['cow_id']),
         action: _str(j['action']),
         appetite: parseAppetite(j['appetite_class']),
+        done: j['done'] == true,
+        doneAt: _date(j['done_at']),
         createdAt: _date(j['created_at']),
       );
 }
@@ -278,6 +287,8 @@ class LastMeasure {
         consumedG: _num(j['consumed_g']),
         lastVisit: _str(j['last_visit']),
         appetite: parseAppetite(j['appetite']),
-        decreasePct: j['decrease_pct'] is num ? (j['decrease_pct'] as num).toDouble() : null,
+        decreasePct: j['decrease_pct'] is num
+            ? (j['decrease_pct'] as num).toDouble()
+            : null,
       );
 }

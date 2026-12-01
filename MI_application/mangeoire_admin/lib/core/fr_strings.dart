@@ -9,13 +9,19 @@ const Map<String, String> frStrings = {
   'Close': 'Fermer',
   'Copy': 'Copier',
   'Copied': 'Copié',
-  'Unable to connect. Check your network.': 'Connexion impossible. Vérifiez votre réseau.',
+  'Unable to connect. Check your network.':
+      'Connexion impossible. Vérifiez votre réseau.',
   'Something went wrong.': 'Une erreur est survenue.',
   'Language': 'Langue',
   'Dark mode': 'Mode sombre',
   'active admins': 'admins actifs',
   'pending': 'en attente',
   'All': 'Tous',
+  'Done by {name}': 'Fait par {name}',
+  'Waiting for the farmer': "En attente de l'éleveur",
+  '{name} finished: {task}': '{name} a terminé : {task}',
+  'Completed tasks': 'Tâches terminées',
+  'View': 'Voir',
   'Active': 'Actif',
   'Pending': 'En attente',
   'Suspended': 'Suspendu',
@@ -25,7 +31,8 @@ const Map<String, String> frStrings = {
   'Add admin': 'Ajouter un admin',
   'No admins.': 'Aucun admin.',
   'New admin': 'Nouvel admin',
-  'An activation link will be emailed. The account is activated for 30 days when the admin opens the link.': 'Un lien d\'activation sera envoyé par e-mail. Le compte est activé pour 30 jours à l\'ouverture du lien.',
+  'An activation link will be emailed. The account is activated for 30 days when the admin opens the link.':
+      'Un lien d\'activation sera envoyé par e-mail. Le compte est activé pour 30 jours à l\'ouverture du lien.',
   'Name': 'Nom',
   'Email': 'E-mail',
   'Phone (optional)': 'Téléphone (facultatif)',
@@ -33,13 +40,17 @@ const Map<String, String> frStrings = {
   'Generate': 'Générer',
   'Create admin': 'Créer l\'admin',
   'Creating...': 'Création...',
-  'Enter a name (at least 2 characters).': 'Saisissez un nom (2 caractères minimum).',
+  'Enter a name (at least 2 characters).':
+      'Saisissez un nom (2 caractères minimum).',
   'Enter a valid email address.': 'Saisissez une adresse e-mail valide.',
   'At least 8 characters.': '8 caractères minimum.',
   'Admin created': 'Admin créé',
-  'An activation email was sent to {e}.': 'Un e-mail d\'activation a été envoyé à {e}.',
-  'The email could not be sent. Share this activation link with the admin:': 'L\'e-mail n\'a pas pu être envoyé. Partagez ce lien d\'activation avec l\'admin :',
-  'This email address is already in use.': 'Cette adresse e-mail est déjà utilisée.',
+  'An activation email was sent to {e}.':
+      'Un e-mail d\'activation a été envoyé à {e}.',
+  'The email could not be sent. Share this activation link with the admin:':
+      'L\'e-mail n\'a pas pu être envoyé. Partagez ce lien d\'activation avec l\'admin :',
+  'This email address is already in use.':
+      'Cette adresse e-mail est déjà utilisée.',
   'Subscription': 'Abonnement',
   'Expires on': 'Expire le',
   'Status': 'Statut',
@@ -53,15 +64,20 @@ const Map<String, String> frStrings = {
   'Subscription renewed.': 'Abonnement renouvelé.',
   'Reset password': 'Réinitialiser le mot de passe',
   'Reset the password?': 'Réinitialiser le mot de passe ?',
-  'A temporary password will be generated. The admin must change it at next sign-in.': 'Un mot de passe temporaire sera généré. L\'admin devra le changer à la prochaine connexion.',
-  'Save it now; it will not be shown again.': 'Enregistrez-le maintenant ; il ne sera plus affiché.',
+  'A temporary password will be generated. The admin must change it at next sign-in.':
+      'Un mot de passe temporaire sera généré. L\'admin devra le changer à la prochaine connexion.',
+  'Save it now; it will not be shown again.':
+      'Enregistrez-le maintenant ; il ne sera plus affiché.',
   'Resend invitation': 'Renvoyer l\'invitation',
-  'Choose a new temporary password (at least 8 characters).': 'Choisissez un nouveau mot de passe temporaire (8 caractères minimum).',
+  'Choose a new temporary password (at least 8 characters).':
+      'Choisissez un nouveau mot de passe temporaire (8 caractères minimum).',
   'Send': 'Envoyer',
   'Delete': 'Supprimer',
   'Delete this admin?': 'Supprimer cet admin ?',
-  'Their farmers, cows, and alerts will be permanently deleted.': 'Ses éleveurs, vaches et alertes seront supprimés définitivement.',
-  'This pending account will be deleted.': 'Ce compte en attente sera supprimé.',
+  'Their farmers, cows, and alerts will be permanently deleted.':
+      'Ses éleveurs, vaches et alertes seront supprimés définitivement.',
+  'This pending account will be deleted.':
+      'Ce compte en attente sera supprimé.',
   'Admin deleted.': 'Admin supprimé.',
   'No requests found.': 'Aucune demande.',
   'Sign-up': 'Inscription',
@@ -72,11 +88,13 @@ const Map<String, String> frStrings = {
   'Reject': 'Refuser',
   'Approve for how many months?': 'Approuver pour combien de mois ?',
   'Reject this request?': 'Refuser cette demande ?',
-  'This request will be marked as rejected.': 'Cette demande sera marquée comme refusée.',
+  'This request will be marked as rejected.':
+      'Cette demande sera marquée comme refusée.',
   'Request approved.': 'Demande approuvée.',
   'Request rejected.': 'Demande refusée.',
   'Admin account created': 'Compte admin créé',
-  'Share these sign-in details with {e}.': 'Partagez ces identifiants avec {e}.',
+  'Share these sign-in details with {e}.':
+      'Partagez ces identifiants avec {e}.',
   'This request is no longer pending.': 'Cette demande n\'est plus en attente.',
   'Superadmin': 'Superadmin',
   'Settings': 'Paramètres',
@@ -84,7 +102,8 @@ const Map<String, String> frStrings = {
   'Change password': 'Changer le mot de passe',
   'Log out': 'Se déconnecter',
   'Log out?': 'Se déconnecter ?',
-  'You will be signed out of this device.': 'Vous serez déconnecté de cet appareil.',
+  'You will be signed out of this device.':
+      'Vous serez déconnecté de cet appareil.',
   'Current password': 'Mot de passe actuel',
   'New password': 'Nouveau mot de passe',
   'Confirm new password': 'Confirmer le nouveau mot de passe',
@@ -93,11 +112,14 @@ const Map<String, String> frStrings = {
   'Current password is incorrect.': 'Le mot de passe actuel est incorrect.',
   'Password changed.': 'Mot de passe modifié.',
   'Save': 'Enregistrer',
-  'Server is waking up, please wait': 'Le serveur se réveille, veuillez patienter',
+  'Server is waking up, please wait':
+      'Le serveur se réveille, veuillez patienter',
   'This can take up to a minute.': 'Cela peut prendre jusqu\'à une minute.',
-  'Unable to connect to the server. Check your connection and try again.': 'Impossible de se connecter au serveur. Vérifiez votre connexion et réessayez.',
+  'Unable to connect to the server. Check your connection and try again.':
+      'Impossible de se connecter au serveur. Vérifiez votre connexion et réessayez.',
   'The request could not be completed.': 'La requête n\'a pas pu aboutir.',
-  'The server returned an invalid response.': 'Le serveur a renvoyé une réponse invalide.',
+  'The server returned an invalid response.':
+      'Le serveur a renvoyé une réponse invalide.',
   'Smart Élevage': 'Smart Élevage',
   'Password': 'Mot de passe',
   'Enter your email.': 'Saisissez votre e-mail.',
@@ -107,32 +129,44 @@ const Map<String, String> frStrings = {
   'Show password': 'Afficher le mot de passe',
   'Hide password': 'Masquer le mot de passe',
   'Request access': 'Demander l\'accès',
-  'Submit your information and the administrator will contact you.': 'Envoyez vos informations et l\'administrateur vous contactera.',
+  'Submit your information and the administrator will contact you.':
+      'Envoyez vos informations et l\'administrateur vous contactera.',
   'Enter your name.': 'Saisissez votre nom.',
   'Message': 'Message',
   'Send request': 'Envoyer la demande',
   'Sending...': 'Envoi...',
-  'Request sent. The administrator will contact you.': 'Demande envoyée. L\'administrateur vous contactera.',
+  'Request sent. The administrator will contact you.':
+      'Demande envoyée. L\'administrateur vous contactera.',
   'Back to login': 'Retour à la connexion',
-  'A request or an account already exists for this email': 'Une demande ou un compte existe déjà pour cet e-mail',
-  'Please check the information and try again.': 'Vérifiez les informations et réessayez.',
+  'A request or an account already exists for this email':
+      'Une demande ou un compte existe déjà pour cet e-mail',
+  'Please check the information and try again.':
+      'Vérifiez les informations et réessayez.',
   'Invalid email or password': 'E-mail ou mot de passe incorrect',
-  'Too many attempts, try again in a minute': 'Trop de tentatives, réessayez dans une minute',
-  'Unable to securely save your session. Please try again.': 'Impossible d\'enregistrer votre session en toute sécurité. Réessayez.',
-  'Session expired, please sign in again': 'Session expirée, veuillez vous reconnecter',
-  'You must change your password before continuing.': 'Vous devez changer votre mot de passe avant de continuer.',
+  'Too many attempts, try again in a minute':
+      'Trop de tentatives, réessayez dans une minute',
+  'Unable to securely save your session. Please try again.':
+      'Impossible d\'enregistrer votre session en toute sécurité. Réessayez.',
+  'Session expired, please sign in again':
+      'Session expirée, veuillez vous reconnecter',
+  'You must change your password before continuing.':
+      'Vous devez changer votre mot de passe avant de continuer.',
   'Your subscription has expired.': 'Votre abonnement a expiré.',
-  'Unable to load your session. Check your connection and try again.': 'Impossible de charger votre session. Vérifiez votre connexion et réessayez.',
+  'Unable to load your session. Check your connection and try again.':
+      'Impossible de charger votre session. Vérifiez votre connexion et réessayez.',
   'Unable to log out. Please try again.': 'Déconnexion impossible. Réessayez.',
   'Enter a new password.': 'Saisissez un nouveau mot de passe.',
-  'Password must be at least 8 characters.': 'Le mot de passe doit contenir au moins 8 caractères.',
+  'Password must be at least 8 characters.':
+      'Le mot de passe doit contenir au moins 8 caractères.',
   'Confirm your new password.': 'Confirmez votre nouveau mot de passe.',
   'Subscription expires': 'Expiration de l\'abonnement',
   'Days remaining': 'Jours restants',
   'Request renewal': 'Demander le renouvellement',
-  'A renewal request is already pending': 'Une demande de renouvellement est déjà en attente',
+  'A renewal request is already pending':
+      'Une demande de renouvellement est déjà en attente',
   'Renewal request submitted.': 'Demande de renouvellement envoyée.',
-  'Unable to load subscription details.': 'Impossible de charger les détails de l\'abonnement.',
+  'Unable to load subscription details.':
+      'Impossible de charger les détails de l\'abonnement.',
   'Check again': 'Vérifier à nouveau',
   'Expiration date unavailable.': 'Date d\'expiration indisponible.',
   'Loading...': 'Chargement...',
@@ -165,25 +199,31 @@ const Map<String, String> frStrings = {
   'Add cow': 'Ajouter une vache',
   'Edit cow': 'Modifier la vache',
   'Delete cow': 'Supprimer la vache',
-  'Delete this cow profile? This action cannot be undone.': 'Supprimer le profil de cette vache ? Cette action est irréversible.',
+  'Delete this cow profile? This action cannot be undone.':
+      'Supprimer le profil de cette vache ? Cette action est irréversible.',
   'Cow ID': 'ID de la vache',
   'Enter a cow ID.': 'Saisissez l\'ID de la vache.',
   'Birth date': 'Date de naissance',
   'Select a birth date.': 'Choisissez une date de naissance.',
-  'Birth date cannot be in the future.': 'La date de naissance ne peut pas être dans le futur.',
+  'Birth date cannot be in the future.':
+      'La date de naissance ne peut pas être dans le futur.',
   'Weight (kg)': 'Poids (kg)',
-  'Enter a valid weight greater than 0.': 'Saisissez un poids valide supérieur à 0.',
-  'Weight must be no more than 1500 kg.': 'Le poids ne doit pas dépasser 1500 kg.',
+  'Enter a valid weight greater than 0.':
+      'Saisissez un poids valide supérieur à 0.',
+  'Weight must be no more than 1500 kg.':
+      'Le poids ne doit pas dépasser 1500 kg.',
   'Dairy': 'Laitière',
   'Beef': 'Viande',
   'Dual purpose': 'Mixte',
   'Breed': 'Race',
   'NFC UID (optional)': 'UID NFC (facultatif)',
-  'Enter 8 to 32 hexadecimal characters (separators are optional).': 'Saisissez 8 à 32 caractères hexadécimaux (séparateurs facultatifs).',
+  'Enter 8 to 32 hexadecimal characters (separators are optional).':
+      'Saisissez 8 à 32 caractères hexadécimaux (séparateurs facultatifs).',
   'Clear NFC UID': 'Effacer l\'UID NFC',
   'Save cow': 'Enregistrer la vache',
   'Saving...': 'Enregistrement...',
-  'Cow ID or NFC tag already exists. Check the values and try again.': 'L\'ID de la vache ou le tag NFC existe déjà. Vérifiez les valeurs et réessayez.',
+  'Cow ID or NFC tag already exists. Check the values and try again.':
+      'L\'ID de la vache ou le tag NFC existe déjà. Vérifiez les valeurs et réessayez.',
   'Unable to load cows.': 'Impossible de charger les vaches.',
   'Unable to load this cow.': 'Impossible de charger cette vache.',
   'Unable to delete this cow.': 'Impossible de supprimer cette vache.',
@@ -202,12 +242,16 @@ const Map<String, String> frStrings = {
   'AI appetite verdict': 'Verdict IA sur l\'appétit',
   'Model confidence': 'Confiance du modèle',
   '14-day appetite trend': 'Tendance de l\'appétit sur 14 jours',
-  'Appetite is increasing. Continue monitoring daily intake.': 'L\'appétit augmente. Continuez à surveiller la consommation quotidienne.',
-  'Appetite is stable. Continue the regular feeding routine.': 'L\'appétit est stable. Poursuivez la routine d\'alimentation habituelle.',
-  'Appetite is decreasing. Check the cow and consider contacting a vet.': 'L\'appétit diminue. Examinez la vache et envisagez de contacter un vétérinaire.',
+  'Appetite is increasing. Continue monitoring daily intake.':
+      'L\'appétit augmente. Continuez à surveiller la consommation quotidienne.',
+  'Appetite is stable. Continue the regular feeding routine.':
+      'L\'appétit est stable. Poursuivez la routine d\'alimentation habituelle.',
+  'Appetite is decreasing. Check the cow and consider contacting a vet.':
+      'L\'appétit diminue. Examinez la vache et envisagez de contacter un vétérinaire.',
   'Search by day': 'Rechercher par jour',
   'Unable to read this day data.': 'Impossible de lire les données de ce jour.',
-  'No data is available for this day.': 'Aucune donnée disponible pour ce jour.',
+  'No data is available for this day.':
+      'Aucune donnée disponible pour ce jour.',
   'Age': 'Âge',
   'LIVE': 'EN DIRECT',
   'Latest realtime reading': 'Dernière lecture en direct',
@@ -219,9 +263,11 @@ const Map<String, String> frStrings = {
   'Average meal': 'Repas moyen',
   'First visit': 'Première visite',
   'Last visit': 'Dernière visite',
-  'Live updates are temporarily unavailable.': 'Les mises à jour en direct sont temporairement indisponibles.',
+  'Live updates are temporarily unavailable.':
+      'Les mises à jour en direct sont temporairement indisponibles.',
   'Cows to watch': 'Vaches à surveiller',
-  'No low-appetite cows in the latest data.': 'Aucune vache à faible appétit dans les dernières données.',
+  'No low-appetite cows in the latest data.':
+      'Aucune vache à faible appétit dans les dernières données.',
   'Unread alerts': 'Alertes non lues',
   'Cow profile': 'Profil de la vache',
   'Daily summaries': 'Résumés quotidiens',
@@ -238,11 +284,15 @@ const Map<String, String> frStrings = {
   'Home': 'Accueil',
   'Feeders': 'Mangeoires',
   'Send renewal request?': 'Envoyer la demande de renouvellement ?',
-  'Your request, with the message above, will be sent to the administrator so they can renew your subscription.': 'Votre demande, avec le message ci-dessus, sera envoyée à l\'administrateur pour qu\'il renouvelle votre abonnement.',
-  'Write a short note for the administrator (for example why you want to renew). It is sent together with your renewal request.': 'Écrivez un court mot à l\'administrateur (par exemple pourquoi vous souhaitez renouveler). Il est envoyé avec votre demande.',
+  'Your request, with the message above, will be sent to the administrator so they can renew your subscription.':
+      'Votre demande, avec le message ci-dessus, sera envoyée à l\'administrateur pour qu\'il renouvelle votre abonnement.',
+  'Write a short note for the administrator (for example why you want to renew). It is sent together with your renewal request.':
+      'Écrivez un court mot à l\'administrateur (par exemple pourquoi vous souhaitez renouveler). Il est envoyé avec votre demande.',
   'Change your password?': 'Changer votre mot de passe ?',
-  'Your current password will be replaced by the new one. You will use it the next time you sign in.': 'Votre mot de passe actuel sera remplacé par le nouveau. Vous l\'utiliserez à la prochaine connexion.',
-  'Your request, together with your message, will be sent to the administrator so they can renew your subscription.': 'Votre demande, avec votre message, sera envoyée à l\'administrateur pour qu\'il renouvelle votre abonnement.',
+  'Your current password will be replaced by the new one. You will use it the next time you sign in.':
+      'Votre mot de passe actuel sera remplacé par le nouveau. Vous l\'utiliserez à la prochaine connexion.',
+  'Your request, together with your message, will be sent to the administrator so they can renew your subscription.':
+      'Votre demande, avec votre message, sera envoyée à l\'administrateur pour qu\'il renouvelle votre abonnement.',
   'Renew your subscription': 'Renouveler votre abonnement',
   'Appearance': 'Apparence',
   'Night is on': 'Mode nuit activé',
@@ -251,17 +301,23 @@ const Map<String, String> frStrings = {
   'Administrator': 'Administrateur',
   'Save changes?': 'Enregistrer les modifications ?',
   'Add this cow?': 'Ajouter cette vache ?',
-  'The profile of this cow will be updated with the details you entered.': 'Le profil de cette vache sera mis à jour avec les informations saisies.',
-  'A new cow profile will be added to your herd with the details you entered.': 'Un nouveau profil de vache sera ajouté à votre troupeau avec les informations saisies.',
+  'The profile of this cow will be updated with the details you entered.':
+      'Le profil de cette vache sera mis à jour avec les informations saisies.',
+  'A new cow profile will be added to your herd with the details you entered.':
+      'Un nouveau profil de vache sera ajouté à votre troupeau avec les informations saisies.',
   'Save changes': 'Enregistrer les modifications',
-  'Hex UID; separators and spaces are accepted.': 'UID hexadécimal ; séparateurs et espaces acceptés.',
+  'Hex UID; separators and spaces are accepted.':
+      'UID hexadécimal ; séparateurs et espaces acceptés.',
   'Filters': 'Filtres',
   'Filters applied': 'Filtres appliqués',
   'Filter cows': 'Filtrer les vaches',
   'Appetite': 'Appétit',
-  'Readings and appetite analysis will appear here once the feeder records this cow.': 'Les lectures et l\'analyse d\'appétit apparaîtront ici dès que la mangeoire enregistrera cette vache.',
-  'This cow profile and its linked records will be permanently deleted. This action cannot be undone.': 'Ce profil et ses données associées seront supprimés définitivement. Cette action est irréversible.',
-  'You will be signed out on this device and will need to sign in again.': 'Vous serez déconnecté de cet appareil et devrez vous reconnecter.',
+  'Readings and appetite analysis will appear here once the feeder records this cow.':
+      'Les lectures et l\'analyse d\'appétit apparaîtront ici dès que la mangeoire enregistrera cette vache.',
+  'This cow profile and its linked records will be permanently deleted. This action cannot be undone.':
+      'Ce profil et ses données associées seront supprimés définitivement. Cette action est irréversible.',
+  'You will be signed out on this device and will need to sign in again.':
+      'Vous serez déconnecté de cet appareil et devrez vous reconnecter.',
   'Add available food?': 'Ajouter l\'aliment disponible ?',
   'Add food': 'Ajouter de l\'aliment',
   'Unable to connect to the server.': 'Impossible de se connecter au serveur.',
@@ -284,14 +340,17 @@ const Map<String, String> frStrings = {
   'Add': 'Ajouter',
   'Low feed': 'Aliment faible',
   'Create a new invitation?': 'Créer une nouvelle invitation ?',
-  'A new invitation code will be generated so a farmer can join your farm.': 'Un nouveau code d\'invitation sera généré pour qu\'un éleveur rejoigne votre ferme.',
+  'A new invitation code will be generated so a farmer can join your farm.':
+      'Un nouveau code d\'invitation sera généré pour qu\'un éleveur rejoigne votre ferme.',
   'Create': 'Créer',
   'Revoke this invitation?': 'Révoquer cette invitation ?',
-  'This invitation will stop working and nobody will be able to join with it.': 'Cette invitation ne fonctionnera plus et personne ne pourra l\'utiliser.',
+  'This invitation will stop working and nobody will be able to join with it.':
+      'Cette invitation ne fonctionnera plus et personne ne pourra l\'utiliser.',
   'Revoke': 'Révoquer',
   'Invite farmer': 'Inviter un éleveur',
   'Invitation': 'Invitation',
-  'Single use. Share it only in person.': 'Usage unique. Partagez-la uniquement en personne.',
+  'Single use. Share it only in person.':
+      'Usage unique. Partagez-la uniquement en personne.',
   'New invitation': 'Nouvelle invitation',
   'Invitations': 'Invitations',
   'No invitations yet.': 'Aucune invitation pour le moment.',
@@ -302,12 +361,14 @@ const Map<String, String> frStrings = {
   'No farmers yet.': 'Aucun éleveur pour le moment.',
   'Alert marked as read.': 'Alerte marquée comme lue.',
   'Delete this alert?': 'Supprimer cette alerte ?',
-  'This alert will be permanently deleted. This action cannot be undone.': 'Cette alerte sera supprimée définitivement. Cette action est irréversible.',
+  'This alert will be permanently deleted. This action cannot be undone.':
+      'Cette alerte sera supprimée définitivement. Cette action est irréversible.',
   'Alert deleted.': 'Alerte supprimée.',
   'Mark as read': 'Marquer comme lue',
   'Super Admin': 'Super Admin',
   'Send this alert?': 'Envoyer cette alerte ?',
-  'This alert will be sent to all farmers.': 'Cette alerte sera envoyée à tous les éleveurs.',
+  'This alert will be sent to all farmers.':
+      'Cette alerte sera envoyée à tous les éleveurs.',
   'Weigh': 'Peser',
   'Jan': 'Janv.',
   'Feb': 'Févr.',
@@ -332,7 +393,8 @@ const Map<String, String> frStrings = {
   '{n} payments recorded': '{n} paiements enregistrés',
   'This month': 'Ce mois-ci',
   'Expected monthly': 'Attendu par mois',
-  'Lost to expired subscriptions (per month)': 'Perte due aux abonnements expirés (par mois)',
+  'Lost to expired subscriptions (per month)':
+      'Perte due aux abonnements expirés (par mois)',
   'Revenue by month': 'Revenus par mois',
   'No payments recorded yet.': 'Aucun paiement enregistré.',
   'Plans': 'Formules',
@@ -341,7 +403,8 @@ const Map<String, String> frStrings = {
   '{p}% of admins': '{p}% des admins',
   'admins': 'admins',
   '{d} days': '{d} jours',
-  'Instructions already read by farmers': 'Instructions déjà lues par les éleveurs',
+  'Instructions already read by farmers':
+      'Instructions déjà lues par les éleveurs',
   'Actions per day': 'Actions par jour',
   'No actions sent in this period.': 'Aucune action envoyée sur cette période.',
   'Most active admins': 'Admins les plus actifs',
@@ -359,13 +422,16 @@ const Map<String, String> frStrings = {
   'Message only': 'Message seul',
   'the cow': 'la vache',
   'Please prepare {cow} for sale.': 'Veuillez préparer {cow} pour la vente.',
-  'Please call the vet for {cow}.': 'Veuillez appeler le vétérinaire pour {cow}.',
-  'Please send {cow} to the butcher.': 'Veuillez envoyer {cow} chez le boucher.',
+  'Please call the vet for {cow}.':
+      'Veuillez appeler le vétérinaire pour {cow}.',
+  'Please send {cow} to the butcher.':
+      'Veuillez envoyer {cow} chez le boucher.',
   'Please weigh {cow}.': 'Veuillez peser {cow}.',
   'Choose a cow first.': 'Choisissez d\'abord une vache.',
   'Send this notification?': 'Envoyer cette notification ?',
   'It will be sent to all farmers.': 'Elle sera envoyée à tous les éleveurs.',
-  'This message will be sent to all farmers.': 'Ce message sera envoyé à tous les éleveurs.',
+  'This message will be sent to all farmers.':
+      'Ce message sera envoyé à tous les éleveurs.',
   'Notification sent.': 'Notification envoyée.',
   'Delete this notification?': 'Supprimer cette notification ?',
   'It will be removed from the history.': 'Elle sera retirée de l\'historique.',

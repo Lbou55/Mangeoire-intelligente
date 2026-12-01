@@ -16,6 +16,11 @@ const Map<String, String> arStrings = {
   'active admins': 'مشرفون نشطون',
   'pending': 'قيد الانتظار',
   'All': 'الكل',
+  'Done by {name}': 'أنجزها {name}',
+  'Waiting for the farmer': 'في انتظار المربّي',
+  '{name} finished: {task}': '{name} أنجز: {task}',
+  'Completed tasks': 'المهام المنجزة',
+  'View': 'عرض',
   'Active': 'نشط',
   'Pending': 'قيد الانتظار',
   'Suspended': 'موقوف',
@@ -25,7 +30,8 @@ const Map<String, String> arStrings = {
   'Add admin': 'إضافة مشرف',
   'No admins.': 'لا يوجد مشرفون.',
   'New admin': 'مشرف جديد',
-  'An activation link will be emailed. The account is activated for 30 days when the admin opens the link.': 'سيتم إرسال رابط التفعيل بالبريد الإلكتروني. يُفعَّل الحساب لمدة 30 يومًا عند فتح المشرف للرابط.',
+  'An activation link will be emailed. The account is activated for 30 days when the admin opens the link.':
+      'سيتم إرسال رابط التفعيل بالبريد الإلكتروني. يُفعَّل الحساب لمدة 30 يومًا عند فتح المشرف للرابط.',
   'Name': 'الاسم',
   'Email': 'البريد الإلكتروني',
   'Phone (optional)': 'الهاتف (اختياري)',
@@ -38,7 +44,8 @@ const Map<String, String> arStrings = {
   'At least 8 characters.': '8 أحرف على الأقل.',
   'Admin created': 'تم إنشاء المشرف',
   'An activation email was sent to {e}.': 'تم إرسال رسالة التفعيل إلى {e}.',
-  'The email could not be sent. Share this activation link with the admin:': 'تعذّر إرسال البريد. شارك رابط التفعيل هذا مع المشرف:',
+  'The email could not be sent. Share this activation link with the admin:':
+      'تعذّر إرسال البريد. شارك رابط التفعيل هذا مع المشرف:',
   'This email address is already in use.': 'عنوان البريد هذا مستخدم بالفعل.',
   'Subscription': 'الاشتراك',
   'Expires on': 'ينتهي في',
@@ -53,14 +60,17 @@ const Map<String, String> arStrings = {
   'Subscription renewed.': 'تم تجديد الاشتراك.',
   'Reset password': 'إعادة تعيين كلمة المرور',
   'Reset the password?': 'إعادة تعيين كلمة المرور؟',
-  'A temporary password will be generated. The admin must change it at next sign-in.': 'سيتم توليد كلمة مرور مؤقتة. يجب على المشرف تغييرها عند تسجيل الدخول التالي.',
+  'A temporary password will be generated. The admin must change it at next sign-in.':
+      'سيتم توليد كلمة مرور مؤقتة. يجب على المشرف تغييرها عند تسجيل الدخول التالي.',
   'Save it now; it will not be shown again.': 'احفظها الآن؛ لن تظهر مرة أخرى.',
   'Resend invitation': 'إعادة إرسال الدعوة',
-  'Choose a new temporary password (at least 8 characters).': 'اختر كلمة مرور مؤقتة جديدة (8 أحرف على الأقل).',
+  'Choose a new temporary password (at least 8 characters).':
+      'اختر كلمة مرور مؤقتة جديدة (8 أحرف على الأقل).',
   'Send': 'إرسال',
   'Delete': 'حذف',
   'Delete this admin?': 'حذف هذا المشرف؟',
-  'Their farmers, cows, and alerts will be permanently deleted.': 'سيتم حذف مربّيه وأبقاره وتنبيهاته نهائيًا.',
+  'Their farmers, cows, and alerts will be permanently deleted.':
+      'سيتم حذف مربّيه وأبقاره وتنبيهاته نهائيًا.',
   'This pending account will be deleted.': 'سيتم حذف هذا الحساب المعلّق.',
   'Admin deleted.': 'تم حذف المشرف.',
   'No requests found.': 'لا توجد طلبات.',
@@ -95,7 +105,8 @@ const Map<String, String> arStrings = {
   'Save': 'حفظ',
   'Server is waking up, please wait': 'الخادم قيد التشغيل، يرجى الانتظار',
   'This can take up to a minute.': 'قد يستغرق هذا حتى دقيقة.',
-  'Unable to connect to the server. Check your connection and try again.': 'تعذّر الاتصال بالخادم. تحقق من اتصالك وأعد المحاولة.',
+  'Unable to connect to the server. Check your connection and try again.':
+      'تعذّر الاتصال بالخادم. تحقق من اتصالك وأعد المحاولة.',
   'The request could not be completed.': 'تعذّر إكمال الطلب.',
   'The server returned an invalid response.': 'أرجع الخادم استجابة غير صالحة.',
   'Smart Élevage': 'التربية الذكية',
@@ -107,25 +118,35 @@ const Map<String, String> arStrings = {
   'Show password': 'إظهار كلمة المرور',
   'Hide password': 'إخفاء كلمة المرور',
   'Request access': 'طلب الوصول',
-  'Submit your information and the administrator will contact you.': 'أرسل معلوماتك وسيتواصل معك المشرف.',
+  'Submit your information and the administrator will contact you.':
+      'أرسل معلوماتك وسيتواصل معك المشرف.',
   'Enter your name.': 'أدخل اسمك.',
   'Message': 'الرسالة',
   'Send request': 'إرسال الطلب',
   'Sending...': 'جارٍ الإرسال...',
-  'Request sent. The administrator will contact you.': 'تم إرسال الطلب. سيتواصل معك المشرف.',
+  'Request sent. The administrator will contact you.':
+      'تم إرسال الطلب. سيتواصل معك المشرف.',
   'Back to login': 'العودة لتسجيل الدخول',
-  'A request or an account already exists for this email': 'يوجد طلب أو حساب لهذا البريد بالفعل',
-  'Please check the information and try again.': 'يرجى التحقق من المعلومات وإعادة المحاولة.',
+  'A request or an account already exists for this email':
+      'يوجد طلب أو حساب لهذا البريد بالفعل',
+  'Please check the information and try again.':
+      'يرجى التحقق من المعلومات وإعادة المحاولة.',
   'Invalid email or password': 'بريد إلكتروني أو كلمة مرور غير صحيحة',
-  'Too many attempts, try again in a minute': 'محاولات كثيرة، أعد المحاولة بعد دقيقة',
-  'Unable to securely save your session. Please try again.': 'تعذّر حفظ جلستك بأمان. أعد المحاولة.',
-  'Session expired, please sign in again': 'انتهت الجلسة، يرجى تسجيل الدخول مجددًا',
-  'You must change your password before continuing.': 'يجب تغيير كلمة المرور قبل المتابعة.',
+  'Too many attempts, try again in a minute':
+      'محاولات كثيرة، أعد المحاولة بعد دقيقة',
+  'Unable to securely save your session. Please try again.':
+      'تعذّر حفظ جلستك بأمان. أعد المحاولة.',
+  'Session expired, please sign in again':
+      'انتهت الجلسة، يرجى تسجيل الدخول مجددًا',
+  'You must change your password before continuing.':
+      'يجب تغيير كلمة المرور قبل المتابعة.',
   'Your subscription has expired.': 'انتهى اشتراكك.',
-  'Unable to load your session. Check your connection and try again.': 'تعذّر تحميل جلستك. تحقق من اتصالك وأعد المحاولة.',
+  'Unable to load your session. Check your connection and try again.':
+      'تعذّر تحميل جلستك. تحقق من اتصالك وأعد المحاولة.',
   'Unable to log out. Please try again.': 'تعذّر تسجيل الخروج. أعد المحاولة.',
   'Enter a new password.': 'أدخل كلمة مرور جديدة.',
-  'Password must be at least 8 characters.': 'يجب أن تتكوّن كلمة المرور من 8 أحرف على الأقل.',
+  'Password must be at least 8 characters.':
+      'يجب أن تتكوّن كلمة المرور من 8 أحرف على الأقل.',
   'Confirm your new password.': 'أكّد كلمة المرور الجديدة.',
   'Subscription expires': 'ينتهي الاشتراك',
   'Days remaining': 'الأيام المتبقية',
@@ -165,12 +186,14 @@ const Map<String, String> arStrings = {
   'Add cow': 'إضافة بقرة',
   'Edit cow': 'تعديل البقرة',
   'Delete cow': 'حذف البقرة',
-  'Delete this cow profile? This action cannot be undone.': 'حذف ملف هذه البقرة؟ لا يمكن التراجع عن هذا الإجراء.',
+  'Delete this cow profile? This action cannot be undone.':
+      'حذف ملف هذه البقرة؟ لا يمكن التراجع عن هذا الإجراء.',
   'Cow ID': 'معرّف البقرة',
   'Enter a cow ID.': 'أدخل معرّف البقرة.',
   'Birth date': 'تاريخ الميلاد',
   'Select a birth date.': 'اختر تاريخ الميلاد.',
-  'Birth date cannot be in the future.': 'لا يمكن أن يكون تاريخ الميلاد في المستقبل.',
+  'Birth date cannot be in the future.':
+      'لا يمكن أن يكون تاريخ الميلاد في المستقبل.',
   'Weight (kg)': 'الوزن (كغ)',
   'Enter a valid weight greater than 0.': 'أدخل وزنًا صالحًا أكبر من 0.',
   'Weight must be no more than 1500 kg.': 'يجب ألا يتجاوز الوزن 1500 كغ.',
@@ -179,11 +202,13 @@ const Map<String, String> arStrings = {
   'Dual purpose': 'مزدوجة الغرض',
   'Breed': 'السلالة',
   'NFC UID (optional)': 'معرّف NFC (اختياري)',
-  'Enter 8 to 32 hexadecimal characters (separators are optional).': 'أدخل من 8 إلى 32 رمزًا سداسيًا عشريًا (الفواصل اختيارية).',
+  'Enter 8 to 32 hexadecimal characters (separators are optional).':
+      'أدخل من 8 إلى 32 رمزًا سداسيًا عشريًا (الفواصل اختيارية).',
   'Clear NFC UID': 'مسح معرّف NFC',
   'Save cow': 'حفظ البقرة',
   'Saving...': 'جارٍ الحفظ...',
-  'Cow ID or NFC tag already exists. Check the values and try again.': 'معرّف البقرة أو بطاقة NFC موجودة بالفعل. تحقق من القيم وأعد المحاولة.',
+  'Cow ID or NFC tag already exists. Check the values and try again.':
+      'معرّف البقرة أو بطاقة NFC موجودة بالفعل. تحقق من القيم وأعد المحاولة.',
   'Unable to load cows.': 'تعذّر تحميل الأبقار.',
   'Unable to load this cow.': 'تعذّر تحميل هذه البقرة.',
   'Unable to delete this cow.': 'تعذّر حذف هذه البقرة.',
@@ -202,9 +227,12 @@ const Map<String, String> arStrings = {
   'AI appetite verdict': 'تقييم الذكاء الاصطناعي للشهية',
   'Model confidence': 'ثقة النموذج',
   '14-day appetite trend': 'اتجاه الشهية خلال 14 يومًا',
-  'Appetite is increasing. Continue monitoring daily intake.': 'الشهية في ازدياد. واصل مراقبة الاستهلاك اليومي.',
-  'Appetite is stable. Continue the regular feeding routine.': 'الشهية مستقرة. واصل روتين التغذية المعتاد.',
-  'Appetite is decreasing. Check the cow and consider contacting a vet.': 'الشهية في انخفاض. افحص البقرة وفكّر في استشارة طبيب بيطري.',
+  'Appetite is increasing. Continue monitoring daily intake.':
+      'الشهية في ازدياد. واصل مراقبة الاستهلاك اليومي.',
+  'Appetite is stable. Continue the regular feeding routine.':
+      'الشهية مستقرة. واصل روتين التغذية المعتاد.',
+  'Appetite is decreasing. Check the cow and consider contacting a vet.':
+      'الشهية في انخفاض. افحص البقرة وفكّر في استشارة طبيب بيطري.',
   'Search by day': 'البحث حسب اليوم',
   'Unable to read this day data.': 'تعذّرت قراءة بيانات هذا اليوم.',
   'No data is available for this day.': 'لا توجد بيانات لهذا اليوم.',
@@ -219,9 +247,11 @@ const Map<String, String> arStrings = {
   'Average meal': 'متوسط الوجبة',
   'First visit': 'أول زيارة',
   'Last visit': 'آخر زيارة',
-  'Live updates are temporarily unavailable.': 'التحديثات المباشرة غير متاحة مؤقتًا.',
+  'Live updates are temporarily unavailable.':
+      'التحديثات المباشرة غير متاحة مؤقتًا.',
   'Cows to watch': 'أبقار تحت المراقبة',
-  'No low-appetite cows in the latest data.': 'لا توجد أبقار ضعيفة الشهية في آخر البيانات.',
+  'No low-appetite cows in the latest data.':
+      'لا توجد أبقار ضعيفة الشهية في آخر البيانات.',
   'Unread alerts': 'تنبيهات غير مقروءة',
   'Cow profile': 'ملف البقرة',
   'Daily summaries': 'الملخصات اليومية',
@@ -238,11 +268,15 @@ const Map<String, String> arStrings = {
   'Home': 'الرئيسية',
   'Feeders': 'الموزّعات',
   'Send renewal request?': 'إرسال طلب التجديد؟',
-  'Your request, with the message above, will be sent to the administrator so they can renew your subscription.': 'سيتم إرسال طلبك مع الرسالة أعلاه إلى المشرف ليجدد اشتراكك.',
-  'Write a short note for the administrator (for example why you want to renew). It is sent together with your renewal request.': 'اكتب ملاحظة قصيرة للمشرف (مثلًا سبب رغبتك في التجديد). تُرسل مع طلب التجديد.',
+  'Your request, with the message above, will be sent to the administrator so they can renew your subscription.':
+      'سيتم إرسال طلبك مع الرسالة أعلاه إلى المشرف ليجدد اشتراكك.',
+  'Write a short note for the administrator (for example why you want to renew). It is sent together with your renewal request.':
+      'اكتب ملاحظة قصيرة للمشرف (مثلًا سبب رغبتك في التجديد). تُرسل مع طلب التجديد.',
   'Change your password?': 'تغيير كلمة المرور؟',
-  'Your current password will be replaced by the new one. You will use it the next time you sign in.': 'سيتم استبدال كلمة المرور الحالية بالجديدة. ستستخدمها في المرة القادمة لتسجيل الدخول.',
-  'Your request, together with your message, will be sent to the administrator so they can renew your subscription.': 'سيتم إرسال طلبك مع رسالتك إلى المشرف ليجدد اشتراكك.',
+  'Your current password will be replaced by the new one. You will use it the next time you sign in.':
+      'سيتم استبدال كلمة المرور الحالية بالجديدة. ستستخدمها في المرة القادمة لتسجيل الدخول.',
+  'Your request, together with your message, will be sent to the administrator so they can renew your subscription.':
+      'سيتم إرسال طلبك مع رسالتك إلى المشرف ليجدد اشتراكك.',
   'Renew your subscription': 'جدّد اشتراكك',
   'Appearance': 'المظهر',
   'Night is on': 'الوضع الليلي مفعّل',
@@ -251,17 +285,23 @@ const Map<String, String> arStrings = {
   'Administrator': 'المشرف',
   'Save changes?': 'حفظ التغييرات؟',
   'Add this cow?': 'إضافة هذه البقرة؟',
-  'The profile of this cow will be updated with the details you entered.': 'سيتم تحديث ملف هذه البقرة بالتفاصيل التي أدخلتها.',
-  'A new cow profile will be added to your herd with the details you entered.': 'ستتم إضافة ملف بقرة جديد إلى قطيعك بالتفاصيل التي أدخلتها.',
+  'The profile of this cow will be updated with the details you entered.':
+      'سيتم تحديث ملف هذه البقرة بالتفاصيل التي أدخلتها.',
+  'A new cow profile will be added to your herd with the details you entered.':
+      'ستتم إضافة ملف بقرة جديد إلى قطيعك بالتفاصيل التي أدخلتها.',
   'Save changes': 'حفظ التغييرات',
-  'Hex UID; separators and spaces are accepted.': 'معرّف سداسي عشري؛ الفواصل والمسافات مقبولة.',
+  'Hex UID; separators and spaces are accepted.':
+      'معرّف سداسي عشري؛ الفواصل والمسافات مقبولة.',
   'Filters': 'التصفية',
   'Filters applied': 'تم تطبيق التصفية',
   'Filter cows': 'تصفية الأبقار',
   'Appetite': 'الشهية',
-  'Readings and appetite analysis will appear here once the feeder records this cow.': 'ستظهر القراءات وتحليل الشهية هنا بعد أن يسجّل الموزّع هذه البقرة.',
-  'This cow profile and its linked records will be permanently deleted. This action cannot be undone.': 'سيتم حذف ملف هذه البقرة وسجلاتها المرتبطة نهائيًا. لا يمكن التراجع عن هذا الإجراء.',
-  'You will be signed out on this device and will need to sign in again.': 'سيتم تسجيل خروجك من هذا الجهاز وستحتاج إلى تسجيل الدخول مجددًا.',
+  'Readings and appetite analysis will appear here once the feeder records this cow.':
+      'ستظهر القراءات وتحليل الشهية هنا بعد أن يسجّل الموزّع هذه البقرة.',
+  'This cow profile and its linked records will be permanently deleted. This action cannot be undone.':
+      'سيتم حذف ملف هذه البقرة وسجلاتها المرتبطة نهائيًا. لا يمكن التراجع عن هذا الإجراء.',
+  'You will be signed out on this device and will need to sign in again.':
+      'سيتم تسجيل خروجك من هذا الجهاز وستحتاج إلى تسجيل الدخول مجددًا.',
   'Add available food?': 'إضافة العلف المتوفر؟',
   'Add food': 'إضافة علف',
   'Unable to connect to the server.': 'تعذّر الاتصال بالخادم.',
@@ -284,14 +324,17 @@ const Map<String, String> arStrings = {
   'Add': 'إضافة',
   'Low feed': 'علف قليل',
   'Create a new invitation?': 'إنشاء دعوة جديدة؟',
-  'A new invitation code will be generated so a farmer can join your farm.': 'سيتم توليد رمز دعوة جديد ليتمكن مربٍّ من الانضمام إلى مزرعتك.',
+  'A new invitation code will be generated so a farmer can join your farm.':
+      'سيتم توليد رمز دعوة جديد ليتمكن مربٍّ من الانضمام إلى مزرعتك.',
   'Create': 'إنشاء',
   'Revoke this invitation?': 'إلغاء هذه الدعوة؟',
-  'This invitation will stop working and nobody will be able to join with it.': 'ستتوقف هذه الدعوة عن العمل ولن يتمكن أحد من الانضمام بها.',
+  'This invitation will stop working and nobody will be able to join with it.':
+      'ستتوقف هذه الدعوة عن العمل ولن يتمكن أحد من الانضمام بها.',
   'Revoke': 'إلغاء الدعوة',
   'Invite farmer': 'دعوة مربٍّ',
   'Invitation': 'دعوة',
-  'Single use. Share it only in person.': 'للاستخدام مرة واحدة. شاركها شخصيًا فقط.',
+  'Single use. Share it only in person.':
+      'للاستخدام مرة واحدة. شاركها شخصيًا فقط.',
   'New invitation': 'دعوة جديدة',
   'Invitations': 'الدعوات',
   'No invitations yet.': 'لا توجد دعوات بعد.',
@@ -302,12 +345,14 @@ const Map<String, String> arStrings = {
   'No farmers yet.': 'لا يوجد مربّون بعد.',
   'Alert marked as read.': 'تم تعليم التنبيه كمقروء.',
   'Delete this alert?': 'حذف هذا التنبيه؟',
-  'This alert will be permanently deleted. This action cannot be undone.': 'سيتم حذف هذا التنبيه نهائيًا. لا يمكن التراجع عن هذا الإجراء.',
+  'This alert will be permanently deleted. This action cannot be undone.':
+      'سيتم حذف هذا التنبيه نهائيًا. لا يمكن التراجع عن هذا الإجراء.',
   'Alert deleted.': 'تم حذف التنبيه.',
   'Mark as read': 'تعليم كمقروء',
   'Super Admin': 'المشرف العام',
   'Send this alert?': 'إرسال هذا التنبيه؟',
-  'This alert will be sent to all farmers.': 'سيتم إرسال هذا التنبيه إلى جميع المربّين.',
+  'This alert will be sent to all farmers.':
+      'سيتم إرسال هذا التنبيه إلى جميع المربّين.',
   'Weigh': 'وزن',
   'Jan': 'جانفي',
   'Feb': 'فيفري',
@@ -332,7 +377,8 @@ const Map<String, String> arStrings = {
   '{n} payments recorded': '{n} دفعة مسجّلة',
   'This month': 'هذا الشهر',
   'Expected monthly': 'المتوقع شهريًا',
-  'Lost to expired subscriptions (per month)': 'خسارة من الاشتراكات المنتهية (شهريًا)',
+  'Lost to expired subscriptions (per month)':
+      'خسارة من الاشتراكات المنتهية (شهريًا)',
   'Revenue by month': 'الإيرادات حسب الشهر',
   'No payments recorded yet.': 'لا توجد دفعات مسجّلة بعد.',
   'Plans': 'الباقات',
@@ -365,7 +411,8 @@ const Map<String, String> arStrings = {
   'Choose a cow first.': 'اختر بقرة أولًا.',
   'Send this notification?': 'إرسال هذا الإشعار؟',
   'It will be sent to all farmers.': 'سيتم إرساله إلى جميع المربّين.',
-  'This message will be sent to all farmers.': 'سيتم إرسال هذه الرسالة إلى جميع المربّين.',
+  'This message will be sent to all farmers.':
+      'سيتم إرسال هذه الرسالة إلى جميع المربّين.',
   'Notification sent.': 'تم إرسال الإشعار.',
   'Delete this notification?': 'حذف هذا الإشعار؟',
   'It will be removed from the history.': 'ستتم إزالته من السجل.',

@@ -6,7 +6,6 @@ import '../core/l10n.dart';
 import '../core/nav.dart';
 import '../core/theme.dart';
 import '../native/canaux.dart';
-import '../widgets/common.dart';
 
 /// Fingerprint check shown when the app opens (can be turned off in the profile).
 class LockPage extends StatefulWidget {

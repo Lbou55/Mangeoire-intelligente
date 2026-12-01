@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:intl/intl.dart';
 
 import '../core/l10n.dart';
 import '../core/theme.dart';
-import '../services/api.dart' show dateOnly;
 import '../services/api_client.dart';
-import 'carte.dart';
 import 'ico.dart';
 
 export '../services/api.dart' show dateOnly;
@@ -238,13 +237,33 @@ class AsyncBodyState<T> extends State<AsyncBody<T>> {
 
 String formatDate(BuildContext context, DateTime? d) {
   if (d == null) return '—';
-  return dateOnly(d);
+  return DateFormat.yMd(AppL10n.of(context).locale.toString()).format(d);
 }
 
-String formatDateTime(DateTime? d) {
+String formatDateString(BuildContext context, String? value) {
+  if (value == null || value.isEmpty) return '—';
+  final date = DateTime.tryParse(value);
+  return date == null ? value : formatDate(context, date);
+}
+
+String formatDateTime(BuildContext context, DateTime? d) {
   if (d == null) return '—';
-  String two(int n) => n.toString().padLeft(2, '0');
-  return '${dateOnly(d)}  ${two(d.hour)}:${two(d.minute)}';
+  final locale = AppL10n.of(context).locale.toString();
+  return '${DateFormat.yMd(locale).format(d)}  ${DateFormat.Hm(locale).format(d)}';
+}
+
+String formatNumber(
+  BuildContext context,
+  num value, {
+  int decimalDigits = 0,
+}) {
+  final number = NumberFormat.decimalPattern(
+    AppL10n.of(context).locale.toString(),
+  );
+  number
+    ..minimumFractionDigits = decimalDigits
+    ..maximumFractionDigits = decimalDigits;
+  return number.format(value);
 }
 
 /// Section title with the blue bar.

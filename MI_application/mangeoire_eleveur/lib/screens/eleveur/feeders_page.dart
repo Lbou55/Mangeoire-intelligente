@@ -105,7 +105,7 @@ class _FeederDetails extends StatelessWidget {
       Text(feeder.name, maxLines: 1, overflow: TextOverflow.ellipsis,
           style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
       const SizedBox(height: 6),
-      Text('${(feeder.currentG / 1000).toStringAsFixed(2)} kg / ${(feeder.capacityG / 1000).toStringAsFixed(1)} kg',
+      Text('${formatNumber(context, feeder.currentG / 1000, decimalDigits: 2)} kg / ${formatNumber(context, feeder.capacityG / 1000, decimalDigits: 1)} kg',
           style: TextStyle(color: p.texte2, fontSize: 13)),
       const SizedBox(height: 8),
       Wrap(spacing: 6, runSpacing: 6, children: [
@@ -120,7 +120,7 @@ class _FeederDetails extends StatelessWidget {
       ]),
       const SizedBox(height: 8),
       Text(
-        '${context.t('last_refill')}: ${feeder.lastRefillAt == null ? context.t('never_refilled') : formatDateTime(feeder.lastRefillAt)}',
+        '${context.t('last_refill')}: ${feeder.lastRefillAt == null ? context.t('never_refilled') : formatDateTime(context, feeder.lastRefillAt)}',
         maxLines: 2,
         style: TextStyle(color: p.texte2, fontSize: 12),
       ),

@@ -80,6 +80,7 @@ class CanalSync(private val activity: Activity) : MethodChannel.MethodCallHandle
                     Stockage.sauverConfig(ctx, url, token)
                     Stockage.definirSeuil(ctx, seuil)
                     Stockage.definirLangue(ctx, langue)
+                    Alertes.creerCanal(ctx, langue)
                     planifierHoraire()
                     null
                 }
@@ -122,6 +123,7 @@ class CanalSync(private val activity: Activity) : MethodChannel.MethodCallHandle
                 val langue = call.argument<String>("langue") ?: "fr"
                 repondre(result) {
                     Stockage.definirLangue(ctx, langue)
+                    Alertes.creerCanal(ctx, langue)
                     MangeoireWidget.rafraichir(ctx)
                     null
                 }

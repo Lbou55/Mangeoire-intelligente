@@ -3,22 +3,32 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'strings.dart';
+import 'strings_actions.dart';
+import 'strings_en.dart';
 
-/// French (default) and Arabic (right-to-left). Switchable at any time.
+/// French (default), Arabic (right-to-left), and English.
 class AppL10n {
   AppL10n(this.locale);
   final Locale locale;
 
-  static const supported = [Locale('fr'), Locale('ar')];
+  static const supported = [Locale('fr'), Locale('ar'), Locale('en')];
+  static final _fr = {...stringsFr, ...actionStringsFr};
+  static final _ar = {...stringsAr, ...actionStringsAr};
+  static final _en = {...stringsEn, ...actionStringsEn};
 
   bool get isAr => locale.languageCode == 'ar';
 
   static AppL10n of(BuildContext context) =>
-      Localizations.of<AppL10n>(context, AppL10n) ?? AppL10n(const Locale('fr'));
+      Localizations.of<AppL10n>(context, AppL10n) ??
+      AppL10n(const Locale('fr'));
 
   String t(String key, [Map<String, String>? args]) {
-    final table = isAr ? stringsAr : stringsFr;
-    var text = table[key] ?? stringsFr[key] ?? key;
+    final table = switch (locale.languageCode) {
+      'ar' => _ar,
+      'en' => _en,
+      _ => _fr,
+    };
+    var text = table[key] ?? _fr[key] ?? key;
     if (args != null) {
       args.forEach((k, v) => text = text.replaceAll('{$k}', v));
     }
@@ -34,14 +44,16 @@ class AppL10nDelegate extends LocalizationsDelegate<AppL10n> {
       AppL10n.supported.any((l) => l.languageCode == locale.languageCode);
 
   @override
-  Future<AppL10n> load(Locale locale) => SynchronousFuture<AppL10n>(AppL10n(locale));
+  Future<AppL10n> load(Locale locale) =>
+      SynchronousFuture<AppL10n>(AppL10n(locale));
 
   @override
   bool shouldReload(AppL10nDelegate old) => false;
 }
 
 extension L10nContext on BuildContext {
-  String t(String key, [Map<String, String>? args]) => AppL10n.of(this).t(key, args);
+  String t(String key, [Map<String, String>? args]) =>
+      AppL10n.of(this).t(key, args);
   bool get isAr => AppL10n.of(this).isAr;
 }
 
@@ -50,13 +62,16 @@ class LangController {
   LangController._();
   static final LangController instance = LangController._();
 
-  final ValueNotifier<Locale> locale = ValueNotifier<Locale>(const Locale('fr'));
+  final ValueNotifier<Locale> locale =
+      ValueNotifier<Locale>(const Locale('fr'));
 
   Future<void> load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final code = prefs.getString('lang');
-      if (code == 'ar' || code == 'fr') locale.value = Locale(code!);
+      if (code == 'fr' || code == 'ar' || code == 'en') {
+        locale.value = Locale(code!);
+      }
     } catch (_) {}
   }
 

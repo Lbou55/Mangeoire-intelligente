@@ -7,9 +7,14 @@ import '../../services/api.dart';
 import '../../widgets/appetite.dart';
 import '../../widgets/carte.dart';
 import '../../widgets/common.dart';
+import '../../widgets/cow_actions_card.dart';
 import '../../widgets/ico.dart';
 
-typedef _DetailData = ({List<DailySummary> daily, List<Dispatch> dispatch, double? predicted});
+typedef _DetailData = ({
+  List<DailySummary> daily,
+  List<Dispatch> dispatch,
+  double? predicted
+});
 
 Future<_DetailData> _loadDetail(String cowId) async {
   final api = FarmApi.instance;
@@ -25,14 +30,22 @@ Future<_DetailData> _loadDetail(String cowId) async {
   );
 }
 
-String cowTypeLabel(BuildContext context, CowType t) => context.t('type_${t.name}');
+String cowTypeLabel(BuildContext context, CowType t) =>
+    context.t('type_${t.name}');
 
 String ageText(BuildContext context, int months) {
   final y = months ~/ 12;
   final m = months % 12;
-  if (y == 0) return context.t('age_months', {'m': '$m'});
-  if (m == 0) return context.t('age_years', {'y': '$y'});
-  return context.t('age_years_months', {'y': '$y', 'm': '$m'});
+  if (y == 0) {
+    return context.t('age_months', {'m': formatNumber(context, m)});
+  }
+  if (m == 0) {
+    return context.t('age_years', {'y': formatNumber(context, y)});
+  }
+  return context.t('age_years_months', {
+    'y': formatNumber(context, y),
+    'm': formatNumber(context, m),
+  });
 }
 
 class CowDetailPage extends StatelessWidget {
@@ -44,7 +57,8 @@ class CowDetailPage extends StatelessWidget {
     final p = Palette.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text(cow.cowId, style: const TextStyle(fontWeight: FontWeight.w800)),
+        title: Text(cow.cowId,
+            style: const TextStyle(fontWeight: FontWeight.w800)),
       ),
       body: AsyncBody<_DetailData>(
         load: () => _loadDetail(cow.cowId),
@@ -55,14 +69,20 @@ class CowDetailPage extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
             children: [
               _ProfileCard(cow: cow).stagger(0),
+              SectionTitle(context.t('cow_actions_title')),
+              const CowActionsCard(),
               SectionTitle(context.t('appetite')),
-              _AppetiteCard(latest: latest).stagger(1),
+              _AppetiteCard(latest: latest).stagger(2),
               if (latest != null) ...[
-                SectionTitle(context.t('latest_day', {'date': latest.date})),
-                _Numbers(latest: latest).stagger(2),
+                SectionTitle(context.t(
+                  'latest_day',
+                  {'date': formatDateString(context, latest.date)},
+                )),
+                _Numbers(latest: latest).stagger(3),
               ],
               SectionTitle(context.t('consumption_14d')),
-              CarteDouce(child: _BarChart(days: d.daily.reversed.toList())).stagger(3),
+              CarteDouce(child: _BarChart(days: d.daily.reversed.toList()))
+                  .stagger(4),
               if (d.predicted != null) ...[
                 SectionTitle(context.t('predicted_intake')),
                 CarteDouce(
@@ -72,12 +92,13 @@ class CowDetailPage extends StatelessWidget {
                     Expanded(
                       child: Text(
                         context.t('predicted_text',
-                            {'kg': d.predicted!.toStringAsFixed(1)}),
-                        style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600),
+                            {'kg': formatNumber(context, d.predicted!, decimalDigits: 1)}),
+                        style: const TextStyle(
+                            fontSize: 15.5, fontWeight: FontWeight.w600),
                       ),
                     ),
                   ]),
-                ).stagger(4),
+                ).stagger(5),
               ],
               if (d.dispatch.isNotEmpty) ...[
                 SectionTitle(context.t('feed_dispatch')),
@@ -87,19 +108,22 @@ class CowDetailPage extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 7),
                         child: Row(children: [
-                          Ico('food_delivered', taille: 22, couleur: p.primaire),
+                          Ico('food_delivered',
+                              taille: 22, couleur: p.primaire),
                           const SizedBox(width: 10),
-                          Expanded(child: Text(x.date)),
-                          Text('${(x.foodG / 1000).toStringAsFixed(2)} kg',
-                              style: const TextStyle(fontWeight: FontWeight.w700)),
+                          Expanded(child: Text(formatDateString(context, x.date))),
+                          Text('${formatNumber(context, x.foodG / 1000, decimalDigits: 2)} kg',
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.w700)),
                         ]),
                       ),
                   ]),
-                ).stagger(5),
+                ).stagger(6),
               ],
               const SizedBox(height: 18),
               Text(context.t('read_only_note'),
-                  textAlign: TextAlign.center, style: TextStyle(color: p.texte2, fontSize: 12.5)),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: p.texte2, fontSize: 12.5)),
             ],
           );
         },
@@ -133,11 +157,16 @@ class _ProfileCard extends StatelessWidget {
     return CarteDouce(
       child: Column(children: [
         Row(children: [
-          Hero(tag: 'cow_${cow.cowId}', child: const AvatarIco(icon: 'nav_animals', size: 64)),
+          Hero(
+              tag: 'cow_${cow.cowId}',
+              child: const AvatarIco(icon: 'nav_animals', size: 64)),
           const SizedBox(width: 14),
           Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(cow.cowId, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(cow.cowId,
+                  style: const TextStyle(
+                      fontSize: 22, fontWeight: FontWeight.w800)),
               const SizedBox(height: 4),
               Wrap(spacing: 8, children: [
                 Pill(cowTypeLabel(context, cow.type),
@@ -149,10 +178,13 @@ class _ProfileCard extends StatelessWidget {
         ]),
         const SizedBox(height: 10),
         Divider(color: p.bordure),
-        row('rfid_tag', context.t('rfid_tag'), cow.nfcUid.isEmpty ? '—' : cow.nfcUid),
-        row('weight', context.t('weight'), '${cow.weightKg.toStringAsFixed(0)} kg'),
+        row('rfid_tag', context.t('rfid_tag'),
+            cow.nfcUid.isEmpty ? '—' : cow.nfcUid),
+        row('weight', context.t('weight'),
+            '${formatNumber(context, cow.weightKg)} kg'),
         row('calendar', context.t('age'), ageText(context, cow.ageMonths)),
-        row('calendar', context.t('birth_date'), cow.birthDate == null ? '—' : dateOnly(cow.birthDate!)),
+        row('calendar', context.t('birth_date'),
+            cow.birthDate == null ? '—' : dateOnly(cow.birthDate!)),
       ]),
     );
   }
@@ -178,7 +210,8 @@ class _AppetiteCard extends StatelessWidget {
         ]),
         if (a == null) ...[
           const SizedBox(height: 10),
-          Text(context.t('appetite_need_days'), style: TextStyle(color: p.texte2, height: 1.35)),
+          Text(context.t('appetite_need_days'),
+              style: TextStyle(color: p.texte2, height: 1.35)),
         ],
         if (pct != null && pct.isNotEmpty) ...[
           const SizedBox(height: 12),
@@ -204,9 +237,10 @@ class _AppetiteCard extends StatelessWidget {
                 ),
                 SizedBox(
                   width: 52,
-                  child: Text('${e.value.toStringAsFixed(0)} %',
+                  child: Text('${formatNumber(context, e.value)} %',
                       textAlign: TextAlign.end,
-                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w700, fontSize: 13)),
                 ),
               ]),
             ),
@@ -227,25 +261,32 @@ class _Numbers extends StatelessWidget {
           child: Column(children: [
             Ico(icon, taille: 26, couleur: p.primaire),
             const SizedBox(height: 6),
-            Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            Text(value,
+                style:
+                    const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
             const SizedBox(height: 2),
             Text(label,
-                textAlign: TextAlign.center, style: TextStyle(color: p.texte2, fontSize: 12)),
+                textAlign: TextAlign.center,
+                style: TextStyle(color: p.texte2, fontSize: 12)),
           ]),
         );
     return CarteDouce(
       child: Column(children: [
         Row(children: [
-          cell('food_delivered', '${(latest.consumedG / 1000).toStringAsFixed(2)} kg',
+          cell(
+              'food_delivered',
+              '${formatNumber(context, latest.consumedG / 1000, decimalDigits: 2)} kg',
               context.t('consumed')),
-          cell('feeder_online', '${(latest.offeredG / 1000).toStringAsFixed(2)} kg',
+          cell(
+              'feeder_online',
+              '${formatNumber(context, latest.offeredG / 1000, decimalDigits: 2)} kg',
               context.t('offered')),
         ]),
         const SizedBox(height: 16),
         Row(children: [
-          cell('eating_time', '${latest.eatingMinutes.toStringAsFixed(0)} min',
+          cell('eating_time', '${formatNumber(context, latest.eatingMinutes)} min',
               context.t('eating_time')),
-          cell('visits', latest.visits.toStringAsFixed(0), context.t('visits')),
+          cell('visits', formatNumber(context, latest.visits), context.t('visits')),
         ]),
       ]),
     );
@@ -266,7 +307,8 @@ class _BarChart extends StatelessWidget {
         child: Text(context.t('no_data'), style: TextStyle(color: p.texte2)),
       );
     }
-    final maxV = days.map((d) => d.consumedG).fold<double>(1, (a, b) => b > a ? b : a);
+    final maxV =
+        days.map((d) => d.consumedG).fold<double>(1, (a, b) => b > a ? b : a);
     return SizedBox(
       height: 150,
       child: Row(
@@ -276,7 +318,8 @@ class _BarChart extends StatelessWidget {
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 2),
-                child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
+                child:
+                    Column(mainAxisAlignment: MainAxisAlignment.end, children: [
                   TweenAnimationBuilder<double>(
                     tween: Tween(begin: 0, end: days[i].consumedG / maxV),
                     duration: Duration(milliseconds: 500 + i * 40),
@@ -284,14 +327,18 @@ class _BarChart extends StatelessWidget {
                     builder: (context, v, _) => Container(
                       height: 100 * v + 2,
                       decoration: BoxDecoration(
-                        color: i == days.length - 1 ? p.primaire : p.primaire.withValues(alpha: 0.45),
+                        color: i == days.length - 1
+                            ? p.primaire
+                            : p.primaire.withValues(alpha: 0.45),
                         borderRadius: BorderRadius.circular(6),
                       ),
                     ),
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    days[i].date.length >= 10 ? days[i].date.substring(8, 10) : '',
+                    days[i].date.length >= 10
+                        ? days[i].date.substring(8, 10)
+                        : '',
                     style: TextStyle(color: p.texte2, fontSize: 10.5),
                   ),
                 ]),

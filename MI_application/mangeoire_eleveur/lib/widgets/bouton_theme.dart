@@ -1,51 +1,10 @@
-import 'package:animated_theme_switcher/animated_theme_switcher.dart';
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/l10n.dart';
 import '../core/theme.dart';
 import 'ico.dart';
 
-Future<void> saveThemeChoice(bool dark) async {
-  try {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('dark', dark);
-  } catch (_) {}
-}
-
-Future<bool> loadThemeChoice() async {
-  try {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool('dark') ?? false;
-  } catch (_) {
-    return false;
-  }
-}
-
-/// Sun / moon button. The new theme grows as a circle from the button.
-/// It must sit inside a [ThemeSwitchingArea].
-class BoutonTheme extends StatelessWidget {
-  const BoutonTheme({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return ThemeSwitcher.withTheme(
-      builder: (context, switcher, theme) {
-        final sombre = theme.brightness == Brightness.dark;
-        return IconButton(
-          tooltip: sombre ? context.t('theme_light') : context.t('theme_dark'),
-          icon: Ico(sombre ? 'sun' : 'moon'),
-          onPressed: () {
-            saveThemeChoice(!sombre);
-            switcher.changeTheme(theme: sombre ? themeClair : themeSombre, isReversed: false);
-          },
-        );
-      },
-    );
-  }
-}
-
-/// FR | عربي switch, usable from any screen.
+/// Language selector, usable from any screen.
 class LangSwitch extends StatelessWidget {
   const LangSwitch({super.key});
 
@@ -86,7 +45,13 @@ class LangSwitch extends StatelessWidget {
             color: p.primaireClair,
             borderRadius: BorderRadius.circular(16),
           ),
-          child: Row(children: [chip('fr', 'Français'), chip('ar', 'العربية')]),
+          child: Row(
+            children: [
+              chip('fr', 'Français'),
+              chip('en', 'English'),
+              chip('ar', 'العربية'),
+            ],
+          ),
         );
       },
     );
@@ -99,11 +64,27 @@ class LangIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isAr = context.isAr;
-    return IconButton(
+    final current = LangController.instance.locale.value.languageCode;
+    return PopupMenuButton<String>(
       tooltip: context.t('language'),
       icon: const Ico('language'),
-      onPressed: () => LangController.instance.set(isAr ? 'fr' : 'ar'),
+      onSelected: LangController.instance.set,
+      itemBuilder: (context) => [
+        _languageItem('fr', 'Français', current),
+        _languageItem('en', 'English', current),
+        _languageItem('ar', 'العربية', current),
+      ],
     );
   }
+
+  PopupMenuItem<String> _languageItem(String code, String label, String current) =>
+      PopupMenuItem<String>(
+        value: code,
+        child: Row(
+          children: [
+            Expanded(child: Text(label)),
+            if (current == code) const Icon(Icons.check, size: 18),
+          ],
+        ),
+      );
 }

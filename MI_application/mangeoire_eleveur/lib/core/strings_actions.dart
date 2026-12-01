@@ -1,0 +1,41 @@
+/// FR / AR texts for the cow actions and the "done" button.
+/// l10n.dart looks here too (see COPILOT prompt).
+const Map<String, String> actionStringsFr = {
+  'cow_actions_title': 'Que voulez-vous faire ?',
+  'action_sell': 'Vendre',
+  'action_weigh': 'Peser',
+  'action_butcher': 'Abattre',
+  'action_vet': 'Vétérinaire',
+  'act_confirm': 'Confirmer',
+  'act_pick_first': 'Choisissez une action.',
+  'act_title_sell': 'Vendre la vache',
+  'act_title_weigh': 'Peser la vache',
+  'act_title_butcher': 'Envoyer chez le boucher',
+  'act_title_vet': 'Appeler le vétérinaire',
+  'done_tip': 'Marquer comme fait',
+  'done_confirm_title': 'Tâche terminée ?',
+  'done_confirm_msg': "L'administrateur sera informé que vous avez terminé cette tâche.",
+  'done_sent': "L'administrateur a été informé.",
+  'done_already': 'Fait',
+  'done_by_msg': '{name} a terminé : {task} ({cow}).',
+};
+
+const Map<String, String> actionStringsAr = {
+  'cow_actions_title': 'ماذا تريد أن تفعل؟',
+  'action_sell': 'بيع',
+  'action_weigh': 'وزن',
+  'action_butcher': 'ذبح',
+  'action_vet': 'طبيب بيطري',
+  'act_confirm': 'تأكيد',
+  'act_pick_first': 'اختر إجراءً.',
+  'act_title_sell': 'بيع البقرة',
+  'act_title_weigh': 'وزن البقرة',
+  'act_title_butcher': 'إرسال إلى الجزّار',
+  'act_title_vet': 'استدعاء الطبيب البيطري',
+  'done_tip': 'تم التنفيذ',
+  'done_confirm_title': 'هل أنجزت المهمة؟',
+  'done_confirm_msg': 'سيتم إعلام المشرف بأنك أنجزت هذه المهمة.',
+  'done_sent': 'تم إعلام المشرف.',
+  'done_already': 'تم',
+  'done_by_msg': '{name} أنجز: {task} ({cow}).',
+};

@@ -8,9 +8,11 @@ import '../../core/theme.dart';
 import '../../models/alert.dart';
 import '../../services/alert_service.dart';
 import '../../services/api_client.dart';
+import '../cows/cow_detail_screen.dart';
 import '../../widgets/app_dialog.dart';
 import '../../widgets/widgets.dart';
 import '../../widgets/loading.dart';
+import 'package:flutter/services.dart';
 
 class AlertsScreen extends StatefulWidget {
   AlertsScreen({super.key});
@@ -28,6 +30,7 @@ class _AlertsScreenState extends State<AlertsScreen>
   bool _isLoading = true;
   bool _isFetching = false;
   int _requestVersion = 0;
+  Set<String>? _previousAlertIds;
 
   @override
   void initState() {
@@ -56,7 +59,7 @@ class _AlertsScreenState extends State<AlertsScreen>
 
   void _startPolling() {
     _pollTimer?.cancel();
-    _pollTimer = Timer.periodic(Duration(seconds: 30), (_) {
+    _pollTimer = Timer.periodic(Duration(seconds: 20), (_) {
       final lifecycleState = WidgetsBinding.instance.lifecycleState;
       if (lifecycleState == null ||
           lifecycleState == AppLifecycleState.resumed) {
@@ -87,14 +90,29 @@ class _AlertsScreenState extends State<AlertsScreen>
     }
 
     try {
-      final alerts = await AlertService.instance.listAlerts(
-        status: _statusFilter,
-      );
+      final alerts = await AlertService.instance.listAlerts();
       if (mounted && requestVersion == _requestVersion) {
+        final previousIds = _previousAlertIds;
+        final isResumed =
+            WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+        final newTaskAlerts = previousIds == null || !isResumed
+            ? <Alert>[]
+            : alerts
+                .where((alert) =>
+                    alert.isTaskDone &&
+                    !alert.isRead &&
+                    !previousIds.contains(alert.id))
+                .toList(growable: false);
+        if (isResumed) {
+          _previousAlertIds = {for (final alert in alerts) alert.id};
+        }
         setState(() {
           _alerts = alerts;
           _errorMessage = null;
         });
+        for (final alert in newTaskAlerts) {
+          _showTaskDoneSnackBar(alert);
+        }
       }
     } on ApiException catch (error) {
       if (mounted && requestVersion == _requestVersion) {
@@ -115,9 +133,50 @@ class _AlertsScreenState extends State<AlertsScreen>
   }
 
   void _selectFilter(String? status) {
-    if (_statusFilter == status) return;
-    setState(() => _statusFilter = status);
-    _loadAlerts(showLoading: true, force: true);
+    if (_statusFilter == status && !_completedTasksOnly) return;
+    setState(() {
+      _statusFilter = status;
+      _completedTasksOnly = false;
+    });
+  }
+
+  bool _completedTasksOnly = false;
+
+  List<Alert> get _visibleAlerts => (_alerts ?? [])
+      .where((alert) =>
+          (_statusFilter == null || alert.status == _statusFilter) &&
+          (!_completedTasksOnly || alert.isTaskDone))
+      .toList(growable: false);
+
+  void _selectCompletedTasks() {
+    setState(() {
+      _statusFilter = null;
+      _completedTasksOnly = true;
+    });
+  }
+
+  void _showTaskDoneSnackBar(Alert alert) {
+    if (!mounted) return;
+    unawaited(HapticFeedback.lightImpact());
+    final task =
+        alert.action == null ? alert.message : _actionLabel(alert.action!);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          content: Text(
+            tr('{name} finished: {task}', {
+              'name': alert.doneBy ?? '',
+              'task': task,
+            }),
+          ),
+          action: SnackBarAction(
+            label: tr('View'),
+            onPressed: () => _openAlert(alert),
+          ),
+        ),
+      );
   }
 
   String _severityLabel(AlertSeverity severity) => switch (severity) {
@@ -160,6 +219,28 @@ class _AlertsScreenState extends State<AlertsScreen>
   }
 
   Future<void> _openAlert(Alert alert) async {
+    if (alert.isTaskDone) {
+      if (!alert.isRead) {
+        try {
+          await AlertService.instance.markRead(alert.id);
+          await _loadAlerts(force: true);
+        } on ApiException catch (error) {
+          _toast(
+              error.isNetworkError ? AppStrings.networkError : error.message);
+          return;
+        }
+      }
+      final cowId = alert.cowId;
+      if (cowId != null && mounted) {
+        _stopPolling();
+        await Navigator.push<void>(
+          context,
+          MaterialPageRoute(builder: (_) => CowDetailScreen(cowId: cowId)),
+        );
+        if (mounted) _startPolling();
+      }
+      return;
+    }
     final action = await showAppDialog<String>(
       context,
       builder: (context) => _AlertDetailsDialog(
@@ -201,8 +282,8 @@ class _AlertsScreenState extends State<AlertsScreen>
       context,
       kind: ConfirmKind.delete,
       title: tr('Delete this alert?'),
-      message:
-          tr('This alert will be permanently deleted. This action cannot be undone.'),
+      message: tr(
+          'This alert will be permanently deleted. This action cannot be undone.'),
       detail: _severityLabel(alert.severity),
       confirmLabel: tr('Delete'),
     );
@@ -220,18 +301,18 @@ class _AlertsScreenState extends State<AlertsScreen>
         padding: EdgeInsets.only(right: 8),
         child: ChoiceChip(
           label: Text(label),
-          selected: _statusFilter == status,
+          selected: !_completedTasksOnly && _statusFilter == status,
           showCheckmark: false,
           selectedColor: context.pal.primary,
           backgroundColor: context.pal.surface,
           side: BorderSide(
-            color: _statusFilter == status
+            color: !_completedTasksOnly && _statusFilter == status
                 ? context.pal.primary
                 : context.pal.line,
           ),
           labelStyle: TextStyle(
             fontWeight: FontWeight.w600,
-            color: _statusFilter == status
+            color: !_completedTasksOnly && _statusFilter == status
                 ? context.onPrimary
                 : context.pal.textDark,
           ),
@@ -240,67 +321,95 @@ class _AlertsScreenState extends State<AlertsScreen>
       );
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(AppStrings.alertsTitle)),
-        body: RefreshIndicator(
-          onRefresh: () => _loadAlerts(force: true),
-          child: ListView(
-            physics: AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.fromLTRB(20, 4, 20, 24),
-            children: [
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    _filterChip(null, AppStrings.alertFilterAll),
-                    _filterChip('unread', AppStrings.alertFilterUnread),
-                    _filterChip('read', AppStrings.alertFilterRead),
-                  ],
-                ),
-              ),
-              SizedBox(height: 12),
-              if (_errorMessage != null) ...[
-                Text(
-                  _errorMessage!,
-                  style: TextStyle(color: context.pal.warn),
-                ),
-                if (_alerts == null)
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton(
-                      onPressed: () =>
-                          _loadAlerts(showLoading: true, force: true),
-                      child: Text(AppStrings.retry),
+  Widget build(BuildContext context) {
+    final alerts = _visibleAlerts;
+    return Scaffold(
+      appBar: AppBar(title: Text(AppStrings.alertsTitle)),
+      body: RefreshIndicator(
+        onRefresh: () => _loadAlerts(force: true),
+        child: ListView(
+          physics: AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.fromLTRB(20, 4, 20, 24),
+          children: [
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  _filterChip(null, AppStrings.alertFilterAll),
+                  _filterChip('unread', AppStrings.alertFilterUnread),
+                  _filterChip('read', AppStrings.alertFilterRead),
+                  Padding(
+                    padding: EdgeInsets.only(right: 8),
+                    child: ChoiceChip(
+                      label: Text(tr('Completed tasks')),
+                      selected: _completedTasksOnly,
+                      showCheckmark: false,
+                      selectedColor: context.pal.primary,
+                      backgroundColor: context.pal.surface,
+                      side: BorderSide(
+                        color: _completedTasksOnly
+                            ? context.pal.primary
+                            : context.pal.line,
+                      ),
+                      labelStyle: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: _completedTasksOnly
+                            ? context.onPrimary
+                            : context.pal.textDark,
+                      ),
+                      onSelected: (_) => _selectCompletedTasks(),
                     ),
                   ),
-              ],
-              if (_isLoading && _alerts == null)
-                SkeletonList(count: 5)
-              else if (_alerts?.isEmpty ?? false)
-                Padding(
-                  padding: EdgeInsets.all(36),
-                  child: Center(
-                    child: Text(
-                      AppStrings.alertEmpty,
-                      style: TextStyle(color: context.pal.textGrey),
-                    ),
-                  ),
-                )
-              else
-                for (var i = 0; i < (_alerts ?? []).length; i++) ...[
-                  _AlertCard(
-                    alert: _alerts![i],
-                    delayMs: (i < 8 ? i : 8) * 45,
-                    severityLabel: _severityLabel(_alerts![i].severity),
-                    created: _formatDate(_alerts![i].createdAt),
-                    onTap: () => _openAlert(_alerts![i]),
-                  ),
-                  SizedBox(height: 12),
                 ],
+              ),
+            ),
+            SizedBox(height: 12),
+            if (_errorMessage != null) ...[
+              Text(
+                _errorMessage!,
+                style: TextStyle(color: context.pal.warn),
+              ),
+              if (_alerts == null)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    onPressed: () =>
+                        _loadAlerts(showLoading: true, force: true),
+                    child: Text(AppStrings.retry),
+                  ),
+                ),
             ],
-          ),
+            if (_isLoading && _alerts == null)
+              SkeletonList(count: 5)
+            else if (_alerts != null && alerts.isEmpty)
+              Padding(
+                padding: EdgeInsets.all(36),
+                child: Center(
+                  child: Text(
+                    AppStrings.alertEmpty,
+                    style: TextStyle(color: context.pal.textGrey),
+                  ),
+                ),
+              )
+            else
+              for (var i = 0; i < alerts.length; i++) ...[
+                _AlertCard(
+                  alert: alerts[i],
+                  delayMs: (i < 8 ? i : 8) * 45,
+                  severityLabel: _severityLabel(alerts[i].severity),
+                  created: _formatDate(alerts[i].createdAt),
+                  actionLabel: alerts[i].action == null
+                      ? null
+                      : _actionLabel(alerts[i].action!),
+                  onTap: () => _openAlert(alerts[i]),
+                ),
+                SizedBox(height: 12),
+              ],
+          ],
         ),
-      );
+      ),
+    );
+  }
 }
 
 IconData _severityIcon(AlertSeverity severity) => switch (severity) {
@@ -309,12 +418,21 @@ IconData _severityIcon(AlertSeverity severity) => switch (severity) {
       AlertSeverity.critical => Icons.error_outline_rounded,
     };
 
+IconData _taskActionIcon(String? action) => switch (action) {
+      'sell' => Icons.sell_outlined,
+      'vet' => Icons.medical_services_outlined,
+      'butcher' => Icons.content_cut_rounded,
+      'weigh' => Icons.monitor_weight_outlined,
+      _ => Icons.task_alt_rounded,
+    };
+
 /// Carte compacte : titre = sévérité, aperçu du message ; un tap ouvre le détail.
 class _AlertCard extends StatelessWidget {
   _AlertCard({
     required this.alert,
     required this.severityLabel,
     required this.created,
+    required this.actionLabel,
     required this.onTap,
     this.delayMs = 0,
   });
@@ -322,12 +440,73 @@ class _AlertCard extends StatelessWidget {
   final Alert alert;
   final String severityLabel;
   final String created;
+  final String? actionLabel;
   final VoidCallback onTap;
   final int delayMs;
 
   @override
   Widget build(BuildContext context) {
     final p = context.pal;
+    if (alert.isTaskDone) {
+      final color = Color(0xFF2E9E5B);
+      return AppCard(
+        delayMs: delayMs,
+        onTap: onTap,
+        color: alert.isRead ? p.surface : Color(0xFFEAF6ED),
+        padding: EdgeInsets.all(14),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: Color(0xFFE0F1E5),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(Icons.check_rounded, color: color),
+            ),
+            SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    tr('Done by {name}', {'name': alert.doneBy ?? ''}),
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      color: color,
+                    ),
+                  ),
+                  SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      if (alert.cowId != null)
+                        Pill(alert.cowId!, p.textGrey,
+                            icon: Icons.pets_outlined),
+                      if (actionLabel != null)
+                        Pill(
+                          actionLabel!,
+                          color,
+                          icon: _taskActionIcon(alert.action),
+                        ),
+                      Text(
+                        created,
+                        style: TextStyle(fontSize: 11.5, color: p.textGrey),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     final color = alert.severity.color;
     return AppCard(
       delayMs: delayMs,
@@ -373,8 +552,7 @@ class _AlertCard extends StatelessWidget {
                         ),
                       )
                     else
-                      Icon(Icons.done_all_rounded,
-                          size: 17, color: p.textGrey),
+                      Icon(Icons.done_all_rounded, size: 17, color: p.textGrey),
                   ],
                 ),
                 SizedBox(height: 4),
@@ -535,7 +713,9 @@ class _AlertDetailsDialog extends StatelessWidget {
                         _row(context, Icons.restaurant_outlined,
                             AppStrings.alertAppetiteClassLabel, appetiteLabel!),
                       if (appetiteText != null)
-                        _row(context, Icons.percent_rounded,
+                        _row(
+                            context,
+                            Icons.percent_rounded,
                             AppStrings.alertAppetitePercentagesLabel,
                             appetiteText!),
                       _row(context, Icons.schedule_rounded,
@@ -569,8 +749,7 @@ class _AlertDetailsDialog extends StatelessWidget {
                               minimumSize: Size.fromHeight(48),
                             ),
                             onPressed: () => Navigator.pop(context, 'delete'),
-                            icon: Icon(Icons.delete_outline_rounded,
-                                size: 19),
+                            icon: Icon(Icons.delete_outline_rounded, size: 19),
                             label: Text(tr('Delete')),
                           )
                         : FilledButton.icon(
@@ -605,7 +784,8 @@ class _AlertDetailsDialog extends StatelessWidget {
           SizedBox(width: 10),
           Expanded(
             flex: 4,
-            child: Text(label, style: TextStyle(fontSize: 12.5, color: p.textGrey)),
+            child: Text(label,
+                style: TextStyle(fontSize: 12.5, color: p.textGrey)),
           ),
           Expanded(
             flex: 6,

@@ -55,6 +55,7 @@ class _ShellState extends State<Shell> {
           HomeScreen(
             onOpenCows: (_) => setState(() => _selectedIndex = 1),
             onLogout: widget.onLogout,
+            isVisible: _selectedIndex == 0,
           ),
           CowsScreen(),
           NotificationsScreen(),

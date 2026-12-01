@@ -168,7 +168,7 @@ async def activity_stats(
     end = now()
     start = datetime.combine(end.date(), datetime.min.time(), tzinfo=timezone.utc)
     start -= timedelta(days=days - 1)
-    match = {"action": {"$ne": None}, "created_at": {"$gte": start, "$lt": end}}
+    match = {"action": {"$ne": None}, "type": {"$ne": "task_done"}, "created_at": {"$gte": start, "$lt": end}}
     action_sums = {
         action: {"$sum": {"$cond": [{"$eq": ["$action", action]}, 1, 0]}}
         for action in ("sell", "vet", "butcher", "weigh")

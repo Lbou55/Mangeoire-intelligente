@@ -38,13 +38,25 @@ class _EleveurShellState extends State<EleveurShell> {
     _refreshUnread();
     LiveService.instance.start();
     _live = LiveService.instance.events.listen(_onLive);
+    LangController.instance.locale.addListener(_syncNativeLanguage);
     WidgetsBinding.instance.addPostFrameCallback((_) => _setupNative());
   }
 
   @override
   void dispose() {
     _live?.cancel();
+    LangController.instance.locale.removeListener(_syncNativeLanguage);
     super.dispose();
+  }
+
+  Future<void> _syncNativeLanguage() async {
+    try {
+      await CanauxNatifs.definirLangue(
+        LangController.instance.locale.value.languageCode,
+      );
+    } catch (error) {
+      debugPrint('Could not update the native language: $error');
+    }
   }
 
   Future<void> _setupNative() async {
@@ -105,7 +117,8 @@ class _EleveurShellState extends State<EleveurShell> {
         onOpenCows: () => setState(() => _index = 1),
       ),
       CowsPage(key: ValueKey('cows$_reloadToken')),
-      AlertsPage(key: ValueKey('alerts$_reloadToken'), onChanged: _refreshUnread),
+      AlertsPage(
+          key: ValueKey('alerts$_reloadToken'), onChanged: _refreshUnread),
       const ProfilePage(),
     ];
     return ShellFrame(

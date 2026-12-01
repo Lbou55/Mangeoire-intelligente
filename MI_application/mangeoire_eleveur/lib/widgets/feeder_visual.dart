@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
 import '../models/models.dart';
+import 'common.dart';
 
 class FeederVisual extends StatelessWidget {
   const FeederVisual({super.key, required this.feeder, this.size = 104});
@@ -27,7 +28,7 @@ class FeederVisual extends StatelessWidget {
           painter: _FeederPainter(level: level, fillColor: color, borderColor: p.bordure),
           child: Center(
             child: Text(
-              '${level.toStringAsFixed(0)}%',
+              '${formatNumber(context, level)}%',
               style: TextStyle(
                 color: level > 58 ? Colors.white : p.texte,
                 fontSize: 15,

@@ -1,7 +1,9 @@
 import '../../core/sa_strings.dart';
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/cow_icons.dart';
 import '../../core/strings.dart';
@@ -21,10 +23,16 @@ import '../cows/cows_screen.dart';
 import '../../widgets/loading.dart';
 
 class HomeScreen extends StatefulWidget {
-  HomeScreen({super.key, required this.onOpenCows, this.onLogout});
+  HomeScreen({
+    super.key,
+    required this.onOpenCows,
+    this.onLogout,
+    this.isVisible = true,
+  });
 
   final void Function(Appetite? appetite) onOpenCows;
   final Future<void> Function()? onLogout;
+  final bool isVisible;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -49,15 +57,143 @@ class _DashboardData {
   final int eleveurCount;
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   _DashboardData? _data;
   bool _loading = true;
   String? _error;
+  Timer? _alertPollTimer;
+  Set<String>? _previousUnreadAlertIds;
+  bool _alertsOpen = false;
+  bool _isRefreshingUnreadAlerts = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _refresh();
+    _startAlertPolling();
+  }
+
+  @override
+  void didUpdateWidget(covariant HomeScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.isVisible != widget.isVisible) {
+      if (widget.isVisible) {
+        _startAlertPolling();
+        _refreshUnreadAlerts();
+      } else {
+        _stopAlertPolling();
+      }
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _startAlertPolling();
+      _refreshUnreadAlerts();
+    } else {
+      _stopAlertPolling();
+    }
+  }
+
+  @override
+  void dispose() {
+    _stopAlertPolling();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  void _startAlertPolling() {
+    _alertPollTimer?.cancel();
+    final lifecycleState = WidgetsBinding.instance.lifecycleState;
+    if (!widget.isVisible ||
+        _alertsOpen ||
+        (lifecycleState != null &&
+            lifecycleState != AppLifecycleState.resumed)) {
+      return;
+    }
+    _alertPollTimer = Timer.periodic(
+      Duration(seconds: 20),
+      (_) => _refreshUnreadAlerts(),
+    );
+  }
+
+  void _stopAlertPolling() {
+    _alertPollTimer?.cancel();
+    _alertPollTimer = null;
+  }
+
+  void _trackUnreadAlerts(List<Alert> alerts) {
+    final previousIds = _previousUnreadAlertIds;
+    _previousUnreadAlertIds = {for (final alert in alerts) alert.id};
+    if (previousIds == null) return;
+    for (final alert in alerts) {
+      if (alert.isTaskDone && !previousIds.contains(alert.id)) {
+        _showTaskDoneSnackBar(alert);
+      }
+    }
+  }
+
+  void _showTaskDoneSnackBar(Alert alert) {
+    if (!mounted) return;
+    unawaited(HapticFeedback.lightImpact());
+    final task = switch (alert.action) {
+      'sell' => AppStrings.alertActionSell,
+      'vet' => AppStrings.alertActionVet,
+      'butcher' => AppStrings.alertActionButcher,
+      'weigh' => AppStrings.alertActionWeigh,
+      _ => alert.message,
+    };
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          content: Text(
+            tr('{name} finished: {task}', {
+              'name': alert.doneBy ?? '',
+              'task': task,
+            }),
+          ),
+          action: SnackBarAction(
+            label: tr('View'),
+            onPressed: _openAlerts,
+          ),
+        ),
+      );
+  }
+
+  Future<void> _refreshUnreadAlerts() async {
+    if (!widget.isVisible || _alertsOpen || _isRefreshingUnreadAlerts) return;
+    _isRefreshingUnreadAlerts = true;
+    try {
+      final alerts = await AlertService.instance.listAlerts(status: 'unread');
+      if (!mounted ||
+          !widget.isVisible ||
+          _alertsOpen ||
+          WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+        return;
+      }
+      _trackUnreadAlerts(alerts);
+      final data = _data;
+      if (data != null) {
+        setState(() {
+          _data = _DashboardData(
+            cows: data.cows,
+            unreadAlerts: alerts,
+            eleveurCount: data.eleveurCount,
+          );
+          _error = null;
+        });
+      }
+    } on ApiException catch (error) {
+      if (mounted) setState(() => _error = error.message);
+    } on FormatException {
+      if (mounted) setState(() => _error = AppStrings.invalidResponse);
+    } finally {
+      _isRefreshingUnreadAlerts = false;
+    }
   }
 
   Future<void> _refresh({bool showLoading = true}) async {
@@ -81,10 +217,18 @@ class _HomeScreenState extends State<HomeScreen> {
         for (final cow in cows) _DashboardCow(cow, appetite[cow.internalId]),
       ];
       if (!mounted) return;
+      final unreadAlerts = result[1] as List<Alert>;
+      if (_previousUnreadAlertIds == null) {
+        _previousUnreadAlertIds = {
+          for (final alert in unreadAlerts) alert.id,
+        };
+      } else {
+        _trackUnreadAlerts(unreadAlerts);
+      }
       setState(() {
         _data = _DashboardData(
           cows: entries,
-          unreadAlerts: result[1] as List<Alert>,
+          unreadAlerts: unreadAlerts,
           eleveurCount: (result[2] as List<EleveurRecord>).length,
         );
         _loading = false;
@@ -110,13 +254,17 @@ class _HomeScreenState extends State<HomeScreen> {
     widget.onOpenCows(appetite);
   }
 
-  void _openAlerts() {
-    Navigator.push<void>(
+  Future<void> _openAlerts() async {
+    _alertsOpen = true;
+    _stopAlertPolling();
+    await Navigator.push<void>(
       context,
       MaterialPageRoute(builder: (_) => AlertsScreen()),
-    ).then((_) {
-      if (mounted) _refresh(showLoading: false);
-    });
+    );
+    if (!mounted) return;
+    _alertsOpen = false;
+    await _refreshUnreadAlerts();
+    _startAlertPolling();
   }
 
   Future<void> _confirmLogout() async {
@@ -126,8 +274,8 @@ class _HomeScreenState extends State<HomeScreen> {
       context,
       kind: ConfirmKind.logout,
       title: tr('Log out?'),
-      message:
-          tr('You will be signed out on this device and will need to sign in again.'),
+      message: tr(
+          'You will be signed out on this device and will need to sign in again.'),
       confirmLabel: tr('Log out'),
     );
     if (ok) await logout();
@@ -162,133 +310,134 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: EdgeInsets.fromLTRB(20, 6, 20, 28),
               child: FadeSwitch(
                 child: _loading && data == null
-                  ? HomeSkeleton(key: ValueKey('home-skeleton'))
-                  : data == null
-                      ? _dashboardError(_error ?? AppStrings.requestFailed)
-                      : Column(
-                          key: ValueKey('home-content'),
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (_loading) LinearProgressIndicator(),
-                            if (_error != null) ...[
-                              SizedBox(height: 10),
-                              _errorBanner(_error!),
-                            ],
-                            KpiTile(
-                              Icons.pets_rounded,
-                              '${data.cows.length}',
-                              AppStrings.dashboardCowCount,
-                              filled: true,
-                              iconWidget: CowHeadIcon(
-                                size: 30,
-                                color: Colors.white,
-                              ),
-                            ),
-                            SizedBox(height: 10),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: SizedBox(
-                                    height: 76,
-                                    child: KpiTile(
-                                      Icons.notifications_none_rounded,
-                                      '${data.unreadAlerts.length}',
-                                      AppStrings.dashboardAlerts,
-                                      compact: true,
-                                      delayMs: 90,
-                                      color: data.unreadAlerts.isEmpty
-                                          ? context.pal.accent
-                                          : kNotifRed,
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(width: 10),
-                                Expanded(
-                                  child: SizedBox(
-                                    height: 76,
-                                    child: KpiTile(
-                                      Icons.groups_rounded,
-                                      '${data.eleveurCount}',
-                                      AppStrings.dashboardEleveurs,
-                                      compact: true,
-                                      delayMs: 160,
-                                      color: context.pal.secondary,
-                                    ),
-                                  ),
-                                ),
+                    ? HomeSkeleton(key: ValueKey('home-skeleton'))
+                    : data == null
+                        ? _dashboardError(_error ?? AppStrings.requestFailed)
+                        : Column(
+                            key: ValueKey('home-content'),
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (_loading) LinearProgressIndicator(),
+                              if (_error != null) ...[
+                                SizedBox(height: 10),
+                                _errorBanner(_error!),
                               ],
-                            ),
-                            SectionTitle(
-                              AppStrings.appetiteSummaryTitle,
-                              trailing: TextButton(
-                                onPressed: () => _goCows(null),
-                                child: Text(AppStrings.cowsTitle),
+                              KpiTile(
+                                Icons.pets_rounded,
+                                '${data.cows.length}',
+                                AppStrings.dashboardCowCount,
+                                filled: true,
+                                iconWidget: CowHeadIcon(
+                                  size: 30,
+                                  color: Colors.white,
+                                ),
                               ),
-                            ),
-                            if (hasAppetiteData)
-                              _AppetiteOverview(
-                                counts: counts,
-                                onTap: _goCows,
-                              )
-                            else
-                              AppCard(
-                                delayMs: 230,
-                                child: Text(AppStrings.appetiteDataUnavailable),
-                              ),
-                            SectionTitle(
-                              AppStrings.cowsToWatchTitle,
-                              trailing: TextButton(
-                                onPressed: () => _goCows(Appetite.low),
-                                child: Text(AppStrings.cowsTitle),
-                              ),
-                            ),
-                            if (watch.isEmpty)
-                              AppCard(
-                                delayMs: 300,
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      width: 42,
-                                      height: 42,
-                                      decoration: BoxDecoration(
-                                        color: context.pal.primarySoft,
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: Icon(
-                                        Icons.check_rounded,
-                                        color: context.pal.primary,
+                              SizedBox(height: 10),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: SizedBox(
+                                      height: 76,
+                                      child: KpiTile(
+                                        Icons.notifications_none_rounded,
+                                        '${data.unreadAlerts.length}',
+                                        AppStrings.dashboardAlerts,
+                                        compact: true,
+                                        delayMs: 90,
+                                        color: data.unreadAlerts.isEmpty
+                                            ? context.pal.accent
+                                            : kNotifRed,
                                       ),
                                     ),
-                                    SizedBox(width: 12),
-                                    Expanded(
-                                      child: Text(
-                                        AppStrings.noCowsToWatch,
-                                        style: TextStyle(
-                                          color: context.pal.textGrey,
+                                  ),
+                                  SizedBox(width: 10),
+                                  Expanded(
+                                    child: SizedBox(
+                                      height: 76,
+                                      child: KpiTile(
+                                        Icons.groups_rounded,
+                                        '${data.eleveurCount}',
+                                        AppStrings.dashboardEleveurs,
+                                        compact: true,
+                                        delayMs: 160,
+                                        color: context.pal.secondary,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              SectionTitle(
+                                AppStrings.appetiteSummaryTitle,
+                                trailing: TextButton(
+                                  onPressed: () => _goCows(null),
+                                  child: Text(AppStrings.cowsTitle),
+                                ),
+                              ),
+                              if (hasAppetiteData)
+                                _AppetiteOverview(
+                                  counts: counts,
+                                  onTap: _goCows,
+                                )
+                              else
+                                AppCard(
+                                  delayMs: 230,
+                                  child:
+                                      Text(AppStrings.appetiteDataUnavailable),
+                                ),
+                              SectionTitle(
+                                AppStrings.cowsToWatchTitle,
+                                trailing: TextButton(
+                                  onPressed: () => _goCows(Appetite.low),
+                                  child: Text(AppStrings.cowsTitle),
+                                ),
+                              ),
+                              if (watch.isEmpty)
+                                AppCard(
+                                  delayMs: 300,
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        width: 42,
+                                        height: 42,
+                                        decoration: BoxDecoration(
+                                          color: context.pal.primarySoft,
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: Icon(
+                                          Icons.check_rounded,
+                                          color: context.pal.primary,
                                         ),
                                       ),
-                                    ),
-                                  ],
-                                ),
-                              )
-                            else
-                              SizedBox(
-                                height: 150,
-                                child: ListView.separated(
-                                  scrollDirection: Axis.horizontal,
-                                  clipBehavior: Clip.none,
-                                  itemCount: math.min(watch.length, 6),
-                                  separatorBuilder: (_, __) =>
                                       SizedBox(width: 12),
-                                  itemBuilder: (context, index) => _WatchCard(
-                                    entry: watch[index],
-                                    delayMs: 300 + index * 70,
-                                    onChanged: () => _refresh(),
+                                      Expanded(
+                                        child: Text(
+                                          AppStrings.noCowsToWatch,
+                                          style: TextStyle(
+                                            color: context.pal.textGrey,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                )
+                              else
+                                SizedBox(
+                                  height: 150,
+                                  child: ListView.separated(
+                                    scrollDirection: Axis.horizontal,
+                                    clipBehavior: Clip.none,
+                                    itemCount: math.min(watch.length, 6),
+                                    separatorBuilder: (_, __) =>
+                                        SizedBox(width: 12),
+                                    itemBuilder: (context, index) => _WatchCard(
+                                      entry: watch[index],
+                                      delayMs: 300 + index * 70,
+                                      onChanged: () => _refresh(),
+                                    ),
                                   ),
                                 ),
-                              ),
-                          ],
-                        ),
+                            ],
+                          ),
               ),
             ),
           ],
@@ -393,8 +542,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               SizedBox(height: 16),
               Container(
-                padding:
-                    EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 margin: EdgeInsets.only(right: 6),
                 decoration: BoxDecoration(
                   color: Colors.white.withAlpha(26),
@@ -407,9 +555,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       watchCount == 0
                           ? Icons.check_circle_outline
                           : Icons.warning_amber_rounded,
-                      color: watchCount == 0
-                          ? Colors.white
-                          : Color(0xFFFFC38A),
+                      color: watchCount == 0 ? Colors.white : Color(0xFFFFC38A),
                       size: 19,
                     ),
                     SizedBox(width: 10),
@@ -509,7 +655,8 @@ class _AnimatedBubblesState extends State<_AnimatedBubbles>
   Widget build(BuildContext context) => RepaintBoundary(
         child: AnimatedBuilder(
           animation: _c,
-          builder: (context, _) => CustomPaint(painter: _BubblesPainter(_c.value)),
+          builder: (context, _) =>
+              CustomPaint(painter: _BubblesPainter(_c.value)),
         ),
       );
 }

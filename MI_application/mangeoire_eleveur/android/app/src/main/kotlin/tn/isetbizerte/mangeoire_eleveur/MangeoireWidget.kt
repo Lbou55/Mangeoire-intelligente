@@ -25,6 +25,11 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import android.content.Intent
+import java.text.DateFormat
+import java.text.NumberFormat
+import java.text.ParsePosition
+import java.text.SimpleDateFormat
+import java.util.Locale
 
 /**
  * Module 3 : widget de l'écran d'accueil (Jetpack Glance).
@@ -47,6 +52,8 @@ class MangeoireWidget : GlanceAppWidget() {
     @Composable
     private fun Contenu(context: Context, m: Mesure?, nbAlertes: Int, langue: String) {
         val ar = langue == "ar"
+        val en = langue == "en"
+        val locale = Locale.forLanguageTag(langue)
         val alerte = nbAlertes > 0
         val fond = if (alerte) Color(0xFFFFE4E1) else Color(0xFFEAF2FF)
         val encre = if (alerte) Color(0xFF8A1C12) else Color(0xFF0B2A5B)
@@ -57,6 +64,25 @@ class MangeoireWidget : GlanceAppWidget() {
             fontWeight = if (gras) FontWeight.Bold else FontWeight.Normal,
         )
 
+        fun formatDate(value: String): String {
+            val parser = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT)
+            val position = ParsePosition(0)
+            val parsed = parser.parse(value, position)
+            return if (parsed == null || position.index != value.length) {
+                value
+            } else {
+                DateFormat.getDateInstance(DateFormat.SHORT, locale).format(parsed)
+            }
+        }
+
+        fun formatQuantity(grams: Double): String =
+            NumberFormat.getNumberInstance(locale).apply {
+                minimumFractionDigits = 2
+                maximumFractionDigits = 2
+            }.format(grams / 1000.0)
+
+        val formattedAlertCount = NumberFormat.getIntegerInstance(locale).format(nbAlertes)
+
         Column(
             modifier = GlanceModifier
                 .fillMaxSize()
@@ -65,23 +91,51 @@ class MangeoireWidget : GlanceAppWidget() {
                 .padding(14.dp)
                 .clickable(actionStartActivity(Intent(context, MainActivity::class.java))),
         ) {
-            Text("Mangeoire", style = style(12, true))
+            Text(
+                when {
+                    ar -> "المغذي الذكي"
+                    en -> "Smart Feeder"
+                    else -> "Mangeoire"
+                },
+                style = style(12, true),
+            )
             Spacer(GlanceModifier.height(4.dp))
             if (m == null) {
-                Text(if (ar) "لا توجد قياسات بعد" else "Aucune mesure pour le moment", style = style(14))
+                Text(
+                    when {
+                        ar -> "لا توجد قياسات بعد"
+                        en -> "No measurements yet"
+                        else -> "Aucune mesure pour le moment"
+                    },
+                    style = style(14),
+                )
             } else {
                 Text(m.cowId, style = style(22, true))
                 Spacer(GlanceModifier.height(2.dp))
                 val visite = m.derniereVisite ?: m.date.ifEmpty { "—" }
-                Text((if (ar) "آخر زيارة : " else "Dernière visite : ") + visite, style = style(13))
+                val lastVisit = when {
+                    ar -> "آخر زيارة : "
+                    en -> "Last visit: "
+                    else -> "Dernière visite : "
+                }
+                Text(lastVisit + formatDate(visite), style = style(13))
+                val eaten = when {
+                    ar -> "المأكول : "
+                    en -> "Eaten: "
+                    else -> "Mangé : "
+                }
                 Text(
-                    (if (ar) "المأكول : " else "Mangé : ") + "%.2f kg".format(m.consommeG / 1000.0),
+                    eaten + formatQuantity(m.consommeG) + " kg",
                     style = style(13),
                 )
                 if (alerte) {
                     Spacer(GlanceModifier.height(4.dp))
                     Text(
-                        if (ar) "⚠ انخفاض الشهية ($nbAlertes)" else "⚠ Baisse d'appétit ($nbAlertes)",
+                        when {
+                            ar -> "⚠ انخفاض الشهية ($formattedAlertCount)"
+                            en -> "⚠ Appetite drop ($formattedAlertCount)"
+                            else -> "⚠ Baisse d'appétit ($formattedAlertCount)"
+                        },
                         style = style(13, true),
                     )
                 }

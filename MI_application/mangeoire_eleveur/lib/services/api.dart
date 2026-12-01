@@ -26,8 +26,10 @@ class AuthApi {
   /// Joins the farm of the admin who made the invitation. The eleveur has no
   /// password: the phone keeps a long-lived token, protected by the fingerprint.
   Future<AppUser> register(String inviteCode, String name) async {
-    final r = await _api.postPublic('/auth/eleveur/register',
-        body: {'invite_code': extractInviteCode(inviteCode), 'name': name.trim()});
+    final r = await _api.postPublic('/auth/eleveur/register', body: {
+      'invite_code': extractInviteCode(inviteCode),
+      'name': name.trim()
+    });
     final user = AppUser.fromJson(Map<String, dynamic>.from(r['user'] as Map));
     await Session.instance.saveToken(r['token'] as String);
     Session.instance.currentUser.value = user;
@@ -52,18 +54,19 @@ class FarmApi {
 
   Future<List<Feeder>> feeders() async =>
       _list(await _api.get('/feeders')).map(Feeder.fromJson).toList();
-  Future<Feeder> feeder(String id) async =>
-      Feeder.fromJson(Map<String, dynamic>.from(await _api.get('/feeders/$id') as Map));
+  Future<Feeder> feeder(String id) async => Feeder.fromJson(
+      Map<String, dynamic>.from(await _api.get('/feeders/$id') as Map));
 
   Future<List<Cow>> cows() async =>
       _list(await _api.get('/profiles')).map(Cow.fromJson).toList();
 
-  Future<Cow> cow(String cowId) async =>
-      Cow.fromJson(Map<String, dynamic>.from(await _api.get('/profiles/$cowId') as Map));
+  Future<Cow> cow(String cowId) async => Cow.fromJson(
+      Map<String, dynamic>.from(await _api.get('/profiles/$cowId') as Map));
 
   /// 404 (tag_unknown) when no cow of the farm carries this tag.
   Future<Cow> cowByNfc(String uid) async =>
-      Cow.fromJson(Map<String, dynamic>.from(await _api.get('/profiles/by-nfc/$uid') as Map));
+      Cow.fromJson(Map<String, dynamic>.from(
+          await _api.get('/profiles/by-nfc/$uid') as Map));
 
   Future<Map<String, Appetite?>> appetiteByCow() async {
     final r = await _api.get('/home/appetite');
@@ -96,13 +99,16 @@ class FarmApi {
       }
       return null;
     } on ApiException catch (e) {
-      if (e.statusCode == 501 || e.statusCode == 502 || e.statusCode == 404) return null;
+      if (e.statusCode == 501 || e.statusCode == 502 || e.statusCode == 404) {
+        return null;
+      }
       rethrow;
     }
   }
 
   Future<List<AlertItem>> alerts({String? status, int limit = 100}) async =>
-      _list(await _api.get('/alerts', query: {'status': status, 'limit': limit}))
+      _list(await _api
+              .get('/alerts', query: {'status': status, 'limit': limit}))
           .map(AlertItem.fromJson)
           .toList();
 
@@ -112,4 +118,6 @@ class FarmApi {
   }
 
   Future<void> markAlertRead(String id) => _api.patch('/alerts/$id/read');
+
+  Future<void> markAlertDone(String id) => _api.post('/alerts/$id/done');
 }

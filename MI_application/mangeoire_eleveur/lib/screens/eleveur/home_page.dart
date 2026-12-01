@@ -11,6 +11,7 @@ import '../../widgets/appetite.dart';
 import '../../widgets/carte.dart';
 import '../../widgets/common.dart';
 import '../../widgets/ico.dart';
+import '../../widgets/wave_header.dart';
 import 'cow_detail_page.dart';
 import 'feeders_page.dart';
 
@@ -67,7 +68,8 @@ Future<_HomeData> _loadHome() async {
 }
 
 class HomePage extends StatelessWidget {
-  const HomePage({super.key, required this.onOpenAlerts, required this.onOpenCows});
+  const HomePage(
+      {super.key, required this.onOpenAlerts, required this.onOpenCows});
   final VoidCallback onOpenAlerts;
   final VoidCallback onOpenCows;
 
@@ -82,56 +84,151 @@ class HomePage extends StatelessWidget {
         for (final c in d.cows) {
           count[d.appetite[c.cowId]] = (count[d.appetite[c.cowId]] ?? 0) + 1;
         }
-        final watch = d.cows.where((c) => d.appetite[c.cowId] == Appetite.decreasing).toList();
+        final watch = d.cows
+            .where((c) => d.appetite[c.cowId] == Appetite.decreasing)
+            .toList();
+        final watchCount = d.offline
+            ? d.saved.where((m) => m.appetite == Appetite.decreasing).length
+            : watch.length;
+        final name = user?.name.trim() ?? '';
 
-        return ListView(
+        return CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
-          children: [
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(26),
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [p.bandeau1, p.bandeau2],
+          slivers: [
+            SliverToBoxAdapter(
+              child: WaveHeader(
+                child: Column(
+                  children: [
+                    Row(children: [
+                      Container(
+                        width: 42,
+                        height: 42,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withAlpha(36),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: Colors.white.withAlpha(60)),
+                        ),
+                        child: Text(
+                          name.isEmpty
+                              ? context.t('avatar_initial')
+                              : name[0].toUpperCase(),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              context.t('app_name'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            Text(
+                              '${context.t('role_eleveur')} · $name',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: Colors.white.withAlpha(185),
+                                fontSize: 11,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      GlassIconButton(
+                        icon: Icons.notifications_none_rounded,
+                        tooltip: context.t('tab_alerts'),
+                        badge: d.unread,
+                        onTap: onOpenAlerts,
+                      ),
+                    ]),
+                    const SizedBox(height: 16),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withAlpha(26),
+                        borderRadius: BorderRadius.circular(AppRadius.button),
+                        border: Border.all(color: Colors.white.withAlpha(40)),
+                      ),
+                      child: Row(children: [
+                        Icon(
+                          watchCount == 0
+                              ? Icons.check_circle_outline
+                              : Icons.warning_amber_rounded,
+                          color: watchCount == 0
+                              ? Colors.white
+                              : const Color(0xFFFFC38A),
+                          size: 19,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            watchCount == 0
+                                ? context.t('nothing_to_watch')
+                                : context.t(
+                                    watchCount == 1
+                                        ? 'cow_to_watch_count'
+                                        : 'cows_to_watch_count',
+                                    {'n': formatNumber(context, watchCount)},
+                                  ),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w500,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
+                      ]),
+                    ),
+                  ],
                 ),
-                boxShadow: [BoxShadow(color: p.ombre, blurRadius: 26, offset: const Offset(0, 12))],
               ),
-              child: Row(children: [
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(context.t('hello', {'name': user?.name ?? ''}),
-                        style: const TextStyle(
-                            color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 6),
-                    Text(context.t('home_subtitle'),
-                        style: const TextStyle(color: Colors.white70, fontSize: 14)),
-                  ]),
-                ),
-                const Ico('cube_3d', taille: 54, couleur: Colors.white),
-              ]),
-            ).stagger(0),
-            const SizedBox(height: 14),
-            if (d.offline) ..._offline(context, p, d.saved) else ..._online(context, p, d, count, watch),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
+              sliver: SliverList(
+                delegate: SliverChildListDelegate([
+                  const SizedBox(height: 14),
+                  if (d.offline)
+                    ..._offline(context, p, d.saved)
+                  else
+                    ..._online(context, p, d, count, watch),
+                ]),
+              ),
+            ),
           ],
         );
       },
     );
   }
 
-  List<Widget> _online(BuildContext context, Palette p, _HomeData d, Map<Appetite?, int> count,
-      List<Cow> watch) {
+  List<Widget> _online(BuildContext context, Palette p, _HomeData d,
+      Map<Appetite?, int> count, List<Cow> watch) {
     return [
       Row(children: [
         Expanded(
-          child: _Stat('nav_animals', '${d.cows.length}', context.t('stat_cows'), onTap: onOpenCows)
+          child: _Stat(
+                  'nav_animals', '${d.cows.length}', context.t('stat_cows'),
+                  onTap: onOpenCows)
               .stagger(1),
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: _Stat('nav_alerts', '${d.unread}', context.t('stat_unread'),
+          child: _Stat('nav_alerts', formatNumber(context, d.unread),
+                  context.t('stat_unread'),
                   warning: d.unread > 0, onTap: onOpenAlerts)
               .stagger(2),
         ),
@@ -139,15 +236,23 @@ class HomePage extends StatelessWidget {
       SectionTitle(context.t('appetite_overview')),
       CarteDouce(
         child: Row(children: [
-          for (final a in [Appetite.decreasing, Appetite.stable, Appetite.increasing, null])
+          for (final a in [
+            Appetite.decreasing,
+            Appetite.stable,
+            Appetite.increasing,
+            null
+          ])
             Expanded(
               child: Column(children: [
-                Text('${count[a] ?? 0}',
+                Text(formatNumber(context, count[a] ?? 0),
                     style: TextStyle(
-                        fontSize: 26, fontWeight: FontWeight.w800, color: appetiteColors(p, a).$1)),
+                        fontSize: 26,
+                        fontWeight: FontWeight.w800,
+                        color: appetiteColors(p, a).$1)),
                 const SizedBox(height: 4),
                 Text(appetiteLabel(context, a),
-                    textAlign: TextAlign.center, style: TextStyle(color: p.texte2, fontSize: 12)),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: p.texte2, fontSize: 12)),
               ]),
             ),
         ]),
@@ -160,18 +265,25 @@ class HomePage extends StatelessWidget {
             MaterialPageRoute(builder: (_) => const FeedersPage()),
           ),
           child: Row(children: [
-            Ico('nav_feeder', taille: 30, couleur: d.feeders.first.status == 'critical'
+            Ico('nav_feeder',
+                taille: 30,
+                couleur: d.feeders.first.status == 'critical'
                     ? p.danger
                     : d.feeders.first.status == 'low'
                         ? p.alerte
                         : p.succes),
             const SizedBox(width: 12),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(d.feeders.first.name,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-              Text('${d.feeders.first.levelPct.toStringAsFixed(1)}%',
-                  style: TextStyle(color: p.texte2)),
-            ])),
+            Expanded(
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                  Text(d.feeders.first.name,
+                      style: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.w800)),
+                  Text(
+                      '${formatNumber(context, d.feeders.first.levelPct, decimalDigits: 1)}%',
+                      style: TextStyle(color: p.texte2)),
+                ])),
             const Icon(Icons.chevron_right),
           ]),
         ).stagger(3),
@@ -182,7 +294,9 @@ class HomePage extends StatelessWidget {
           child: Row(children: [
             Ico('status_resolved', taille: 28, couleur: p.succes),
             const SizedBox(width: 12),
-            Expanded(child: Text(context.t('nothing_to_watch'), style: TextStyle(color: p.texte2))),
+            Expanded(
+                child: Text(context.t('nothing_to_watch'),
+                    style: TextStyle(color: p.texte2))),
           ]),
         ).stagger(4)
       else
@@ -199,7 +313,8 @@ class HomePage extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(watch[i].cowId,
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                      style: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.w800)),
                 ),
                 const AppetitePill(Appetite.decreasing),
               ]),
@@ -208,11 +323,14 @@ class HomePage extends StatelessWidget {
     ];
   }
 
-  List<Widget> _offline(BuildContext context, Palette p, List<LastMeasure> saved) {
+  List<Widget> _offline(
+      BuildContext context, Palette p, List<LastMeasure> saved) {
     return [
       Container(
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: p.alerteClair, borderRadius: BorderRadius.circular(14)),
+        decoration: BoxDecoration(
+            color: p.alerteClair,
+            borderRadius: BorderRadius.circular(AppRadius.button)),
         child: Row(children: [
           Ico('status_alert', taille: 22, couleur: p.alerte),
           const SizedBox(width: 10),
@@ -220,7 +338,9 @@ class HomePage extends StatelessWidget {
             child: Text(
               saved.isEmpty
                   ? context.t('offline_none')
-                  : context.t('offline_banner', {'date': saved.first.date}),
+                  : context.t('offline_banner', {
+                      'date': formatDateString(context, saved.first.date),
+                    }),
               style: TextStyle(color: p.alerte, fontWeight: FontWeight.w600),
             ),
           ),
@@ -233,18 +353,23 @@ class HomePage extends StatelessWidget {
           child: CarteDouce(
             child: Row(children: [
               AvatarIco(
-                  icon: 'nav_animals', size: 46, warning: saved[i].appetite == Appetite.decreasing),
+                  icon: 'nav_animals',
+                  size: 46,
+                  warning: saved[i].appetite == Appetite.decreasing),
               const SizedBox(width: 12),
               Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(saved[i].cowId,
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-                  Text(
-                    '${context.t('eaten_today')} : ${(saved[i].consumedG / 1000).toStringAsFixed(2)} kg'
-                    '${saved[i].lastVisit != null ? ' · ${context.t('last_visit')} ${saved[i].lastVisit}' : ''}',
-                    style: TextStyle(color: p.texte2, fontSize: 13),
-                  ),
-                ]),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(saved[i].cowId,
+                          style: const TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.w800)),
+                      Text(
+                        '${context.t('eaten_today')} : ${formatNumber(context, saved[i].consumedG / 1000, decimalDigits: 2)} kg'
+                        '${saved[i].lastVisit != null ? ' · ${context.t('last_visit')} ${saved[i].lastVisit}' : ''}',
+                        style: TextStyle(color: p.texte2, fontSize: 13),
+                      ),
+                    ]),
               ),
               AppetitePill(saved[i].appetite),
             ]),
@@ -255,7 +380,8 @@ class HomePage extends StatelessWidget {
 }
 
 class _Stat extends StatelessWidget {
-  const _Stat(this.icon, this.value, this.label, {this.warning = false, this.onTap});
+  const _Stat(this.icon, this.value, this.label,
+      {this.warning = false, this.onTap});
   final String icon;
   final String value;
   final String label;
@@ -273,9 +399,19 @@ class _Stat extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            Ico(icon, taille: 24, couleur: color),
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: warning ? p.alerteClair : p.primaireClair,
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: Center(child: Ico(icon, taille: 23, couleur: color)),
+            ),
             const Spacer(),
-            Text(value, style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: color)),
+            Text(value,
+                style: TextStyle(
+                    fontSize: 30, fontWeight: FontWeight.w800, color: color)),
           ]),
           const SizedBox(height: 8),
           Text(label,

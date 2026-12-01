@@ -4,6 +4,7 @@
 const Map<String, String> stringsFr = {
   // general
   'app_name': 'Mangeoire Intelligente',
+  'avatar_initial': 'É',
   'ok': 'OK',
   'cancel': 'Annuler',
   'save': 'Enregistrer',
@@ -19,6 +20,10 @@ const Map<String, String> stringsFr = {
   'language': 'Langue',
   'theme_light': 'Thème clair',
   'theme_dark': 'Thème sombre',
+  'appearance': 'Apparence',
+  'dark_mode': 'Mode sombre',
+  'theme_night_on': 'Mode nuit activé',
+  'theme_light_on': 'Mode clair activé',
   'fill_all': 'Remplissez tous les champs.',
   'server_waking': 'Le serveur se réveille, patientez quelques secondes…',
   'no_data': 'Aucune donnée pour le moment.',
@@ -116,6 +121,8 @@ const Map<String, String> stringsFr = {
   'appetite_overview': 'Appétit du troupeau',
   'to_watch': 'À surveiller',
   'nothing_to_watch': 'Aucune vache ne montre de baisse d\'appétit.',
+  'cow_to_watch_count': '{n} vache à surveiller',
+  'cows_to_watch_count': '{n} vaches à surveiller',
   'appetite_decreasing': 'En baisse',
   'appetite_stable': 'Stable',
   'appetite_increasing': 'En hausse',
@@ -141,7 +148,8 @@ const Map<String, String> stringsFr = {
   'feeder_low': 'Niveau bas',
   'feeder_critical': 'Niveau critique',
   'no_feeders': 'Aucune mangeoire enregistrée.',
-  'only_admin_edits_feeders': 'Seul l\'administrateur peut modifier les mangeoires.',
+  'only_admin_edits_feeders':
+      'Seul l\'administrateur peut modifier les mangeoires.',
   'feeder_created': 'Mangeoire ajoutée.',
   'feeder_updated': 'Mangeoire modifiée.',
   'feeder_refilled': 'Mangeoire remplie.',
@@ -175,11 +183,13 @@ const Map<String, String> stringsFr = {
   'delete_cow': 'Supprimer la vache',
   'delete_cow_msg': 'Supprimer {id} ? Cette action est définitive.',
   'nfc_disabled_title': 'NFC désactivé',
-  'nfc_disabled_body': 'Activez le NFC dans les paramètres pour scanner un tag.',
+  'nfc_disabled_body':
+      'Activez le NFC dans les paramètres pour scanner un tag.',
   'open_settings': 'Paramètres',
   'appetite': 'Appétit',
   'appetite_model': 'Analyse de l\'IA (forêt aléatoire)',
-  'appetite_need_days': 'L\'IA a besoin d\'au moins 15 jours de données pour juger l\'appétit.',
+  'appetite_need_days':
+      'L\'IA a besoin d\'au moins 15 jours de données pour juger l\'appétit.',
   'latest_day': 'Dernier jour ({date})',
   'consumed': 'Consommé',
   'offered': 'Distribué',
@@ -193,7 +203,8 @@ const Map<String, String> stringsFr = {
 
   // eleveurs / invitations
   'invitations': 'Invitations',
-  'no_eleveurs': 'Aucun éleveur pour le moment.\nCréez une invitation pour en ajouter.',
+  'no_eleveurs':
+      'Aucun éleveur pour le moment.\nCréez une invitation pour en ajouter.',
   'joined_on': 'Inscrit le {date}',
   'remove_eleveur': 'Retirer l\'éleveur',
   'remove_eleveur_msg': 'Retirer {name} de votre élevage ?',
@@ -235,7 +246,8 @@ const Map<String, String> stringsFr = {
   'err_timeout': 'Le serveur met trop de temps à répondre. Réessayez.',
   'err_server_error': 'Erreur du serveur. Réessayez plus tard.',
   'err_invalid_credentials': 'E-mail ou mot de passe incorrect.',
-  'err_account_pending': 'Ce compte n\'a pas encore été accepté. Ouvrez le lien reçu par e-mail.',
+  'err_account_pending':
+      'Ce compte n\'a pas encore été accepté. Ouvrez le lien reçu par e-mail.',
   'err_account_suspended': 'Ce compte est suspendu.',
   'err_token_expired': 'Session expirée, reconnectez-vous.',
   'err_email_taken': 'Cet e-mail est déjà utilisé.',
@@ -251,20 +263,23 @@ const Map<String, String> stringsFr = {
   'err_forbidden': 'Accès refusé.',
   'err_validation_error': 'Certaines informations sont invalides.',
   'err_invalid_admin_form': 'Saisissez un nom et un e-mail valides.',
-  'err_invalid_cow_form': 'Complétez tous les champs (identifiant, race, poids, date).',
+  'err_invalid_cow_form':
+      'Complétez tous les champs (identifiant, race, poids, date).',
   'err_empty_message': 'Écrivez un message.',
   'err_nfc_absent': 'Ce téléphone n\'a pas de NFC.',
   'err_nfc_timeout': 'Aucun tag détecté. Réessayez.',
   'err_nfc_generic': 'Lecture NFC impossible.',
   // eleveur app
   'reg_title': 'Rejoindre une ferme',
-  'reg_subtitle': 'Scannez le QR code d\'invitation donné par votre administrateur.',
+  'reg_subtitle':
+      'Scannez le QR code d\'invitation donné par votre administrateur.',
   'scan_qr': 'Scanner le QR code',
   'or_code': 'ou saisissez le code',
   'invite_code': 'Code d\'invitation',
   'your_name': 'Votre nom',
   'join': 'Rejoindre',
-  'err_invalid_invite': 'Invitation invalide ou expirée. Demandez-en une nouvelle.',
+  'err_invalid_invite':
+      'Invitation invalide ou expirée. Demandez-en une nouvelle.',
   'err_name_required': 'Entrez votre nom (2 lettres minimum).',
   'err_qr_failed': 'Lecture du QR impossible. Saisissez le code à la main.',
   'lock_title': 'Application verrouillée',
@@ -273,7 +288,8 @@ const Map<String, String> stringsFr = {
   'bio_title': 'Empreinte digitale',
   'bio_sub': 'Confirmez votre identité pour ouvrir Mangeoire.',
   'bio_enable': 'Verrouillage par empreinte',
-  'bio_enable_hint': 'Demande l\'empreinte à chaque ouverture de l\'application.',
+  'bio_enable_hint':
+      'Demande l\'empreinte à chaque ouverture de l\'application.',
   'bio_unavailable': 'Aucune empreinte enregistrée sur ce téléphone.',
   'err_bio': 'Vérification impossible. Réessayez.',
   'find_by_tag': 'Trouver une vache par tag NFC',
@@ -282,29 +298,35 @@ const Map<String, String> stringsFr = {
   'alert_open': 'Voir la fiche',
   'live_alert': 'Nouvelle alerte',
   'bg_title': 'Alertes en arrière-plan',
-  'bg_hint': 'Vérifie l\'appétit des vaches chaque heure, même application fermée.',
+  'bg_hint':
+      'Vérifie l\'appétit des vaches chaque heure, même application fermée.',
   'threshold_title': 'Seuil de baisse d\'appétit',
   'threshold_value': 'Alerte si la probabilité de baisse atteint {pct} %',
   'notif_permission': 'Autoriser les notifications',
-  'notif_denied': 'Notifications refusées : activez-les dans les réglages du téléphone.',
+  'notif_denied':
+      'Notifications refusées : activez-les dans les réglages du téléphone.',
   'notif_granted': 'Notifications autorisées.',
   'bg_test': 'Vérifier maintenant',
   'bg_test_started': 'Vérification lancée en arrière-plan.',
-  'widget_hint': 'Ajoutez le widget « Mangeoire » depuis l\'écran d\'accueil du téléphone : dernière visite et quantité mangée, sans ouvrir l\'app.',
+  'widget_hint':
+      'Ajoutez le widget « Mangeoire » depuis l\'écran d\'accueil du téléphone : dernière visite et quantité mangée, sans ouvrir l\'app.',
   'offline_banner': 'Hors ligne : dernières mesures enregistrées ({date}).',
   'offline_none': 'Aucune mesure enregistrée pour le moment.',
   'eleveur_sub_title': 'Abonnement de la ferme expiré',
-  'eleveur_sub_body': 'Demandez à votre administrateur de renouveler l\'abonnement.',
+  'eleveur_sub_body':
+      'Demandez à votre administrateur de renouveler l\'abonnement.',
   'role_eleveur': 'Éleveur',
   'last_visit': 'Dernière visite',
   'eaten_today': 'Quantité mangée',
-  'read_only_note': 'Seul l\'administrateur peut modifier les informations d\'une vache.',
+  'read_only_note':
+      'Seul l\'administrateur peut modifier les informations d\'une vache.',
   'connection_live': 'Alertes en direct',
 };
 
 const Map<String, String> stringsAr = {
   // general
   'app_name': 'المغذي الذكي',
+  'avatar_initial': 'م',
   'ok': 'حسنًا',
   'cancel': 'إلغاء',
   'save': 'حفظ',
@@ -320,6 +342,10 @@ const Map<String, String> stringsAr = {
   'language': 'اللغة',
   'theme_light': 'الوضع الفاتح',
   'theme_dark': 'الوضع الداكن',
+  'appearance': 'المظهر',
+  'dark_mode': 'الوضع الداكن',
+  'theme_night_on': 'الوضع الليلي مفعّل',
+  'theme_light_on': 'الوضع الفاتح مفعّل',
   'fill_all': 'املأ جميع الحقول.',
   'server_waking': 'الخادم يستيقظ، انتظر بضع ثوانٍ…',
   'no_data': 'لا توجد بيانات حاليًا.',
@@ -361,7 +387,8 @@ const Map<String, String> stringsAr = {
   'sub_expired': 'الاشتراك منتهٍ',
   'sub_expired_short': 'منتهٍ',
   'sub_expired_title': 'انتهى الاشتراك',
-  'sub_expired_body': 'انتهى اشتراكك. جدّده من ملفك الشخصي لاستعادة كل الميزات.',
+  'sub_expired_body':
+      'انتهى اشتراكك. جدّده من ملفك الشخصي لاستعادة كل الميزات.',
   'go_profile': 'الذهاب إلى الملف',
   'days_left': 'يومًا متبقيًا',
   'expires_on': 'ينتهي في {date}',
@@ -415,6 +442,8 @@ const Map<String, String> stringsAr = {
   'appetite_overview': 'شهية القطيع',
   'to_watch': 'للمراقبة',
   'nothing_to_watch': 'لا توجد بقرة تُظهر انخفاضًا في الشهية.',
+  'cow_to_watch_count': 'بقرة واحدة للمراقبة',
+  'cows_to_watch_count': '{n} أبقار للمراقبة',
   'appetite_decreasing': 'في انخفاض',
   'appetite_stable': 'مستقرة',
   'appetite_increasing': 'في ارتفاع',
@@ -478,7 +507,8 @@ const Map<String, String> stringsAr = {
   'open_settings': 'الإعدادات',
   'appetite': 'الشهية',
   'appetite_model': 'تحليل الذكاء الاصطناعي (الغابة العشوائية)',
-  'appetite_need_days': 'يحتاج الذكاء الاصطناعي إلى 15 يومًا من البيانات على الأقل لتقييم الشهية.',
+  'appetite_need_days':
+      'يحتاج الذكاء الاصطناعي إلى 15 يومًا من البيانات على الأقل لتقييم الشهية.',
   'latest_day': 'آخر يوم ({date})',
   'consumed': 'المستهلك',
   'offered': 'الموزّع',
@@ -534,7 +564,8 @@ const Map<String, String> stringsAr = {
   'err_timeout': 'الخادم بطيء في الرد. أعد المحاولة.',
   'err_server_error': 'خطأ في الخادم. أعد المحاولة لاحقًا.',
   'err_invalid_credentials': 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
-  'err_account_pending': 'لم تتم الموافقة على هذا الحساب بعد. افتح الرابط الذي وصلك بالبريد.',
+  'err_account_pending':
+      'لم تتم الموافقة على هذا الحساب بعد. افتح الرابط الذي وصلك بالبريد.',
   'err_account_suspended': 'هذا الحساب موقوف.',
   'err_token_expired': 'انتهت الجلسة، سجّل الدخول من جديد.',
   'err_email_taken': 'هذا البريد الإلكتروني مستعمل بالفعل.',
@@ -589,7 +620,8 @@ const Map<String, String> stringsAr = {
   'notif_granted': 'تم السماح بالإشعارات.',
   'bg_test': 'تحقق الآن',
   'bg_test_started': 'بدأ التحقق في الخلفية.',
-  'widget_hint': 'أضف عنصر «Mangeoire» من الشاشة الرئيسية للهاتف: آخر زيارة والكمية المأكولة دون فتح التطبيق.',
+  'widget_hint':
+      'أضف عنصر «Mangeoire» من الشاشة الرئيسية للهاتف: آخر زيارة والكمية المأكولة دون فتح التطبيق.',
   'offline_banner': 'دون اتصال: آخر القياسات المحفوظة ({date}).',
   'offline_none': 'لا توجد قياسات محفوظة حاليا.',
   'eleveur_sub_title': 'انتهى اشتراك المزرعة',

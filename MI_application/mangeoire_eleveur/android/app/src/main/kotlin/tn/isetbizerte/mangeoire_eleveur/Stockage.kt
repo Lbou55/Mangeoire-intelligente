@@ -86,7 +86,7 @@ object Stockage {
 
     suspend fun langue(ctx: Context): String = ctx.donnees.data.first()[LANGUE] ?: "fr"
     suspend fun definirLangue(ctx: Context, code: String) {
-        ctx.donnees.edit { it[LANGUE] = if (code == "ar") "ar" else "fr" }
+        ctx.donnees.edit { it[LANGUE] = if (code == "ar" || code == "en") code else "fr" }
     }
 
     suspend fun sauverMesures(ctx: Context, mesures: List<Mesure>) {

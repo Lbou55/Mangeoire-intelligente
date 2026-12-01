@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../core/l10n.dart';
-import '../../core/nav.dart';
 import '../../core/theme.dart';
 import '../../models/models.dart';
 import '../../native/canaux.dart';

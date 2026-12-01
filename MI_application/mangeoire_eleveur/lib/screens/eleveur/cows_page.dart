@@ -77,7 +77,8 @@ class _CowsPageState extends State<CowsPage> {
                 Expanded(
                   child: TextField(
                     controller: _search,
-                    onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
+                    onChanged: (v) =>
+                        setState(() => _query = v.trim().toLowerCase()),
                     decoration: decorationChamp(
                       p,
                       indice: context.t('search_cow'),
@@ -89,7 +90,7 @@ class _CowsPageState extends State<CowsPage> {
                 Tooltip(
                   message: context.t('find_by_tag'),
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(AppRadius.button),
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(builder: (_) => const NfcFindPage()),
@@ -99,9 +100,11 @@ class _CowsPageState extends State<CowsPage> {
                       height: 56,
                       decoration: BoxDecoration(
                         color: p.primaire,
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(AppRadius.button),
                       ),
-                      child: Center(child: Ico('rfid_tag', taille: 26, couleur: p.surPrimaire)),
+                      child: Center(
+                          child: Ico('rfid_tag',
+                              taille: 26, couleur: p.surPrimaire)),
                     ),
                   ),
                 ),
@@ -136,14 +139,16 @@ class _CowsPageState extends State<CowsPage> {
                     const AvatarIco(icon: 'nav_animals', size: 88),
                     const SizedBox(height: 14),
                     Text(context.t('no_cows'),
-                        textAlign: TextAlign.center, style: TextStyle(color: p.texte2)),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: p.texte2)),
                   ]),
                 )
               else if (shown.isEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 40),
                   child: Center(
-                    child: Text(context.t('no_result'), style: TextStyle(color: p.texte2)),
+                    child: Text(context.t('no_result'),
+                        style: TextStyle(color: p.texte2)),
                   ),
                 ),
               for (var i = 0; i < shown.length; i++)
@@ -156,22 +161,27 @@ class _CowsPageState extends State<CowsPage> {
                         tag: 'cow_${shown[i].cowId}',
                         child: AvatarIco(
                           icon: 'nav_animals',
-                          warning: d.appetite[shown[i].cowId] == Appetite.decreasing,
+                          warning:
+                              d.appetite[shown[i].cowId] == Appetite.decreasing,
                         ),
                       ),
                       const SizedBox(width: 14),
                       Expanded(
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(shown[i].cowId,
-                              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-                          const SizedBox(height: 2),
-                          Text(
-                            '${shown[i].breed} · ${shown[i].weightKg.toStringAsFixed(0)} kg · ${ageText(context, shown[i].ageMonths)}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(color: p.texte2, fontSize: 13),
-                          ),
-                        ]),
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(shown[i].cowId,
+                                  style: const TextStyle(
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.w800)),
+                              const SizedBox(height: 2),
+                              Text(
+                                '${shown[i].breed} · ${formatNumber(context, shown[i].weightKg)} kg · ${ageText(context, shown[i].ageMonths)}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(color: p.texte2, fontSize: 13),
+                              ),
+                            ]),
                       ),
                       AppetitePill(d.appetite[shown[i].cowId]),
                     ]),

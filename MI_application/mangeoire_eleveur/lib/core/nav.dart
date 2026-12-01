@@ -6,7 +6,6 @@ import '../screens/eleveur/eleveur_shell.dart';
 import '../screens/subscription_expired_page.dart';
 import '../services/api.dart';
 import '../widgets/common.dart';
-import 'l10n.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 

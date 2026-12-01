@@ -19,6 +19,10 @@ class Alert {
     required this.adminId,
     required this.action,
     required this.type,
+    required this.doneBy,
+    required this.done,
+    required this.doneAt,
+    required this.refAlertId,
     required this.appetiteClass,
     required this.appetitePct,
     required this.status,
@@ -33,6 +37,10 @@ class Alert {
   final String? adminId;
   final String? action;
   final String type;
+  final String? doneBy;
+  final bool done;
+  final DateTime? doneAt;
+  final String? refAlertId;
   final String? appetiteClass;
   final Map<String, double>? appetitePct;
   final String status;
@@ -40,6 +48,7 @@ class Alert {
   final DateTime? readAt;
 
   bool get isRead => status == 'read';
+  bool get isTaskDone => type == 'task_done';
 
   factory Alert.fromJson(Map<String, dynamic> json) {
     final severityName = json['severity'];
@@ -50,11 +59,6 @@ class Alert {
       _ => AlertSeverity.info,
     };
     final action = _optionalString(json, 'action');
-    if (action != null &&
-        !{'sell', 'vet', 'butcher', 'weigh'}.contains(action)) {
-      throw FormatException('Unknown alert action: $action');
-    }
-
     final status = _requiredString(json, 'status');
     if (status != 'unread' && status != 'read') {
       throw FormatException('Unknown alert status: $status');
@@ -68,6 +72,10 @@ class Alert {
       adminId: _optionalString(json, 'admin_id'),
       action: action,
       type: _requiredString(json, 'type'),
+      doneBy: _optionalString(json, 'done_by'),
+      done: json['done'] == true,
+      doneAt: _optionalDateTime(json, 'done_at'),
+      refAlertId: _optionalString(json, 'ref_alert_id'),
       appetiteClass: _optionalString(json, 'appetite_class'),
       appetitePct: _optionalNumberMap(json, 'appetite_pct'),
       status: status,

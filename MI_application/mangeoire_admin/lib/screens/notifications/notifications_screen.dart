@@ -22,12 +22,12 @@ final _actionColors = <String, Color>{
 };
 
 Map<String, String> get _actionLabels => {
-  'sell': tr('Sell'),
-  'vet': tr('Vet'),
-  'butcher': tr('Butcher'),
-  'weigh': tr('Weigh'),
-  'none': tr('Message only'),
-};
+      'sell': tr('Sell'),
+      'vet': tr('Vet'),
+      'butcher': tr('Butcher'),
+      'weigh': tr('Weigh'),
+      'none': tr('Message only'),
+    };
 
 final _actionIcons = <String, IconData>{
   'sell': Icons.sell_outlined,
@@ -125,8 +125,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       _sentError = null;
     });
     try {
-      final alerts = await AlertService.instance.listAlerts(limit: 30);
-      if (mounted) setState(() => _sent = alerts);
+      final alerts = await AlertService.instance.listAlerts(limit: 50);
+      if (mounted) {
+        setState(
+            () => _sent = alerts.where((alert) => !alert.isTaskDone).toList());
+      }
     } on ApiException catch (error) {
       if (mounted) {
         setState(() {
@@ -188,7 +191,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       kind: ConfirmKind.send,
       title: tr('Send this notification?'),
       message: hasAction
-          ? '${tr('{c} · cow {id}', {'c': '${_actionLabels[_action]}', 'id': '$_cowId'})}. ${tr('It will be sent to all farmers.')}'
+          ? '${tr('{c} · cow {id}', {
+                  'c': '${_actionLabels[_action]}',
+                  'id': '$_cowId'
+                })}. ${tr('It will be sent to all farmers.')}'
           : tr('This message will be sent to all farmers.'),
       confirmLabel: tr('Send'),
     );
@@ -382,7 +388,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                               : tr('Choose a cow')),
                   style: TextStyle(
                     color: _cowId == null ? p.textGrey : p.textDark,
-                    fontWeight: _cowId == null ? FontWeight.w400 : FontWeight.w700,
+                    fontWeight:
+                        _cowId == null ? FontWeight.w400 : FontWeight.w700,
                   ),
                 ),
               ),
@@ -428,7 +435,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       ),
                     )
                   : Icon(Icons.send_rounded, size: 20),
-              label: Text(_sending ? AppStrings.sending : tr('Send notification')),
+              label:
+                  Text(_sending ? AppStrings.sending : tr('Send notification')),
             ),
             SectionTitle(tr('Sent notifications')),
             ..._sentList(),
@@ -512,7 +520,8 @@ class _SentCard extends StatelessWidget {
               color: color.withAlpha(30),
               borderRadius: BorderRadius.circular(14),
             ),
-            child: Icon(_actionIcons[key] ?? Icons.notifications_none, color: color),
+            child: Icon(_actionIcons[key] ?? Icons.notifications_none,
+                color: color),
           ),
           SizedBox(width: 12),
           Expanded(
@@ -531,10 +540,20 @@ class _SentCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    Pill(
-                      alert.isRead ? tr('Read') : tr('Sent'),
-                      alert.isRead ? p.primary : p.warn,
-                    ),
+                    alert.action == null
+                        ? Pill(
+                            alert.isRead ? tr('Read') : tr('Sent'),
+                            alert.isRead ? p.primary : p.warn,
+                          )
+                        : Pill(
+                            alert.done
+                                ? tr('Done by {name}', {
+                                    'name': alert.doneBy ?? '',
+                                  })
+                                : tr('Waiting for the farmer'),
+                            alert.done ? Color(0xFF2E9E5B) : p.textGrey,
+                            icon: alert.done ? Icons.check_rounded : null,
+                          ),
                   ],
                 ),
                 SizedBox(height: 4),
@@ -542,7 +561,8 @@ class _SentCard extends StatelessWidget {
                   alert.message,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12.5, height: 1.4, color: p.textGrey),
+                  style:
+                      TextStyle(fontSize: 12.5, height: 1.4, color: p.textGrey),
                 ),
                 SizedBox(height: 6),
                 Row(
@@ -662,7 +682,8 @@ class _CowPickerSheetState extends State<_CowPickerSheet> {
                               '${c.breed} · ${c.weightKg.toStringAsFixed(0)} ${tr('kg')}',
                             ),
                             trailing: selected
-                                ? Icon(Icons.check_circle_rounded, color: p.primary)
+                                ? Icon(Icons.check_circle_rounded,
+                                    color: p.primary)
                                 : null,
                             onTap: () => Navigator.pop(context, c.id),
                           );
