@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 
+import '../models/cow_profile.dart';
 import '../models/models.dart';
 
 /// Single entry point to the Kotlin code. No Flutter plugin is used for the
@@ -25,6 +26,11 @@ class CanauxNatifs {
   // ------------------------------------------------------------ M1: NFC
   static Future<bool> nfcDisponible() async =>
       await _nfc.invokeMethod<bool>('disponible') ?? false;
+
+  static Future<TagNfc?> lireTagNfc({int delaiSec = 30}) async {
+    final uid = await lireUidNfc(delaiSec: delaiSec);
+    return uid == null ? null : TagNfc(uid: uid);
+  }
 
   /// Waits for a tag. Returns its UID as hex (e.g. 3C43FA39) or null if
   /// cancelled. Throws [PlatformException] (NFC_ABSENT, NFC_DESACTIVE,
@@ -92,6 +98,10 @@ class CanauxNatifs {
   /// One immediate check. [silencieux] = refresh data + widget, no notification.
   static Future<void> verifierMaintenant({bool silencieux = false}) =>
       _sync.invokeMethod<void>('verifierMaintenant', {'silencieux': silencieux});
+
+  /// Immediately checks unread notifications sent by the admin.
+  static Future<void> synchroniserMessages() =>
+      _sync.invokeMethod<void>('synchroniserMessages');
 
   // ------------------------------------------ bonus: thresholds + offline
   static Future<int> lireSeuil() async => await _sync.invokeMethod<int>('lireSeuil') ?? 50;

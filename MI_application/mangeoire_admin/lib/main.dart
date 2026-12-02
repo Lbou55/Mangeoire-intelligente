@@ -12,6 +12,10 @@ import 'screens/shell.dart';
 import 'screens/superadmin/sa_shell.dart';
 import 'services/api_client.dart';
 import 'services/session.dart';
+import 'native/admin_native.dart';
+import 'core/config.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'widgets/loading.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
@@ -103,6 +107,23 @@ class _AdminAppState extends State<AdminApp> {
       return _subscriptionExpiredScreen();
     }
 
+    if (defaultTargetPlatform == TargetPlatform.android && user['id'] != null) {
+      final token = await Session.instance.readToken();
+      if (token != null && token.isNotEmpty) {
+        try {
+          await AdminNative.configureSession(
+            token: token,
+            userId: user['id'].toString(),
+            baseUrl: API_BASE_URL,
+          );
+        } on PlatformException {
+          // Notifications can be enabled later by granting Android permission.
+        } on MissingPluginException {
+          // Keep non-Android and older installations usable.
+        }
+      }
+    }
+
     return Shell(onLogout: _logout);
   }
 
@@ -170,6 +191,10 @@ class _AdminAppState extends State<AdminApp> {
   }
 
   Future<void> _logout() async {
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      try { await AdminNative.clearSession(); } on PlatformException { }
+      on MissingPluginException { }
+    }
     await Session.instance.clear();
     _refreshScreen();
   }

@@ -29,6 +29,13 @@ class CowService {
     return Cow.fromJson(response);
   }
 
+  Future<Cow> findCowByNfcUid(String uid) async {
+    final response = await _api.get<Map<String, dynamic>>(
+      '/profiles/by-nfc/${Uri.encodeComponent(uid)}',
+    );
+    return Cow.fromJson(response);
+  }
+
   Future<DailySummary?> latest(String id) async {
     try {
       final response = await _api.get<Map<String, dynamic>>(

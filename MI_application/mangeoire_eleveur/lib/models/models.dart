@@ -36,6 +36,12 @@ class AppUser {
   final bool subscriptionActive;
 
   bool get isSuperAdmin => role == 'superadmin';
+  String? get displayName {
+    final value = name.trim();
+    if (value.isNotEmpty) return value;
+    final fallback = email?.trim();
+    return fallback == null || fallback.isEmpty ? null : fallback;
+  }
 
   int get daysLeft {
     final e = subscriptionExpiresAt;

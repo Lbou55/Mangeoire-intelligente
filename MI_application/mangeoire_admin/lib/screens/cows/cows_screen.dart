@@ -10,6 +10,9 @@ import '../../widgets/widgets.dart';
 import 'cow_detail_screen.dart';
 import 'cow_form_screen.dart';
 import '../../widgets/loading.dart';
+import '../../native/admin_native.dart';
+import 'package:flutter/services.dart';
+import 'nfc_scan_screen.dart';
 
 final cowsFilter = ValueNotifier<Appetite?>(null);
 
@@ -209,6 +212,16 @@ class _CowsScreenState extends State<CowsScreen> {
       final entries = [
         for (final cow in cows) _CowEntry(cow, appetite[cow.internalId]),
       ];
+      try {
+        await AdminNative.updateWidget(
+          cows: cows.length,
+          alerts: entries.where((entry) => entry.appetite == Appetite.low).length,
+        );
+      } on PlatformException {
+        // The widget channel is available on Android only.
+      } on MissingPluginException {
+        // Keep other platforms unchanged.
+      }
       if (!mounted) return;
       setState(() {
         _entries = List.unmodifiable(entries);
@@ -253,6 +266,40 @@ class _CowsScreenState extends State<CowsScreen> {
     if (saved == true) await _refresh();
   }
 
+  Future<void> _scanCowNfc() async {
+    try {
+      final uid = await Navigator.push<String>(
+        context,
+        MaterialPageRoute(builder: (_) => const NfcScanScreen()),
+      );
+      if (uid == null || !mounted) return;
+      final cow = await _service.findCowByNfcUid(uid);
+      if (!mounted) return;
+      await Navigator.push<bool>(
+        context,
+        MaterialPageRoute(builder: (_) => CowDetailScreen(cowId: cow.id)),
+      );
+      _refresh();
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.statusCode == 404
+            ? 'Aucune vache associée à ce tag NFC.'
+            : error.message)),
+      );
+    } on PlatformException catch (error) {
+      if (!mounted) return;
+      final message = error.code == 'NFC_DESACTIVE'
+          ? 'Active le NFC dans les paramètres du téléphone.'
+          : 'Impossible de lire le tag NFC. Réessaie.';
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    } on MissingPluginException {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Le scan NFC est disponible sur Android.')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
@@ -279,6 +326,12 @@ class _CowsScreenState extends State<CowsScreen> {
                   SizedBox(height: 12),
                   Row(
                     children: [
+                      IconButton.filledTonal(
+                        tooltip: 'Scanner une boucle NFC',
+                        onPressed: _scanCowNfc,
+                        icon: Icon(Icons.nfc_rounded),
+                      ),
+                      SizedBox(width: 8),
                       OutlinedButton.icon(
                         style: OutlinedButton.styleFrom(
                           minimumSize: Size(0, 44),

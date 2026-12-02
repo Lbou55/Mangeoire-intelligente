@@ -326,6 +326,22 @@ class _FadePageTransitionsBuilder extends PageTransitionsBuilder {
 final ThemeData themeClair = construireTheme(Palette.clair, Brightness.light);
 final ThemeData themeSombre = construireTheme(Palette.sombre, Brightness.dark);
 
+/// Backward-compatible static colours used by older screens.
+abstract final class AppTheme {
+  static const primary = Color(0xFF1F63D1);
+  static const primarySoft = Color(0xFFE3EDFB);
+  static const textDark = Color(0xFF0F2342);
+  static const textGrey = Color(0xFF52617A);
+  static const error = Color(0xFFB71C1C);
+  static const border = Color(0xFFDCE6F5);
+  static const shadow = Color(0x1A1F63D1);
+  static const alertInfo = Color(0xFF1F63D1);
+  static const alertWarning = Color(0xFFA64B00);
+  static const alertCritical = Color(0xFFB71C1C);
+  static const scanAccent = Color(0xFF1F63D1);
+  static const scanAccentSoft = Color(0x803B8BEB);
+}
+
 Future<void> saveThemeChoice(bool dark) async {
   try {
     final prefs = await SharedPreferences.getInstance();

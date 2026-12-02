@@ -157,7 +157,7 @@ const Map<String, String> stringsFr = {
   'quantity': 'Quantité',
   'search_cow': 'Rechercher une vache…',
   'no_cows': 'Aucune vache enregistrée.\nAjoutez la première avec le bouton +.',
-  'add_cow': 'Ajouter une vache',
+  'add_cow': 'Ajouter un bovin',
   'edit_cow': 'Modifier la vache',
   'cow_id': 'Identifiant',
   'rfid_tag': 'Tag RFID / NFC',

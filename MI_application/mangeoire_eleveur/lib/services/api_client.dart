@@ -11,13 +11,49 @@ import 'session.dart';
 /// Error from the server or the network. [code] is a stable key the UI
 /// translates (French / Arabic), e.g. `invalid_credentials`.
 class ApiException implements Exception {
-  ApiException(this.statusCode, this.code, [this.detail]);
+  const ApiException(this.statusCode, this.code, [this.detail]);
   final int? statusCode; // null = network problem
   final String code;
   final String? detail;
+  String get messageKey => 'api_error_$code';
+  String get responseMessage => detail ?? code;
 
   @override
   String toString() => 'ApiException($statusCode, $code, $detail)';
+}
+
+class NetworkApiException extends ApiException {
+  const NetworkApiException() : super(null, 'network');
+}
+
+class UnauthorizedApiException extends ApiException {
+  const UnauthorizedApiException() : super(401, 'unauthorized');
+}
+
+class ForbiddenApiException extends ApiException {
+  const ForbiddenApiException() : super(403, 'forbidden');
+}
+
+class NotFoundApiException extends ApiException {
+  const NotFoundApiException() : super(404, 'tag_unknown');
+}
+
+class ConflictApiException extends ApiException {
+  const ConflictApiException() : super(409, 'tag_registered_elsewhere');
+}
+
+class ValidationApiException extends ApiException {
+  const ValidationApiException([String code = 'validation_error'])
+      : super(422, code);
+}
+
+class TooManyRequestsApiException extends ApiException {
+  const TooManyRequestsApiException() : super(429, 'too_many_requests');
+}
+
+class SubscriptionExpiredApiException extends ApiException {
+  const SubscriptionExpiredApiException()
+      : super(402, 'subscription_expired');
 }
 
 class ApiClient {
@@ -38,6 +74,26 @@ class ApiClient {
   Future<dynamic> put(String path, {Object? body}) => _send('PUT', path, body: body);
   Future<dynamic> patch(String path, {Object? body}) => _send('PATCH', path, body: body);
   Future<dynamic> delete(String path) => _send('DELETE', path);
+  Future<dynamic> getProfiles() => get('/profiles');
+  Future<dynamic> getProfile(String cowId) =>
+      get('/profiles/${Uri.encodeComponent(cowId)}');
+  Future<dynamic> getCows() => get('/profiles');
+  Future<dynamic> getDaily(String cowId, {int limit = 14}) =>
+      get('/daily/$cowId', query: {'limit': limit});
+  Future<dynamic> getRealtime(String cowId) =>
+      get('/realtime/$cowId');
+  Future<dynamic> getDispatch(String cowId, {int limit = 14}) =>
+      get('/dispatch/$cowId', query: {'limit': limit});
+  Future<dynamic> getPrediction(String cowId) => get('/predict/$cowId');
+  Future<dynamic> getLatest(String cowId) => get('/telemetry/$cowId/latest');
+  Future<dynamic> getHomeAppetite({void Function(int)? onStatus}) =>
+      get('/home/appetite');
+  Future<dynamic> getProfileByNfc(String uid) =>
+      get('/profiles/by-nfc/${Uri.encodeComponent(uid)}');
+  Future<dynamic> getAlerts({String? status, int limit = 100}) =>
+      get('/alerts', query: {'status': status, 'limit': limit});
+  Future<dynamic> markAlertRead(String alertId) =>
+      patch('/alerts/${Uri.encodeComponent(alertId)}/read');
 
   Future<dynamic> _send(
     String method,

@@ -41,15 +41,21 @@ class ThemeReveal extends StatefulWidget {
 class ThemeRevealState extends State<ThemeReveal>
     with SingleTickerProviderStateMixin {
   final _boundaryKey = GlobalKey();
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: Duration(milliseconds: 780),
-  );
+  late final AnimationController _controller;
 
   ui.Image? _snapshot;
   Offset _origin = Offset.zero;
   bool _toDark = true;
   bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: Duration(milliseconds: 780),
+    );
+  }
 
   @override
   void dispose() {

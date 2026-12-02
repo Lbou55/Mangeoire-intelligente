@@ -84,6 +84,13 @@ class VerificationWorker(ctx: Context, params: WorkerParameters) : CoroutineWork
         val cfg = Stockage.config(ctx) ?: return Result.success() // déconnecté : rien à faire
 
         return try {
+            // Check admin messages even during a silent widget refresh; appetite
+            // notifications keep their existing silent/manual behavior below.
+            try {
+                AdminMessageSync.check(ctx)
+            } catch (_: Exception) {
+                // A temporary alerts API failure must not block appetite updates.
+            }
             val mesures = ClientServeur.mesures(cfg)
             Stockage.sauverMesures(ctx, mesures)
             MangeoireWidget.rafraichir(ctx)

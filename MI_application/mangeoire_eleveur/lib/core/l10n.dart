@@ -54,13 +54,35 @@ class AppL10nDelegate extends LocalizationsDelegate<AppL10n> {
 extension L10nContext on BuildContext {
   String t(String key, [Map<String, String>? args]) =>
       AppL10n.of(this).t(key, args);
+  String tr(String key, [Map<String, String>? args]) =>
+      AppL10n.of(this).t(key, args);
   bool get isAr => AppL10n.of(this).isAr;
+  LangController get lang => LangController.instance;
+}
+
+class LangScope extends StatelessWidget {
+  const LangScope({
+    super.key,
+    required this.controller,
+    required this.child,
+  });
+
+  final LangController controller;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+        textDirection: controller.locale.value.languageCode == 'ar'
+            ? TextDirection.rtl
+            : TextDirection.ltr,
+        child: child,
+      );
 }
 
 /// Holds the current language; persisted on the phone.
 class LangController {
-  LangController._();
-  static final LangController instance = LangController._();
+  LangController();
+  static final LangController instance = LangController();
 
   final ValueNotifier<Locale> locale =
       ValueNotifier<Locale>(const Locale('fr'));

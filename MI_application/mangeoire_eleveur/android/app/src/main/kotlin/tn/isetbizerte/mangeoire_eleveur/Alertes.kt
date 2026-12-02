@@ -17,6 +17,8 @@ import java.util.Locale
 /** Module 2 : notifications de baisse d'appétit (affichées même application fermée). */
 object Alertes {
     const val CANAL = "alertes_appetit"
+    const val CANAL_MESSAGES_ADMIN = "messages_admin"
+    const val CANAL_SURVEILLANCE_ADMIN = "surveillance_admin"
     const val ACTION_VOIR = "tn.isetbizerte.mangeoire_eleveur.VOIR_FICHE"
     const val ACTION_IGNORER = "tn.isetbizerte.mangeoire_eleveur.IGNORER"
     const val EXTRA_COW = "cow_id"
@@ -75,6 +77,22 @@ object Alertes {
             description = textes.canalDescription
         }
         ctx.getSystemService(NotificationManager::class.java).createNotificationChannel(canal)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            ctx.getSystemService(NotificationManager::class.java).createNotificationChannel(
+                NotificationChannel(
+                    CANAL_MESSAGES_ADMIN,
+                    "Messages de l’administrateur",
+                    NotificationManager.IMPORTANCE_HIGH,
+                ).apply { description = "Messages envoyés depuis l’application admin" },
+            )
+            ctx.getSystemService(NotificationManager::class.java).createNotificationChannel(
+                NotificationChannel(
+                    CANAL_SURVEILLANCE_ADMIN,
+                    "Surveillance des messages",
+                    NotificationManager.IMPORTANCE_LOW,
+                ).apply { description = "Vérifie les nouveaux messages admin" },
+            )
+        }
     }
 
     /** Android 13+ : permission POST_NOTIFICATIONS ; avant : notifications activées dans les réglages. */
@@ -129,6 +147,48 @@ object Alertes {
         } catch (e: SecurityException) {
             // permission retirée entre-temps : on n'affiche rien
         }
+    }
+
+    /** Shows messages sent by the administrator as native Android notifications. */
+    fun afficherMessageAdmin(ctx: Context, id: String, texte: String): Boolean {
+        if (!permissionAccordee(ctx)) return false
+        creerCanal(ctx)
+        val notificationId = ("admin-message:$id".hashCode() and 0x7fffffff).coerceAtLeast(1)
+        val open = PendingIntent.getActivity(
+            ctx,
+            notificationId,
+            Intent(ctx, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val notification = NotificationCompat.Builder(ctx, CANAL_MESSAGES_ADMIN)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle("Message de l’administrateur")
+            .setContentText(texte)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(texte))
+            .setCategory(NotificationCompat.CATEGORY_MESSAGE)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setAutoCancel(true)
+            .setContentIntent(open)
+            .build()
+        return try {
+            NotificationManagerCompat.from(ctx).notify(notificationId, notification)
+            true
+        } catch (_: SecurityException) {
+            false
+        }
+    }
+
+    fun surveillanceAdmin(ctx: Context): android.app.Notification {
+        creerCanal(ctx)
+        return NotificationCompat.Builder(ctx, CANAL_SURVEILLANCE_ADMIN)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle("Surveillance des notifications")
+            .setContentText("Recherche les nouveaux messages de l’administrateur")
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .build()
     }
 }
 

@@ -100,11 +100,20 @@ class _EleveurShellState extends State<EleveurShell> {
     if (event['type'] == 'alert') {
       _refreshUnread();
       setState(() => _reloadToken++);
+      unawaited(_syncNativeMessages());
       showMsg(context, context.t('live_alert'));
     } else if (event['type'] == 'update') {
       setState(() => _reloadToken++);
     } else if (event['type'] == 'feeder') {
       setState(() => _reloadToken++);
+    }
+  }
+
+  Future<void> _syncNativeMessages() async {
+    try {
+      await CanauxNatifs.synchroniserMessages();
+    } catch (error) {
+      debugPrint('Could not show the native admin notification: $error');
     }
   }
 

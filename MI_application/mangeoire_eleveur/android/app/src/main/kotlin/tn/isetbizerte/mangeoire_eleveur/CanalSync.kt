@@ -58,7 +58,16 @@ class CanalSync(private val activity: Activity) : MethodChannel.MethodCallHandle
         if (code != CODE_PERMISSION) return
         val r = permissionResult ?: return
         permissionResult = null
-        r.success(resultats.isNotEmpty() && resultats[0] == PackageManager.PERMISSION_GRANTED)
+        val granted = resultats.isNotEmpty() && resultats[0] == PackageManager.PERMISSION_GRANTED
+        r.success(granted)
+        if (granted) {
+            scope.launch {
+                val config = Stockage.config(ctx) ?: return@launch
+                AdminMessageSync.prepare(ctx, config.token)
+                planifierHoraire()
+                AdminMessageService.start(ctx)
+            }
+        }
     }
 
     // ------------------------------------------------------------------------------ appels Dart
@@ -78,16 +87,19 @@ class CanalSync(private val activity: Activity) : MethodChannel.MethodCallHandle
                 val langue = call.argument<String>("langue") ?: "fr"
                 repondre(result) {
                     Stockage.sauverConfig(ctx, url, token)
+                    AdminMessageSync.prepare(ctx, token)
                     Stockage.definirSeuil(ctx, seuil)
                     Stockage.definirLangue(ctx, langue)
                     Alertes.creerCanal(ctx, langue)
                     planifierHoraire()
+                    AdminMessageService.start(ctx)
                     null
                 }
             }
 
             "annuler" -> repondre(result) {
                 WorkManager.getInstance(ctx).cancelUniqueWork(VerificationWorker.NOM_PERIODIQUE)
+                AdminMessageService.stop(ctx)
                 Stockage.effacerTout(ctx)
                 MangeoireWidget.rafraichir(ctx)
                 null
@@ -107,6 +119,10 @@ class CanalSync(private val activity: Activity) : MethodChannel.MethodCallHandle
                 WorkManager.getInstance(ctx)
                     .enqueueUniqueWork(VerificationWorker.NOM_IMMEDIAT, ExistingWorkPolicy.REPLACE, demande)
                 result.success(null)
+            }
+
+            "synchroniserMessages" -> repondre(result) {
+                AdminMessageSync.check(ctx)
             }
 
             // bonus : seuils + dernières mesures (DataStore)
@@ -163,9 +179,9 @@ class CanalSync(private val activity: Activity) : MethodChannel.MethodCallHandle
     private fun contraintes() =
         Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
 
-    /** Toutes les heures, avec réseau ; UPDATE remplace la planification précédente. */
+    /** WorkManager's minimum periodic interval is 15 minutes. */
     private fun planifierHoraire() {
-        val demande = PeriodicWorkRequestBuilder<VerificationWorker>(1, TimeUnit.HOURS)
+        val demande = PeriodicWorkRequestBuilder<VerificationWorker>(15, TimeUnit.MINUTES)
             .setConstraints(contraintes())
             .build()
         WorkManager.getInstance(ctx).enqueueUniquePeriodicWork(

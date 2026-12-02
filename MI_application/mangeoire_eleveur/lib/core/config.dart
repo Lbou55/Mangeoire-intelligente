@@ -8,6 +8,11 @@ class AppConfig {
     defaultValue: 'https://mangeoire-server.onrender.com',
   );
 
+  static String get wsBaseUrl {
+    final uri = Uri.parse(apiBaseUrl);
+    return uri.replace(scheme: uri.scheme == 'https' ? 'wss' : 'ws').origin;
+  }
+
   static Uri uri(String path, [Map<String, dynamic>? query]) {
     final base = Uri.parse(apiBaseUrl);
     return base.replace(

@@ -1,17 +1,38 @@
-# mangeoire_eleveur
+# Mangeoire Intelligente — Éleveur
 
-A new Flutter project.
+Flutter application for viewing livestock sensor records and scanning RFID/NFC
+tags.
 
-## Getting Started
+## Run
 
-This project is a starting point for a Flutter application.
+```shell
+flutter pub get
+flutter run
+```
 
-A few resources to get you started if this is your first Flutter project:
+Set `API_BASE_URL` when connecting to a non-default backend:
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```shell
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Current backend support
+
+- `GET /cows` and `GET /latest/{cow_id}` provide animal identifiers and sensor
+  telemetry. `GET /home/appetite` provides each owned cow's latest daily
+  appetite class and its raw stored label.
+- Profile writes and alert operations are attempted through their API routes,
+  but are not currently implemented by the cloud server; the app displays the
+  resulting errors instead of fabricating local records.
+- Prediction currently returns `501` from the server. Feeding recommendations
+  are therefore unavailable.
+- NFC scanning uses the Android platform channel. QR camera scanning and
+  biometric authentication are not configured in this project.
+
+## Checks
+
+```shell
+flutter analyze
+flutter test
+flutter build apk --debug
+```

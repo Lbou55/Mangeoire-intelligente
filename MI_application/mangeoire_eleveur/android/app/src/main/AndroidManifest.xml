@@ -8,6 +8,8 @@
     <uses-permission android:name="android.permission.USE_FINGERPRINT" />
     <!-- M2 : notifications (permission demandée à l'exécution sur Android 13+) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 
     <application
         android:label="Mangeoire"
@@ -35,6 +37,14 @@
         <receiver
             android:name=".AlerteReceiver"
             android:exported="false" />
+        <service
+            android:name=".AdminMessageService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Checking for new admin messages requested by the farmer" />
+        </service>
 
         <!-- M3 : widget de l'écran d'accueil (Jetpack Glance) -->
         <receiver

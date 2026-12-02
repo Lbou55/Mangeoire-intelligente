@@ -13,6 +13,7 @@ import '../../widgets/app_dialog.dart';
 import '../../widgets/widgets.dart';
 import '../../widgets/loading.dart';
 import 'package:flutter/services.dart';
+import '../../native/admin_native.dart';
 
 class AlertsScreen extends StatefulWidget {
   AlertsScreen({super.key});
@@ -47,6 +48,43 @@ class _AlertsScreenState extends State<AlertsScreen>
       _startPolling();
     } else {
       _stopPolling();
+    }
+  }
+
+  Future<void> _testNativeNotification() async {
+    try {
+      final shown = await AdminNative.testNotification();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(shown
+            ? 'Notification de test envoyée. Vérifie le panneau des notifications.'
+            : 'Notifications désactivées. Vérifie leur autorisation dans Android.'),
+      ));
+    } on PlatformException {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Impossible d’envoyer la notification de test.')),
+      );
+    } on MissingPluginException {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Le test natif est disponible sur Android.')),
+      );
+    }
+  }
+
+  Future<void> _checkNativeAlerts() async {
+    try {
+      await AdminNative.checkNotificationsNow();
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Vérification native lancée. Les nouvelles alertes peuvent arriver dans un instant.')),
+      );
+    } on PlatformException {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Impossible de lancer la vérification native.')),
+      );
+    } on MissingPluginException {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('La vérification native est disponible sur Android.')),
+      );
     }
   }
 
@@ -324,7 +362,21 @@ class _AlertsScreenState extends State<AlertsScreen>
   Widget build(BuildContext context) {
     final alerts = _visibleAlerts;
     return Scaffold(
-      appBar: AppBar(title: Text(AppStrings.alertsTitle)),
+      appBar: AppBar(
+        title: Text(AppStrings.alertsTitle),
+        actions: [
+          IconButton(
+            tooltip: 'Vérifier les nouvelles alertes maintenant',
+            icon: const Icon(Icons.sync_rounded),
+            onPressed: _checkNativeAlerts,
+          ),
+          IconButton(
+            tooltip: 'Tester la notification Android',
+            icon: const Icon(Icons.notifications_active_outlined),
+            onPressed: _testNativeNotification,
+          ),
+        ],
+      ),
       body: RefreshIndicator(
         onRefresh: () => _loadAlerts(force: true),
         child: ListView(

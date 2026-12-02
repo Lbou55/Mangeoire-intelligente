@@ -7,6 +7,7 @@ import '../../models/models.dart';
 import '../../services/api_client.dart';
 import '../../services/cow_service.dart';
 import '../../widgets/app_dialog.dart';
+import 'nfc_scan_screen.dart';
 
 class CowFormScreen extends StatefulWidget {
   CowFormScreen({super.key, this.cow, this.service});
@@ -67,6 +68,20 @@ class _CowFormScreenState extends State<CowFormScreen> {
       lastDate: DateUtils.dateOnly(now),
     );
     if (picked != null) setState(() => _birthDate = picked);
+  }
+
+  Future<void> _scanNfc() async {
+    setState(() => _error = null);
+    final uid = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(builder: (_) => const NfcScanScreen()),
+    );
+    if (!mounted || uid == null) return;
+    setState(() {
+      _error = null;
+      _nfcController.text = uid;
+      _clearNfcUid = false;
+    });
   }
 
   String? _validateId(String? value) {
@@ -277,6 +292,14 @@ class _CowFormScreenState extends State<CowFormScreen> {
                 onChanged: (_) {
                   if (_clearNfcUid) setState(() => _clearNfcUid = false);
                 },
+              ),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  onPressed: _saving ? null : _scanNfc,
+                  icon: Icon(Icons.nfc_rounded),
+                  label: Text('Scanner le tag NFC'),
+                ),
               ),
               if (_isEditing && widget.cow!.nfcUid != null) ...[
                 TextButton(

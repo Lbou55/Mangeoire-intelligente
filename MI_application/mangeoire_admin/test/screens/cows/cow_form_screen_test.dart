@@ -45,6 +45,8 @@ void main() {
     );
     await tester.tap(find.text('Save cow'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Save changes'));
+    await tester.pumpAndSettle();
 
     expect(find.text(serverMessage), findsOneWidget);
     api.dispose();
